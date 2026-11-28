@@ -219,7 +219,7 @@
                                             <img id="profileImagePreview" src="" class="h-12 w-12 object-cover rounded border">
                                             <button type="button" onclick="removeProfileImage()" class="text-xs text-red-600 hover:text-red-800 font-semibold"><i class="fas fa-trash"></i> Remove</button>
                                         </div>
-                                        <input type="file" id="profileImage" accept="image/jpeg, image/png, image/gif" required class="mt-1 block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100" onchange="validateFileSize(this, 60)">
+                                        <input type="file" id="profileImage" accept="image/*" required class="mt-1 block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100">
                                     </div>
                                     <div>
                                         <label class="block text-sm font-medium text-gray-700 required-asterisk">Gender</label>
@@ -232,12 +232,20 @@
                                     </div>
                                     <div>
                                         <label class="block text-sm font-medium text-gray-700 required-asterisk">Date of Birth / Age</label>
-                                        <input type="text" id="dob" required placeholder="DD/MM/YYYY or Age (e.g. 45)" 
-                                            inputmode="numeric" 
-                                            class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm uppercase"
-                                            oninput="formatDOB(this)" 
-                                            onblur="checkAgeFormat(this)" 
-                                            onfocus="clearAgeFormat(this)">
+                                        <div class="flex items-center gap-2 mt-1">
+                                            <input type="text" id="dob" required placeholder="DD/MM/YYYY or Age (e.g. 45)" 
+                                                inputmode="numeric" 
+                                                class="flex-1 min-w-0 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm uppercase"
+                                                oninput="formatDOB(this)" 
+                                                onblur="checkAgeFormat(this)" 
+                                                onfocus="clearAgeFormat(this)">
+                                            <div class="relative shrink-0">
+                                                <input type="date" id="dobCalendarPicker" onchange="applyCalendarDOB(this)" class="w-10 h-[38px] opacity-0 absolute inset-0 cursor-pointer z-10" title="Pick Date of Birth">
+                                                <button type="button" onclick="openDobCalendar()" class="w-10 h-[38px] flex items-center justify-center border border-gray-300 rounded-md bg-blue-50 hover:bg-blue-100 text-blue-700 shadow-sm transition-colors" title="Select Date from Calendar">
+                                                    <i class="fas fa-calendar-alt"></i>
+                                                </button>
+                                            </div>
+                                        </div>
                                     </div>
                                     <div>
                                         <label class="block text-sm font-medium text-gray-700 required-asterisk">Father's / Husband's Name</label>
@@ -378,7 +386,7 @@
                                         <img id="signatureImagePreview" src="" class="h-10 object-contain bg-white px-2 border">
                                         <button type="button" onclick="removeSignatureImage()" class="text-xs text-red-600 hover:text-red-800 font-semibold"><i class="fas fa-trash"></i> Remove</button>
                                     </div>
-                                    <input type="file" id="signatureImage" accept="image/jpeg, image/png, image/gif" class="mt-1 block w-full md:w-1/3 text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-gray-100 file:text-gray-700 hover:file:bg-gray-200" onchange="validateFileSize(this, 30)">
+                                    <input type="file" id="signatureImage" accept="image/*" class="mt-1 block w-full md:w-1/3 text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-gray-100 file:text-gray-700 hover:file:bg-gray-200">
                                 </div>
                             </div>
 
@@ -411,11 +419,17 @@
             <div class="w-full h-80 bg-gray-100 flex justify-center items-center overflow-hidden rounded-lg">
                 <img id="imageToCrop" src="" class="max-w-full max-h-full">
             </div>
-            <div class="mt-4 flex justify-end space-x-3">
-                <button type="button" onclick="closeCropper()" class="px-4 py-2 bg-gray-200 text-gray-800 rounded-md font-semibold hover:bg-gray-300">Cancel</button>
-                <button type="button" onclick="handleCropApply()" id="cropperApplyBtnText" class="px-4 py-2 bg-blue-600 text-white rounded-md font-semibold hover:bg-blue-700 flex items-center">
-                    <i class="fas fa-crop mr-2"></i> Apply Crop
-                </button>
+            <div class="mt-4 flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center space-x-2">
+                    <button type="button" onclick="rotateActiveCropper(-90)" class="px-3 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-md text-xs font-bold border border-gray-300" title="Rotate Anti-Clockwise"><i class="fas fa-undo mr-1"></i> 90°</button>
+                    <button type="button" onclick="rotateActiveCropper(90)" class="px-3 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-md text-xs font-bold border border-gray-300" title="Rotate Clockwise"><i class="fas fa-redo mr-1"></i> 90°</button>
+                </div>
+                <div class="flex items-center space-x-3">
+                    <button type="button" onclick="closeCropper()" class="px-4 py-2 bg-gray-200 text-gray-800 rounded-md font-semibold hover:bg-gray-300">Cancel</button>
+                    <button type="button" onclick="handleCropApply()" id="cropperApplyBtnText" class="px-4 py-2 bg-blue-600 text-white rounded-md font-semibold hover:bg-blue-700 flex items-center">
+                        <i class="fas fa-crop mr-2"></i> Apply Crop
+                    </button>
+                </div>
             </div>
         </div>
     </div>
@@ -1149,30 +1163,90 @@
             });
         }
 
-        function handleImageSelection(e, target) {
-            const file = e.target.files[0];
-            if (file) {
-                cropTarget = target;
-                const reader = new FileReader();
-                reader.onload = function(event) {
-                    const cropperModal = document.getElementById('cropperModal');
-                    if (cropperModal) cropperModal.classList.remove('hidden');
-                    
-                    document.getElementById('cropperModalTitle').innerText = target === 'profile' ? 'Crop Profile Photo' : 'Crop Signature';
-                    document.getElementById('cropperApplyBtnText').innerHTML = target === 'profile' ? '<i class="fas fa-crop mr-2"></i> Apply Crop' : '<i class="fas fa-crop mr-2"></i> Crop & Clean Background';
-                    
-                    const image = document.getElementById('imageToCrop');
-                    if (image) {
-                        if(cropper) { cropper.destroy(); cropper = null; }
-                        image.onload = function() {
-                            const ratio = target === 'profile' ? (3.5 / 4.5) : NaN;
-                            cropper = new Cropper(image, { aspectRatio: ratio, viewMode: 1, autoCropArea: 1 });
-                        };
-                        image.src = event.target.result;
-                    }
-                };
-                reader.readAsDataURL(file);
+        function rotateActiveCropper(deg) {
+            if (cropper && typeof cropper.rotate === 'function') {
+                cropper.rotate(deg);
             }
+        }
+
+        function handleImageSelection(e, target) {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            if (!file.type || !file.type.startsWith('image/')) {
+                showToast("Please select a valid image file (JPG/PNG).", true);
+                e.target.value = '';
+                return;
+            }
+
+            cropTarget = target;
+            const cropperModal = document.getElementById('cropperModal');
+            if (cropperModal) cropperModal.classList.remove('hidden');
+
+            document.getElementById('cropperModalTitle').innerText = target === 'profile' ? 'Crop Passport Size Photo (3.5 : 4.5)' : 'Crop Signature';
+            document.getElementById('cropperApplyBtnText').innerHTML = target === 'profile' ? '<i class="fas fa-crop mr-2"></i> Apply Passport Crop' : '<i class="fas fa-crop mr-2"></i> Crop & Clean Background';
+
+            const initCropperWithSrc = (dataSrc) => {
+                const image = document.getElementById('imageToCrop');
+                if (!image) return;
+                if (cropper) { cropper.destroy(); cropper = null; }
+                image.onload = function() {
+                    setTimeout(() => {
+                        if (cropper) cropper.destroy();
+                        const ratio = target === 'profile' ? (3.5 / 4.5) : NaN;
+                        cropper = new Cropper(image, {
+                            aspectRatio: ratio,
+                            viewMode: 1,
+                            dragMode: 'crop',
+                            autoCropArea: 0.9,
+                            responsive: true,
+                            background: true,
+                            movable: true,
+                            zoomable: true,
+                            cropBoxMovable: true,
+                            cropBoxResizable: true
+                        });
+                    }, 80);
+                };
+                image.src = dataSrc;
+            };
+
+            // Pre-scale very large camera images safely in memory so 60MB uploads never crash mobile browsers
+            const objUrl = (window.URL || window.webkitURL).createObjectURL(file);
+            const tempImg = new Image();
+            tempImg.onload = function() {
+                try {
+                    const MAX_DIM = 2200;
+                    let w = tempImg.width;
+                    let h = tempImg.height;
+                    if (w > MAX_DIM || h > MAX_DIM) {
+                        const s = Math.min(MAX_DIM / w, MAX_DIM / h);
+                        w = Math.round(w * s);
+                        h = Math.round(h * s);
+                    }
+                    const c = document.createElement('canvas');
+                    c.width = w;
+                    c.height = h;
+                    const ctx = c.getContext('2d');
+                    ctx.fillStyle = '#FFFFFF';
+                    ctx.fillRect(0, 0, w, h);
+                    ctx.drawImage(tempImg, 0, 0, w, h);
+                    const safeUrl = c.toDataURL('image/jpeg', 0.92);
+                    (window.URL || window.webkitURL).revokeObjectURL(objUrl);
+                    initCropperWithSrc(safeUrl);
+                } catch (err) {
+                    (window.URL || window.webkitURL).revokeObjectURL(objUrl);
+                    const reader = new FileReader();
+                    reader.onload = (ev) => initCropperWithSrc(ev.target.result);
+                    reader.readAsDataURL(file);
+                }
+            };
+            tempImg.onerror = function() {
+                (window.URL || window.webkitURL).revokeObjectURL(objUrl);
+                const reader = new FileReader();
+                reader.onload = (ev) => initCropperWithSrc(ev.target.result);
+                reader.readAsDataURL(file);
+            };
+            tempImg.src = objUrl;
         }
 
         function closeCropper() {
@@ -2736,6 +2810,33 @@ async function downloadProfilePDF(id) {
         }
 
         function clearAgeFormat(input) { input.value = input.value.replace(' Years', ''); }
+
+        function openDobCalendar() {
+            const dobInput = document.getElementById('dob');
+            const picker = document.getElementById('dobCalendarPicker');
+            if (!picker) return;
+            if (dobInput && /^\d{2}\/\d{2}\/\d{4}$/.test(dobInput.value.trim())) {
+                const parts = dobInput.value.trim().split('/');
+                picker.value = `${parts[2]}-${parts[1]}-${parts[0]}`;
+            }
+            if (typeof picker.showPicker === 'function') {
+                try { picker.showPicker(); } catch (e) { picker.focus(); picker.click(); }
+            } else {
+                picker.focus();
+                picker.click();
+            }
+        }
+
+        function applyCalendarDOB(picker) {
+            if (!picker || !picker.value) return;
+            const parts = picker.value.split('-');
+            if (parts.length === 3) {
+                const dobInput = document.getElementById('dob');
+                if (dobInput) {
+                    dobInput.value = `${parts[2]}/${parts[1]}/${parts[0]}`;
+                }
+            }
+        }
         
         function autoFillLocationDetails(input) {
             const selectedVill = input.value.trim().toUpperCase();
@@ -2945,6 +3046,7 @@ function closeImagePreview() {
                     y: y,
                     w: w,
                     h: h,
+                    angle: 0,
                     brightness: 0,
                     contrast: 0,
                     filter: 'none',
@@ -3127,9 +3229,11 @@ function closeImagePreview() {
                     itemEl.style.top = item.y + 'px';
                     itemEl.style.width = item.w + 'px';
                     itemEl.style.height = item.h + 'px';
+                    itemEl.style.transformOrigin = 'center center';
+                    itemEl.style.transform = `rotate(${item.angle || 0}deg)`;
                     itemEl.style.cursor = 'move';
                     itemEl.style.touchAction = 'none';
-                    itemEl.style.willChange = 'left, top, width, height';
+                    itemEl.style.willChange = 'left, top, width, height, transform';
 
                     const imgEl = document.createElement('img');
                     imgEl.src = item.src;
@@ -3172,6 +3276,47 @@ function closeImagePreview() {
                     // Controls container (always in DOM so touch events never lose target)
                     const ctrlWrap = document.createElement('div');
                     ctrlWrap.className = 'dr-item-controls ' + (isSelected ? '' : 'hidden');
+
+                    // Pendulum / Lollipop Rotate Handle at top-center of selected item
+                    const rotStem = document.createElement('div');
+                    rotStem.className = 'dr-control-handle absolute -top-6 left-1/2 -ml-[1px] w-0.5 h-6 bg-blue-600 pointer-events-none z-20';
+                    ctrlWrap.appendChild(rotStem);
+
+                    const rotBadge = document.createElement('div');
+                    rotBadge.className = 'dr-rotate-badge hidden absolute -top-16 left-1/2 -translate-x-1/2 bg-gray-900 text-white text-[10px] font-bold px-2 py-0.5 rounded shadow whitespace-nowrap pointer-events-none z-30';
+                    rotBadge.innerText = `${Math.round(item.angle || 0)}°`;
+                    ctrlWrap.appendChild(rotBadge);
+
+                    const rotKnob = document.createElement('div');
+                    rotKnob.className = 'dr-control-handle dr-rotate-knob absolute -top-12 left-1/2 -ml-3.5 w-7 h-7 rounded-full bg-amber-500 hover:bg-amber-600 border-2 border-white shadow-md text-white flex items-center justify-center cursor-grab z-20 touch-none';
+                    rotKnob.title = 'Drag to Rotate Clockwise / Anti-Clockwise';
+                    rotKnob.innerHTML = '<i class="fas fa-sync-alt text-[11px] pointer-events-none"></i>';
+                    const startRotate = (ev) => {
+                        ev.stopPropagation();
+                        if (ev.cancelable) ev.preventDefault();
+                        drActivePageIdx = pIdx;
+                        drSelectedItemId = item.id;
+                        drUpdateSelectionDOM();
+
+                        const rect = itemEl.getBoundingClientRect();
+                        const centerX = rect.left + rect.width / 2;
+                        const centerY = rect.top + rect.height / 2;
+                        const badgeEl = itemEl.querySelector('.dr-rotate-badge');
+                        if (badgeEl) badgeEl.classList.remove('hidden');
+
+                        drDragState = {
+                            mode: 'rotate',
+                            item: item,
+                            el: itemEl,
+                            badgeEl: badgeEl,
+                            centerX: centerX,
+                            centerY: centerY,
+                            hasMoved: false
+                        };
+                    };
+                    rotKnob.addEventListener('mousedown', startRotate);
+                    rotKnob.addEventListener('touchstart', startRotate, { passive: false });
+                    ctrlWrap.appendChild(rotKnob);
 
                     // Delete button on selected item
                     const delBtn = document.createElement('button');
@@ -3291,6 +3436,25 @@ function closeImagePreview() {
                     el.style.left = it.x + 'px';
                     el.style.top = it.y + 'px';
                 }
+            } else if (drDragState.mode === 'rotate') {
+                let deg = Math.atan2(pt.y - drDragState.centerY, pt.x - drDragState.centerX) * (180 / Math.PI) + 90;
+                if (deg > 180) deg -= 360;
+                if (deg < -180) deg += 360;
+                // Gentle snap to 0°, ±90°, ±180° within ±3°
+                for (let snap of [0, 90, -90, 180, -180]) {
+                    if (Math.abs(deg - snap) <= 3) {
+                        deg = snap;
+                        break;
+                    }
+                }
+                it.angle = Math.round(deg);
+                drDragState.hasMoved = true;
+                if (el) {
+                    el.style.transform = `rotate(${it.angle}deg)`;
+                }
+                if (drDragState.badgeEl) {
+                    drDragState.badgeEl.innerText = `${it.angle}°`;
+                }
             } else if (drDragState.mode === 'resize') {
                 const dir = drDragState.dir;
                 let nx = drDragState.origX;
@@ -3324,6 +3488,9 @@ function closeImagePreview() {
 
         function drOnGlobalEnd() {
             if (drDragState) {
+                if (drDragState.badgeEl) {
+                    drDragState.badgeEl.classList.add('hidden');
+                }
                 const moved = drDragState.hasMoved;
                 drDragState = null;
                 if (moved) {
@@ -3486,6 +3653,7 @@ function closeImagePreview() {
             item.brightness = 0;
             item.contrast = 0;
             item.rotation = 0;
+            item.angle = 0;
             const ratio = canvas.height / Math.max(canvas.width, 1);
             item.h = Math.max(40, Math.min(DR_PAGE_H - 20, Math.round(item.w * ratio)));
             drPushHistory();
@@ -3566,9 +3734,11 @@ function closeImagePreview() {
             const canvas = document.getElementById('drDotCropCanvas');
             if (!canvas) return;
             const rect = canvas.getBoundingClientRect();
+            const scaleX = rect.width > 0 ? (canvas.width / rect.width) : 1;
+            const scaleY = rect.height > 0 ? (canvas.height / rect.height) : 1;
             const pt = drGetEventPoint(e);
-            const x = Math.max(0, Math.min(canvas.width, pt.x - rect.left));
-            const y = Math.max(0, Math.min(canvas.height, pt.y - rect.top));
+            const x = Math.max(0, Math.min(canvas.width, (pt.x - rect.left) * scaleX));
+            const y = Math.max(0, Math.min(canvas.height, (pt.y - rect.top) * scaleY));
             drDotPoints[drDotDraggingIdx] = { x, y };
             drUpdateDotCropUI();
         }
@@ -3638,6 +3808,7 @@ function closeImagePreview() {
             item.brightness = 0;
             item.contrast = 0;
             item.rotation = 0;
+            item.angle = 0;
             const ratio = dstH / Math.max(dstW, 1);
             item.h = Math.max(40, Math.min(DR_PAGE_H - 20, Math.round(item.w * ratio)));
 
@@ -3693,13 +3864,15 @@ function closeImagePreview() {
                             im.src = item.src;
                         });
                         if (img) {
-                            ctx.drawImage(
-                                img,
-                                Math.round(item.x * scaleX),
-                                Math.round(item.y * scaleY),
-                                Math.round(item.w * scaleX),
-                                Math.round(item.h * scaleY)
-                            );
+                            const dw = Math.round(item.w * scaleX);
+                            const dh = Math.round(item.h * scaleY);
+                            const cx = Math.round((item.x + item.w / 2) * scaleX);
+                            const cy = Math.round((item.y + item.h / 2) * scaleY);
+                            ctx.save();
+                            ctx.translate(cx, cy);
+                            ctx.rotate(((item.angle || 0) * Math.PI) / 180);
+                            ctx.drawImage(img, -dw / 2, -dh / 2, dw, dh);
+                            ctx.restore();
                         }
                     }
                     renderedCanvases.push(c);

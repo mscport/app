@@ -91,7 +91,12 @@
                     <button onclick="switchTab('OM')" id="tab-OM" class="px-4 py-2 text-sm font-medium rounded-md text-gray-500 hover:text-gray-700 hover:bg-gray-100 transition-colors uppercase">Ordinary Member</button>
                     <button onclick="switchTab('HM')" id="tab-HM" class="px-4 py-2 text-sm font-medium rounded-md text-gray-500 hover:text-gray-700 hover:bg-gray-100 transition-colors uppercase">Honorary Member</button>
                 </nav>
-                <div class="flex space-x-3 w-full lg:w-auto justify-end">
+                <div class="flex flex-wrap gap-2 sm:gap-3 w-full lg:w-auto justify-end items-center">
+                    <select id="statusFilter" onchange="renderTable()" class="border border-gray-300 rounded-md px-3 py-2 text-sm font-semibold text-gray-700 bg-white focus:ring-blue-500 focus:border-blue-500">
+                        <option value="all">All Status</option>
+                        <option value="Active">Active Only</option>
+                        <option value="Inactive">Inactive Only</option>
+                    </select>
                     <button onclick="downloadCategoryPDF()" class="bg-red-600 hover:bg-red-700 text-white px-4 py-2.5 rounded-md shadow-sm text-sm font-semibold flex items-center transition-colors">
                         <i class="fas fa-file-pdf mr-2"></i> Download <span id="downloadBtnText" class="ml-1 uppercase">GB Data</span>
                     </button>
@@ -172,6 +177,31 @@
                                         <label class="block text-sm font-medium text-gray-700">Resolution Date</label>
                                         <input type="date" id="resolutionDate" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm">
                                     </div>
+                                    <div class="md:col-span-2">
+                                        <label class="block text-sm font-medium text-gray-700 required-asterisk">Member Category (Transfer / Change)</label>
+                                        <select id="memberCategory" onchange="handleCategoryChange()" required class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm font-semibold text-blue-900 bg-white">
+                                            <option value="GB">Governing Body (GB)</option>
+                                            <option value="OM">Ordinary Member (OM)</option>
+                                            <option value="HM">Honorary Member (HM)</option>
+                                        </select>
+                                    </div>
+                                    <div class="md:col-span-2">
+                                        <label class="block text-sm font-medium text-gray-700 required-asterisk">Member Status</label>
+                                        <select id="memberStatus" onchange="toggleInactiveFields()" required class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm font-semibold bg-white">
+                                            <option value="Active">Active</option>
+                                            <option value="Inactive">Inactive</option>
+                                        </select>
+                                    </div>
+                                    <div id="inactiveFieldsContainer" class="hidden md:col-span-4 grid grid-cols-1 md:grid-cols-2 gap-4 bg-red-50 p-3 rounded border border-red-200">
+                                        <div>
+                                            <label class="block text-sm font-medium text-red-800">Inactive Date</label>
+                                            <input type="date" id="resignDate" class="mt-1 block w-full px-3 py-2 border border-red-300 rounded-md shadow-sm focus:ring-red-500 focus:border-red-500 sm:text-sm bg-white">
+                                        </div>
+                                        <div>
+                                            <label class="block text-sm font-medium text-red-800">Inactive Reason / Note</label>
+                                            <input type="text" id="resignReason" placeholder="e.g. Resigned / Expired / Transferred" class="mt-1 block w-full px-3 py-2 border border-red-300 rounded-md shadow-sm focus:ring-red-500 focus:border-red-500 sm:text-sm bg-white">
+                                        </div>
+                                    </div>
                                     <div class="md:col-span-4">
                                         <label class="block text-sm font-medium text-gray-700">Designation (Governing Body)</label>
                                         <select id="designation" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm uppercase">
@@ -219,7 +249,12 @@
                                             <img id="profileImagePreview" src="" class="h-12 w-12 object-cover rounded border">
                                             <button type="button" onclick="removeProfileImage()" class="text-xs text-red-600 hover:text-red-800 font-semibold"><i class="fas fa-trash"></i> Remove</button>
                                         </div>
-                                        <input type="file" id="profileImage" accept="image/*" required class="mt-1 block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100">
+                                        <div id="profileUploadControls" class="mt-1 flex items-center gap-2">
+                                            <input type="file" id="profileImage" accept="image/*" required class="flex-1 min-w-0 block w-full text-sm text-gray-500 file:mr-3 file:py-2 file:px-3 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100">
+                                            <button type="button" id="profileCameraBtn" onclick="openFormCamera('profile')" class="shrink-0 inline-flex items-center px-3 py-2 bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold rounded-md shadow-sm transition-colors" title="Take Photo with Camera">
+                                                <i class="fas fa-camera mr-1.5"></i> Camera
+                                            </button>
+                                        </div>
                                     </div>
                                     <div>
                                         <label class="block text-sm font-medium text-gray-700 required-asterisk">Gender</label>
@@ -386,7 +421,12 @@
                                         <img id="signatureImagePreview" src="" class="h-10 object-contain bg-white px-2 border">
                                         <button type="button" onclick="removeSignatureImage()" class="text-xs text-red-600 hover:text-red-800 font-semibold"><i class="fas fa-trash"></i> Remove</button>
                                     </div>
-                                    <input type="file" id="signatureImage" accept="image/*" class="mt-1 block w-full md:w-1/3 text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-gray-100 file:text-gray-700 hover:file:bg-gray-200">
+                                    <div id="signatureUploadControls" class="mt-1 flex items-center gap-2 w-full md:w-1/2">
+                                        <input type="file" id="signatureImage" accept="image/*" class="flex-1 min-w-0 block w-full text-sm text-gray-500 file:mr-3 file:py-2 file:px-3 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-gray-100 file:text-gray-700 hover:file:bg-gray-200">
+                                        <button type="button" id="signatureCameraBtn" onclick="openFormCamera('signature')" class="shrink-0 inline-flex items-center px-3 py-2 bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold rounded-md shadow-sm transition-colors" title="Capture Signature with Camera">
+                                            <i class="fas fa-camera mr-1.5"></i> Camera
+                                        </button>
+                                    </div>
                                 </div>
                             </div>
 
@@ -660,7 +700,8 @@
             <video id="drCameraVideo" autoplay playsinline class="max-w-full max-h-full object-contain"></video>
         </div>
         <div class="w-full flex items-center justify-center gap-6 pb-4">
-            <button type="button" onclick="document.getElementById('drNativeCameraInput').click(); docReadyCloseCamera();" class="px-4 py-2 bg-gray-700 hover:bg-gray-600 text-white rounded-full text-xs font-bold">
+            <input type="file" id="formNativeCameraInput" accept="image/*" capture="environment" class="hidden" onchange="handleFormNativeCamera(event)">
+            <button type="button" onclick="triggerNativeCameraFallback()" class="px-4 py-2 bg-gray-700 hover:bg-gray-600 text-white rounded-full text-xs font-bold">
                 <i class="fas fa-mobile-alt mr-1"></i> Phone Camera App
             </button>
             <button type="button" onclick="docReadyCaptureFrame()" class="w-16 h-16 rounded-full bg-white border-4 border-gray-400 hover:border-blue-500 shadow-xl flex items-center justify-center active:scale-95 transition-transform" title="Capture"></button>
@@ -1014,7 +1055,14 @@
             if(!tbody || !emptyState) return;
 
             tbody.innerHTML = '';
-            const filteredMembers = membersData.filter(m => m.tabCategory === currentTab);
+            const statusFilterEl = document.getElementById('statusFilter');
+            const statusFilterVal = statusFilterEl ? statusFilterEl.value : 'all';
+            const getMemberStatus = (m) => (m.status === 'Inactive' || (m.resignDate && String(m.resignDate).trim() !== '')) ? 'Inactive' : 'Active';
+            const filteredMembers = membersData.filter(m => {
+                if (m.tabCategory !== currentTab) return false;
+                if (statusFilterVal !== 'all' && getMemberStatus(m) !== statusFilterVal) return false;
+                return true;
+            });
 
             if (filteredMembers.length === 0) {
                 if (tbody.parentElement) tbody.parentElement.classList.add('hidden');
@@ -1026,8 +1074,9 @@
             emptyState.classList.add('hidden');
 
             filteredMembers.forEach((member, index) => {
+                const mStatus = getMemberStatus(member);
                 const tr = document.createElement('tr');
-                tr.className = "hover:bg-gray-50 transition-colors";
+                tr.className = mStatus === 'Inactive' ? "bg-red-50/40 hover:bg-red-50/70 transition-colors" : "hover:bg-gray-50 transition-colors";
 
                 const slCell = `<td class="px-4 py-4 whitespace-nowrap text-sm font-bold text-gray-500">${index + 1}</td>`;
                 const safeProfile = getValidImageUrl(member.profilePicUrl || member.profilePicBase64);
@@ -1063,11 +1112,18 @@
                     </td>
                 `;
 
+                const statusBadgeHTML = mStatus === 'Inactive'
+                    ? `<span class="px-2 inline-flex text-[10px] leading-5 font-bold rounded-full bg-red-100 text-red-700 uppercase ml-1">INACTIVE</span>`
+                    : `<span class="px-2 inline-flex text-[10px] leading-5 font-bold rounded-full bg-emerald-100 text-emerald-700 uppercase ml-1">ACTIVE</span>`;
                 const cell4 = `
                     <td class="px-4 py-4 whitespace-nowrap">
-                        <span class="px-2 inline-flex text-[10px] leading-5 font-semibold rounded-full bg-green-100 text-green-800 uppercase">${tabNames[member.tabCategory]}</span>
+                        <div class="flex items-center flex-wrap gap-1">
+                            <span class="px-2 inline-flex text-[10px] leading-5 font-semibold rounded-full bg-green-100 text-green-800 uppercase">${tabNames[member.tabCategory]}</span>
+                            ${statusBadgeHTML}
+                        </div>
                         <div class="text-xs font-bold text-gray-700 mt-2 uppercase">${member.designation || 'MEMBER'}</div>
                         <div class="text-xs text-gray-500 mt-2"><span class="font-semibold">Joined:</span> ${formatDate(member.joinDate)}</div>
+                        ${mStatus === 'Inactive' && (member.resignDate || member.resignReason) ? `<div class="text-[10px] text-red-600 font-semibold mt-1">Inactive: ${member.resignDate ? formatDate(member.resignDate) : ''} ${member.resignReason ? '('+member.resignReason+')' : ''}</div>` : ''}
                         ${member.resolutionNo ? `<div class="text-[10px] text-gray-500 mt-1"><strong>Res. No:</strong> ${member.resolutionNo} <br> ${member.resolutionDate ? '('+formatDate(member.resolutionDate)+')' : ''}</div>` : ''}
                     </td>
                 `;
@@ -1172,7 +1228,7 @@
         function handleImageSelection(e, target) {
             const file = e.target.files && e.target.files[0];
             if (!file) return;
-            if (!file.type || !file.type.startsWith('image/')) {
+            if (file.type && !file.type.startsWith('image/')) {
                 showToast("Please select a valid image file (JPG/PNG).", true);
                 e.target.value = '';
                 return;
@@ -1282,7 +1338,7 @@
                 
                 if (profileImgPreview) profileImgPreview.src = croppedProfileData;
                 if (profileImgPreviewContainer) profileImgPreviewContainer.classList.remove('hidden');
-                if (fileInput) { fileInput.classList.add('hidden'); fileInput.removeAttribute('required'); }
+                if (fileInput) { fileInput.classList.add('hidden'); fileInput.removeAttribute('required'); } const pCamBtn = document.getElementById('profileCameraBtn'); if (pCamBtn) pCamBtn.classList.add('hidden');
                 
                 closeCropper();
                 showToast("Profile Photo Cropped Successfully!");
@@ -1327,7 +1383,7 @@
             
             if (sigImgPreview) sigImgPreview.src = processedSignatureData;
             if (sigImgPreviewContainer) sigImgPreviewContainer.classList.remove('hidden');
-            if (fileInput) { fileInput.classList.add('hidden'); }
+            if (fileInput) { fileInput.classList.add('hidden'); } const sCamBtn = document.getElementById('signatureCameraBtn'); if (sCamBtn) sCamBtn.classList.add('hidden');
             
             closeCropper();
             showToast("Signature Cropped & Cleaned in High Quality!");
@@ -1396,11 +1452,16 @@
                     <input type="text" class="idProofNumber mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm" value="${num || ''}" ${rowCount === 0 ? 'required' : ''}>
                 </div>
                 <div class="id-upload-col">
-                    <label class="block text-sm font-medium text-gray-700">Upload ID / Document Ready</label>
+                    <label class="block text-sm font-medium text-gray-700">Upload ID / Camera / Document Ready</label>
                     <input type="file" class="${fileInputClass}" accept="image/jpeg, image/png, image/gif, application/pdf" onchange="validateFileSize(this, 100)">
-                    <button type="button" onclick="openDocReadyForIdRow(this)" class="mt-1.5 inline-flex items-center px-2.5 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded shadow-sm transition-colors">
-                        <i class="fas fa-magic mr-1.5"></i> Document Ready করুন
-                    </button>
+                    <div class="mt-2 flex flex-wrap items-center gap-2">
+                        <button type="button" onclick="openFormCameraForIdRow(this)" class="inline-flex items-center px-2.5 py-1.5 bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold rounded-md shadow-sm transition-colors" title="Capture ID Photo">
+                            <i class="fas fa-camera mr-1.5"></i> Camera
+                        </button>
+                        <button type="button" onclick="openDocReadyForIdRow(this)" class="inline-flex items-center px-3.5 py-1.5 bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 hover:from-indigo-700 hover:via-purple-700 hover:to-pink-700 text-white text-xs font-extrabold rounded-md shadow-md hover:shadow-lg transform hover:-translate-y-0.5 transition-all tracking-wide ring-1 ring-purple-300">
+                            <i class="fas fa-wand-magic-sparkles mr-1.5 text-yellow-200"></i> Document তৈরী করুন
+                        </button>
+                    </div>
                 </div>
                 <div class="flex items-center">
                     <button type="button" onclick="this.closest('.id-proof-row').remove()" class="mt-4 text-sm text-red-500 hover:text-red-700 font-medium ${rowCount === 0 ? 'hidden' : ''}"><i class="fas fa-trash"></i> Remove Row</button>
@@ -1453,6 +1514,27 @@
             reader.onload = () => callback(reader.result);
         }
 
+        function handleCategoryChange() {
+            const catEl = document.getElementById('memberCategory');
+            const prefixEl = document.getElementById('idPrefixDisplay');
+            if (catEl && prefixEl && idPrefixes[catEl.value]) {
+                prefixEl.innerText = idPrefixes[catEl.value];
+            }
+        }
+
+        function toggleInactiveFields() {
+            const statusEl = document.getElementById('memberStatus');
+            const container = document.getElementById('inactiveFieldsContainer');
+            if (!statusEl || !container) return;
+            if (statusEl.value === 'Inactive') {
+                container.classList.remove('hidden');
+            } else {
+                container.classList.add('hidden');
+                if (document.getElementById('resignDate')) document.getElementById('resignDate').value = '';
+                if (document.getElementById('resignReason')) document.getElementById('resignReason').value = '';
+            }
+        }
+
         function openModal() {
             if (userRole !== 'admin') return; 
             isEditMode = false;
@@ -1473,12 +1555,15 @@
             if(modalTitle) modalTitle.innerText = 'Add New Member';
             if(saveBtn) saveBtn.innerHTML = '<i class="fas fa-save mr-2 mt-1"></i> Save Profile';
             if(addMemberForm) addMemberForm.reset();
+            if(document.getElementById('memberCategory')) document.getElementById('memberCategory').value = currentTab;
+            if(document.getElementById('memberStatus')) document.getElementById('memberStatus').value = 'Active';
+            toggleInactiveFields();
             if(idPrefixDisplay) idPrefixDisplay.innerText = idPrefixes[currentTab];
             
             if(profileImagePreviewContainer) profileImagePreviewContainer.classList.add('hidden');
-            if(profileImage) { profileImage.classList.remove('hidden'); profileImage.setAttribute('required', 'true'); }
+            if(profileImage) { profileImage.classList.remove('hidden'); profileImage.setAttribute('required', 'true'); } const pCamBtn = document.getElementById('profileCameraBtn'); if (pCamBtn) pCamBtn.classList.remove('hidden');
             if(signatureImagePreviewContainer) signatureImagePreviewContainer.classList.add('hidden');
-            if(signatureImage) signatureImage.classList.remove('hidden');
+            if(signatureImage) signatureImage.classList.remove('hidden'); const sCamBtn = document.getElementById('signatureCameraBtn'); if (sCamBtn) sCamBtn.classList.remove('hidden');
 
             if (document.getElementById('sirStatus')) {
                 document.getElementById('sirStatus').value = 'No';
@@ -1494,7 +1579,7 @@
             const profileImagePreviewContainer = document.getElementById('profileImagePreviewContainer');
             const fileInput = document.getElementById('profileImage');
             if(profileImagePreviewContainer) profileImagePreviewContainer.classList.add('hidden');
-            if(fileInput) { fileInput.value = ''; fileInput.classList.remove('hidden'); fileInput.setAttribute('required', 'true'); }
+            if(fileInput) { fileInput.value = ''; fileInput.classList.remove('hidden'); fileInput.setAttribute('required', 'true'); } const pCamBtn = document.getElementById('profileCameraBtn'); if (pCamBtn) pCamBtn.classList.remove('hidden');
         }
 
         function removeSignatureImage() {
@@ -1502,7 +1587,7 @@
             const signatureImagePreviewContainer = document.getElementById('signatureImagePreviewContainer');
             const fileInput = document.getElementById('signatureImage');
             if(signatureImagePreviewContainer) signatureImagePreviewContainer.classList.add('hidden');
-            if(fileInput) { fileInput.value = ''; fileInput.classList.remove('hidden'); }
+            if(fileInput) { fileInput.value = ''; fileInput.classList.remove('hidden'); } const sCamBtn = document.getElementById('signatureCameraBtn'); if (sCamBtn) sCamBtn.classList.remove('hidden');
         }
 
         function closeModal() { 
@@ -1622,12 +1707,26 @@
                     docUrl: isNewSirBase64 ? (prevSir.docUrl || '') : (rawVoterDoc || prevSir.docUrl || '')
                 } : null;
 
+                const selectedCategory = document.getElementById('memberCategory')
+                    ? document.getElementById('memberCategory').value
+                    : (isEditMode ? (existingMember.tabCategory || currentTab) : currentTab);
+                const selectedStatus = document.getElementById('memberStatus')
+                    ? document.getElementById('memberStatus').value
+                    : (existingMember.status || 'Active');
+                const resignDateVal = selectedStatus === 'Inactive' && document.getElementById('resignDate')
+                    ? (document.getElementById('resignDate').value || null)
+                    : null;
+                const resignReasonVal = selectedStatus === 'Inactive' && document.getElementById('resignReason')
+                    ? document.getElementById('resignReason').value
+                    : '';
+
                 let syncAction = isEditMode ? 'update' : 'create';
                 
                 const memberDataPayload = {
                     ...existingMember,
                     id: isEditMode ? editingMemberId : Date.now().toString(), 
-                    tabCategory: isEditMode ? (existingMember.tabCategory || currentTab) : currentTab, 
+                    tabCategory: selectedCategory || currentTab, 
+                    status: selectedStatus,
                     fullId: fullId,
                     resolutionNo: document.getElementById('resolutionNo') ? document.getElementById('resolutionNo').value : (existingMember.resolutionNo || ''),
                     resolutionDate: document.getElementById('resolutionDate') ? document.getElementById('resolutionDate').value : (existingMember.resolutionDate || ''),
@@ -1649,8 +1748,8 @@
                     signatureUrl: finalSignatureUrl,
                     sirStatus: sirStatusValue,
                     sirDetails: sirData,
-                    resignDate: existingMember.resignDate !== undefined ? existingMember.resignDate : null, 
-                    resignReason: existingMember.resignReason !== undefined ? existingMember.resignReason : ''
+                    resignDate: resignDateVal, 
+                    resignReason: resignReasonVal
                 };
 
                 const result = await apiSyncAction(syncAction, memberDataPayload);
@@ -1714,10 +1813,10 @@
                     profileImgEl.src = getValidImageUrl(existingProfilePic);
                 }
                 if(profileImagePreviewContainer) profileImagePreviewContainer.classList.remove('hidden');
-                if(profileImageInputEl) { profileImageInputEl.classList.add('hidden'); profileImageInputEl.removeAttribute('required'); }
+                if(profileImageInputEl) { profileImageInputEl.classList.add('hidden'); profileImageInputEl.removeAttribute('required'); } const pCamBtn = document.getElementById('profileCameraBtn'); if (pCamBtn) pCamBtn.classList.add('hidden');
             } else {
                 if(profileImagePreviewContainer) profileImagePreviewContainer.classList.add('hidden');
-                if(profileImageInputEl) { profileImageInputEl.classList.remove('hidden'); profileImageInputEl.setAttribute('required', 'true'); }
+                if(profileImageInputEl) { profileImageInputEl.classList.remove('hidden'); profileImageInputEl.setAttribute('required', 'true'); } const pCamBtn = document.getElementById('profileCameraBtn'); if (pCamBtn) pCamBtn.classList.remove('hidden');
             }
 
             existingSignature = member.signatureUrl || member.signatureBase64 || null; 
@@ -1731,15 +1830,25 @@
                     sigImgEl.src = getValidImageUrl(existingSignature);
                 }
                 if(signatureImagePreviewContainer) signatureImagePreviewContainer.classList.remove('hidden');
-                if(signatureImageInputEl) signatureImageInputEl.classList.add('hidden');
+                if(signatureImageInputEl) signatureImageInputEl.classList.add('hidden'); const sCamBtn = document.getElementById('signatureCameraBtn'); if (sCamBtn) sCamBtn.classList.add('hidden');
             } else {
                 if(signatureImagePreviewContainer) signatureImagePreviewContainer.classList.add('hidden');
-                if(signatureImageInputEl) signatureImageInputEl.classList.remove('hidden');
+                if(signatureImageInputEl) signatureImageInputEl.classList.remove('hidden'); const sCamBtn = document.getElementById('signatureCameraBtn'); if (sCamBtn) sCamBtn.classList.remove('hidden');
             }
 
-            const prefix = idPrefixes[member.tabCategory] || idPrefixes[currentTab];
+            const memberCat = member.tabCategory || currentTab;
+            const prefix = idPrefixes[memberCat] || idPrefixes[currentTab];
+            if(document.getElementById('memberCategory')) document.getElementById('memberCategory').value = memberCat;
             if(document.getElementById('idPrefixDisplay')) document.getElementById('idPrefixDisplay').innerText = prefix;
             if(document.getElementById('idNumber')) document.getElementById('idNumber').value = (member.fullId || '').replace(prefix, '');
+
+            const mStatusVal = (member.status === 'Inactive' || (member.resignDate && String(member.resignDate).trim() !== '')) ? 'Inactive' : 'Active';
+            if(document.getElementById('memberStatus')) document.getElementById('memberStatus').value = mStatusVal;
+            toggleInactiveFields();
+            if (mStatusVal === 'Inactive') {
+                if(document.getElementById('resignDate')) document.getElementById('resignDate').value = toInputDateStr(member.resignDate);
+                if(document.getElementById('resignReason')) document.getElementById('resignReason').value = member.resignReason || '';
+            }
             if(document.getElementById('resolutionNo')) document.getElementById('resolutionNo').value = member.resolutionNo || '';
             if(document.getElementById('resolutionDate')) document.getElementById('resolutionDate').value = toInputDateStr(member.resolutionDate);
             if(document.getElementById('joinDate')) document.getElementById('joinDate').value = toInputDateStr(member.joinDate);
@@ -1965,7 +2074,7 @@ async function downloadCategoryPDF() {
                 member.fullId || 'N/A',
                 `${member.fullName || 'Unknown'}\nC/o: ${member.guardianName || 'N/A'}\nAge: ${member.dob || 'N/A'} | ${member.gender || 'N/A'}`,
                 `${member.address || 'N/A'}\nPh: ${member.mobile || 'N/A'}` + (member.email ? `\nEmail: ${member.email}` : ''),
-                `Desig: ${member.designation || 'MEMBER'}\nProf: ${member.profession || 'N/A'}\nJoin: ${member.joinDate ? formatDate(member.joinDate) : 'N/A'}` + (member.resolutionNo ? `\nRes: ${member.resolutionNo}` : ''),
+                `Desig: ${member.designation || 'MEMBER'}\nStatus: ${(member.status === 'Inactive' || member.resignDate) ? 'INACTIVE' : 'ACTIVE'}\nProf: ${member.profession || 'N/A'}\nJoin: ${member.joinDate ? formatDate(member.joinDate) : 'N/A'}` + (member.resolutionNo ? `\nRes: ${member.resolutionNo}` : ''),
                 idsString, 
                 ''  
             ];
@@ -2597,7 +2706,7 @@ async function downloadProfilePDF(id) {
                 ['Designation:', member.designation || 'MEMBER'],
                 ['Date of Joining:', member.joinDate ? formatDate(member.joinDate) : 'N/A'],
                 ['Resolution No:', member.resolutionNo || 'N/A'],
-                ['Status:', 'ACTIVE']
+                ['Status:', (member.status === 'Inactive' || member.resignDate) ? `INACTIVE${member.resignReason ? ' (' + member.resignReason + ')' : ''}` : 'ACTIVE']
             ],
             didParseCell: function(data) {
                 if (data.section === 'body' && data.row.index === 2 && data.column.index === 1) {
@@ -3102,24 +3211,83 @@ function closeImagePreview() {
             e.target.value = '';
         }
 
-        async function docReadyOpenCamera() {
+        let formCameraMode = null; // null = docReady, 'profile', 'signature', 'idRow'
+        let formCameraIdRow = null;
+
+        function openFormCamera(mode) {
+            formCameraMode = mode;
+            formCameraIdRow = null;
+            launchCameraModal(mode === 'profile' ? 'user' : 'environment');
+        }
+
+        function openFormCameraForIdRow(btn) {
+            const row = btn ? btn.closest('.id-proof-row') : null;
+            if (!row) return;
+            formCameraMode = 'idRow';
+            formCameraIdRow = row;
+            launchCameraModal('environment');
+        }
+
+        function triggerNativeCameraFallback() {
+            const isForm = Boolean(formCameraMode);
+            docReadyCloseCamera(true);
+            if (isForm) {
+                const inp = document.getElementById('formNativeCameraInput');
+                if (inp) inp.click();
+            } else {
+                const inp = document.getElementById('drNativeCameraInput');
+                if (inp) inp.click();
+            }
+        }
+
+        function handleFormNativeCamera(e) {
+            const file = e.target.files && e.target.files[0];
+            if (!file) { formCameraMode = null; formCameraIdRow = null; return; }
+            const mode = formCameraMode;
+            const row = formCameraIdRow;
+            formCameraMode = null;
+            formCameraIdRow = null;
+
+            if (mode === 'profile' || mode === 'signature') {
+                handleImageSelection({ target: { files: [file], value: '' } }, mode);
+            } else if (mode === 'idRow' && row) {
+                const reader = new FileReader();
+                reader.onload = (ev) => {
+                    setIdProofRowAttachment(row, ev.target.result);
+                    showToast("ID Photo captured and attached!");
+                };
+                reader.readAsDataURL(file);
+            }
+            e.target.value = '';
+        }
+
+        async function launchCameraModal(facing = 'environment') {
             const modal = document.getElementById('drCameraModal');
             const video = document.getElementById('drCameraVideo');
+            if (!modal || !video) return;
             modal.classList.remove('hidden');
             try {
+                if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                    throw new Error("getUserMedia not supported");
+                }
                 drCameraStream = await navigator.mediaDevices.getUserMedia({
-                    video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } },
+                    video: { facingMode: { ideal: facing }, width: { ideal: 1920 }, height: { ideal: 1080 } },
                     audio: false
                 });
                 video.srcObject = drCameraStream;
             } catch (err) {
                 console.warn("WebRTC Camera unavailable, falling back to native camera input:", err);
-                docReadyCloseCamera();
-                document.getElementById('drNativeCameraInput').click();
+                triggerNativeCameraFallback();
             }
         }
 
-        function docReadyCloseCamera() {
+        async function docReadyOpenCamera() {
+            formCameraMode = null;
+            formCameraIdRow = null;
+            launchCameraModal('environment');
+        }
+
+        function docReadyCloseCamera(preserveFormMode = false) {
             const modal = document.getElementById('drCameraModal');
             const video = document.getElementById('drCameraVideo');
             if (drCameraStream) {
@@ -3128,6 +3296,10 @@ function closeImagePreview() {
             }
             if (video) video.srcObject = null;
             if (modal) modal.classList.add('hidden');
+            if (!preserveFormMode) {
+                formCameraMode = null;
+                formCameraIdRow = null;
+            }
         }
 
         function docReadyCaptureFrame() {
@@ -3141,8 +3313,24 @@ function closeImagePreview() {
             c.height = video.videoHeight;
             c.getContext('2d').drawImage(video, 0, 0);
             const dataUrl = c.toDataURL('image/jpeg', 0.92);
+
+            const mode = formCameraMode;
+            const row = formCameraIdRow;
             docReadyCloseCamera();
-            drAddImageToActivePage(dataUrl);
+
+            if (mode === 'profile' || mode === 'signature') {
+                // Convert captured frame to Blob/File-like or pass directly to Cropper
+                c.toBlob((blob) => {
+                    if (blob) {
+                        handleImageSelection({ target: { files: [blob], value: '' } }, mode);
+                    }
+                }, 'image/jpeg', 0.92);
+            } else if (mode === 'idRow' && row) {
+                setIdProofRowAttachment(row, dataUrl);
+                showToast("ID Photo captured and attached!");
+            } else {
+                drAddImageToActivePage(dataUrl);
+            }
         }
 
         // Update selection visuals in-place without rebuilding DOM so touch/mouse dragging never stutters
@@ -3457,20 +3645,42 @@ function closeImagePreview() {
                 }
             } else if (drDragState.mode === 'resize') {
                 const dir = drDragState.dir;
+                const isCorner = (dir.length === 2);
+                const lockRatio = isCorner || Boolean(e.shiftKey);
+                const aspect = drDragState.origW / Math.max(drDragState.origH, 1);
+
                 let nx = drDragState.origX;
                 let ny = drDragState.origY;
                 let nw = drDragState.origW;
                 let nh = drDragState.origH;
 
-                if (dir.includes('e')) nw = Math.max(40, drDragState.origW + dx);
-                if (dir.includes('s')) nh = Math.max(40, drDragState.origH + dy);
-                if (dir.includes('w')) {
-                    const possibleW = drDragState.origW - dx;
-                    if (possibleW >= 40) { nw = possibleW; nx = drDragState.origX + dx; }
-                }
-                if (dir.includes('n')) {
-                    const possibleH = drDragState.origH - dy;
-                    if (possibleH >= 40) { nh = possibleH; ny = drDragState.origY + dy; }
+                if (lockRatio && isCorner) {
+                    // Microsoft Word style proportional corner resize: keeps aspect ratio & clarity intact
+                    const deltaW = dir.includes('e') ? dx : -dx;
+                    const deltaH = dir.includes('s') ? dy : -dy;
+                    const scaleFromW = (drDragState.origW + deltaW) / Math.max(drDragState.origW, 1);
+                    const scaleFromH = (drDragState.origH + deltaH) / Math.max(drDragState.origH, 1);
+                    const scale = Math.abs(deltaW) >= Math.abs(deltaH * aspect) ? scaleFromW : scaleFromH;
+                    const clampedScale = Math.max(40 / Math.min(drDragState.origW, drDragState.origH), scale);
+                    nw = Math.max(40, drDragState.origW * clampedScale);
+                    nh = Math.max(40, nw / aspect);
+                    if (dir.includes('w')) nx = drDragState.origX + (drDragState.origW - nw);
+                    if (dir.includes('n')) ny = drDragState.origY + (drDragState.origH - nh);
+                } else {
+                    if (dir.includes('e')) nw = Math.max(40, drDragState.origW + dx);
+                    if (dir.includes('s')) nh = Math.max(40, drDragState.origH + dy);
+                    if (dir.includes('w')) {
+                        const possibleW = drDragState.origW - dx;
+                        if (possibleW >= 40) { nw = possibleW; nx = drDragState.origX + dx; }
+                    }
+                    if (dir.includes('n')) {
+                        const possibleH = drDragState.origH - dy;
+                        if (possibleH >= 40) { nh = possibleH; ny = drDragState.origY + dy; }
+                    }
+                    if (lockRatio) {
+                        if (dir === 'e' || dir === 'w') nh = Math.max(40, nw / aspect);
+                        else nw = Math.max(40, nh * aspect);
+                    }
                 }
                 it.x = Math.round(nx);
                 it.y = Math.round(ny);

@@ -37,6 +37,20 @@
         
         /* ছবি না থাকলে ফলব্যাক স্টাইল */
         .img-fallback { background-color: #f3f4f6; display: flex; align-items: center; justify-content: center; color: #9ca3af; font-size: 10px; text-align: center; border: 1px solid #e5e7eb; }
+        /* ডকুমেন্ট তৈরি, ক্রপ ও প্রিভিউ পপ-আপে লং-প্রেস ব্রাউজার মেনু (Save/Copy Image) বন্ধ রাখা */
+        #docReadyModal, #docReadyModal img, #docReadyModal canvas,
+        #cropperModal, #cropperModal img, #cropperModal canvas, #cropperModal .cropper-container,
+        #pdfHighlighterModal, #pdfHighlighterModal img, #pdfHighlighterModal canvas,
+        #drDotCropModal, #drDotCropModal img, #drDotCropModal canvas,
+        #imagePreviewModal, #imagePreviewModal img,
+        #docViewerModal {
+            -webkit-touch-callout: none !important;
+            -webkit-user-select: none !important;
+            user-select: none !important;
+        }
+        #cropperModal .cropper-container {
+            touch-action: none;
+        }
     </style>
 </head>
 <body class="bg-gray-50 font-sans text-gray-800">
@@ -246,7 +260,7 @@
                                     <div>
                                         <label class="block text-sm font-medium text-gray-700 required-asterisk">Upload Image (Passport Size - Max 60MB)</label>
                                         <div id="profileImagePreviewContainer" class="hidden mt-2 flex items-center space-x-4 bg-gray-50 p-2 rounded border">
-                                            <img id="profileImagePreview" src="" class="h-12 w-12 object-cover rounded border">
+                                            <img id="profileImagePreview" src="" onclick="openImagePreview(this.src)" class="h-12 w-12 object-cover rounded border cursor-pointer hover:opacity-85" title="Click to zoom">
                                             <button type="button" onclick="removeProfileImage()" class="text-xs text-red-600 hover:text-red-800 font-semibold"><i class="fas fa-trash"></i> Remove</button>
                                         </div>
                                         <div id="profileUploadControls" class="mt-1 flex items-center gap-2">
@@ -418,7 +432,7 @@
                                 <div class="border-t pt-4">
                                     <label class="block text-sm font-medium text-gray-700">Upload Member's Signature (Max 30MB)</label>
                                     <div id="signatureImagePreviewContainer" class="hidden mt-2 flex items-center space-x-4 bg-gray-50 p-2 rounded border w-fit">
-                                        <img id="signatureImagePreview" src="" class="h-10 object-contain bg-white px-2 border">
+                                        <img id="signatureImagePreview" src="" onclick="openImagePreview(this.src)" class="h-10 object-contain bg-white px-2 border cursor-pointer hover:opacity-85" title="Click to zoom">
                                         <button type="button" onclick="removeSignatureImage()" class="text-xs text-red-600 hover:text-red-800 font-semibold"><i class="fas fa-trash"></i> Remove</button>
                                     </div>
                                     <div id="signatureUploadControls" class="mt-1 flex items-center gap-2 w-full md:w-1/2">
@@ -456,8 +470,11 @@
                     <i class="fas fa-times text-xl"></i>
                 </button>
             </div>
-            <div class="w-full h-80 bg-gray-100 flex justify-center items-center overflow-hidden rounded-lg">
-                <img id="imageToCrop" src="" class="max-w-full max-h-full">
+            <div class="relative w-full h-80 bg-gray-100 overflow-hidden rounded-lg">
+                <div id="cropperLoadingOverlay" class="hidden absolute inset-0 bg-gray-100 flex flex-col items-center justify-center z-10 text-gray-500 text-xs font-semibold">
+                    <i class="fas fa-spinner fa-spin text-2xl text-blue-600 mb-2"></i> Loading Image...
+                </div>
+                <img id="imageToCrop" src="" draggable="false" class="block max-w-full" style="display:block; max-width:100%;">
             </div>
             <div class="mt-4 flex flex-wrap items-center justify-between gap-2">
                 <div class="flex items-center space-x-2">
@@ -574,11 +591,51 @@
     </div>
 </div>
 
-<div id="imagePreviewModal" class="fixed inset-0 z-[150] bg-black bg-opacity-90 flex items-center justify-center hidden backdrop-blur-sm">
-        <button type="button" onclick="closeImagePreview()" class="absolute top-4 right-4 text-white hover:text-red-500 text-4xl p-2 z-50">
-            <i class="fas fa-times"></i>
-        </button>
-        <img id="fullImagePreview" src="" class="max-w-[95%] max-h-[95vh] object-contain rounded shadow-2xl border border-gray-700">
+<div id="imagePreviewModal" class="fixed inset-0 z-[180] bg-black bg-opacity-95 flex flex-col hidden backdrop-blur-sm select-none">
+        <div class="flex justify-between items-center px-4 py-3 bg-black bg-opacity-60 text-white z-20">
+            <div class="flex items-center gap-2 text-xs">
+                <button type="button" onclick="adjustPreviewZoom(-0.5)" class="px-2.5 py-1.5 bg-gray-800 hover:bg-gray-700 rounded font-bold border border-gray-600" title="Zoom Out"><i class="fas fa-search-minus"></i></button>
+                <span id="previewZoomLabel" class="font-mono font-bold min-w-[46px] text-center">100%</span>
+                <button type="button" onclick="adjustPreviewZoom(0.5)" class="px-2.5 py-1.5 bg-gray-800 hover:bg-gray-700 rounded font-bold border border-gray-600" title="Zoom In"><i class="fas fa-search-plus"></i></button>
+                <button type="button" onclick="resetPreviewZoom()" class="px-2.5 py-1.5 bg-gray-800 hover:bg-gray-700 rounded font-bold border border-gray-600">Reset</button>
+            </div>
+            <button type="button" onclick="closeImagePreview()" class="text-white hover:text-red-500 text-3xl px-2 leading-none" title="Close">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div id="imagePreviewStage" class="flex-1 w-full overflow-hidden flex items-center justify-center relative touch-none">
+            <img id="fullImagePreview" src="" draggable="false" class="max-w-[95%] max-h-[88vh] object-contain rounded shadow-2xl border border-gray-700 transition-transform duration-75" style="transform: translate(0px, 0px) scale(1); transform-origin: center center;">
+        </div>
+        <div class="text-center text-[11px] text-gray-400 py-1.5 bg-black bg-opacity-60 z-20">
+            দুই আঙুল দিয়ে টেনে বড়/ছোট (Pinch to Zoom) ও ড্র্যাগ করতে পারবেন
+        </div>
+    </div>
+
+    <!-- ইউনিফায়েড ডকুমেন্ট ভিউয়ার মডাল (<img> ও <iframe> সিস্টেম) -->
+    <div id="docViewerModal" class="fixed inset-0 z-[175] bg-black bg-opacity-95 flex flex-col hidden select-none">
+        <div class="flex flex-wrap justify-between items-center gap-2 px-4 py-2.5 bg-gray-900 border-b border-gray-700 text-white z-20">
+            <div class="flex items-center gap-2">
+                <i class="fas fa-file-alt text-blue-400"></i>
+                <span id="docViewerTitle" class="text-sm font-bold">Document Preview</span>
+            </div>
+            <div class="flex items-center gap-2">
+                <button type="button" id="docViewerImgModeBtn" onclick="switchDocViewerMode('img')" class="hidden px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded text-xs font-bold">
+                    <i class="fas fa-search-plus mr-1"></i> Image Zoom
+                </button>
+                <button type="button" id="docViewerFrameModeBtn" onclick="switchDocViewerMode('iframe')" class="hidden px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded text-xs font-bold">
+                    <i class="fas fa-file-pdf mr-1"></i> PDF / Frame
+                </button>
+                <a id="docViewerExternalLink" href="#" target="_blank" rel="noopener noreferrer" class="hidden px-3 py-1.5 bg-gray-700 hover:bg-gray-600 text-white rounded text-xs font-bold">
+                    <i class="fas fa-external-link-alt mr-1"></i> Open
+                </a>
+                <button type="button" onclick="closeDocViewer()" class="text-gray-300 hover:text-red-500 text-2xl px-2 leading-none" title="Close">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+        </div>
+        <div class="flex-1 w-full relative overflow-hidden bg-gray-950 flex items-center justify-center">
+            <iframe id="docViewerIframe" src="" class="w-full h-full border-0 bg-white hidden" allowfullscreen></iframe>
+        </div>
     </div>
 
     <!-- ইন-পেজ কনফার্মেশন মডাল -->
@@ -1088,7 +1145,7 @@
                 const cell1 = `
                     <td class="px-4 py-4 whitespace-nowrap">
                         <div class="flex flex-col items-center">
-                            ${safeProfile ? `<img class="h-14 w-14 rounded-full object-cover border border-gray-200 shadow-sm" src="${safeProfile}" alt="Photo" onerror="this.onerror=null; this.outerHTML=\`${fallbackProfileHTML}\`;">` : fallbackProfileHTML}
+                            ${safeProfile ? `<img onclick="openImagePreview(this.src)" class="h-14 w-14 rounded-full object-cover border border-gray-200 shadow-sm cursor-pointer hover:opacity-85 transition-opacity" src="${safeProfile}" alt="Photo" title="Click to view & zoom" onerror="this.onerror=null; this.outerHTML=\`${fallbackProfileHTML}\`;">` : fallbackProfileHTML}
                             <div class="mt-2 text-[10px] font-bold text-blue-800 bg-blue-50 px-2 py-1 rounded border border-blue-100">${member.fullId}</div>
                         </div>
                     </td>
@@ -1130,7 +1187,7 @@
 
                 const sigCell = `
                     <td class="px-4 py-4 whitespace-nowrap text-center">
-                        ${safeSig ? `<img src="${safeSig}" class="h-10 mx-auto object-contain bg-white border border-gray-100 rounded px-1" alt="Sig" onerror="this.onerror=null; this.outerHTML=\`${fallbackSigHTML}\`;"/>` : fallbackSigHTML}
+                        ${safeSig ? `<img onclick="openImagePreview(this.src)" src="${safeSig}" class="h-10 mx-auto object-contain bg-white border border-gray-100 rounded px-1 cursor-pointer hover:opacity-85 transition-opacity" alt="Sig" title="Click to view & zoom" onerror="this.onerror=null; this.outerHTML=\`${fallbackSigHTML}\`;"/>` : fallbackSigHTML}
                     </td>
                 `;
 
@@ -1236,7 +1293,9 @@
 
             cropTarget = target;
             const cropperModal = document.getElementById('cropperModal');
+            const loadingOverlay = document.getElementById('cropperLoadingOverlay');
             if (cropperModal) cropperModal.classList.remove('hidden');
+            if (loadingOverlay) loadingOverlay.classList.remove('hidden');
 
             document.getElementById('cropperModalTitle').innerText = target === 'profile' ? 'Crop Passport Size Photo (3.5 : 4.5)' : 'Crop Signature';
             document.getElementById('cropperApplyBtnText').innerHTML = target === 'profile' ? '<i class="fas fa-crop mr-2"></i> Apply Passport Crop' : '<i class="fas fa-crop mr-2"></i> Crop & Clean Background';
@@ -1245,70 +1304,102 @@
                 const image = document.getElementById('imageToCrop');
                 if (!image) return;
                 if (cropper) { cropper.destroy(); cropper = null; }
-                image.onload = function() {
-                    setTimeout(() => {
-                        if (cropper) cropper.destroy();
-                        const ratio = target === 'profile' ? (3.5 / 4.5) : NaN;
-                        cropper = new Cropper(image, {
-                            aspectRatio: ratio,
-                            viewMode: 1,
-                            dragMode: 'crop',
-                            autoCropArea: 0.9,
-                            responsive: true,
-                            background: true,
-                            movable: true,
-                            zoomable: true,
-                            cropBoxMovable: true,
-                            cropBoxResizable: true
-                        });
-                    }, 80);
+                image.className = 'block max-w-full';
+                image.style.display = 'block';
+                image.style.maxWidth = '100%';
+
+                const mountCropper = () => {
+                    if (loadingOverlay) loadingOverlay.classList.add('hidden');
+                    requestAnimationFrame(() => {
+                        setTimeout(() => {
+                            if (cropper) cropper.destroy();
+                            const ratio = target === 'profile' ? (3.5 / 4.5) : NaN;
+                            cropper = new Cropper(image, {
+                                aspectRatio: ratio,
+                                viewMode: 1,
+                                dragMode: 'crop',
+                                autoCropArea: 0.9,
+                                responsive: true,
+                                background: true,
+                                movable: true,
+                                zoomable: true,
+                                cropBoxMovable: true,
+                                cropBoxResizable: true
+                            });
+                        }, 60);
+                    });
                 };
+
+                image.onload = mountCropper;
+                image.onerror = () => {
+                    if (loadingOverlay) loadingOverlay.classList.add('hidden');
+                    showToast("Unable to load selected image for cropping.", true);
+                };
+                image.removeAttribute('src');
                 image.src = dataSrc;
+                if (image.complete && image.naturalWidth > 0) {
+                    mountCropper();
+                }
+            };
+
+            const processViaFileReader = () => {
+                const reader = new FileReader();
+                reader.onload = (ev) => initCropperWithSrc(ev.target.result);
+                reader.onerror = () => {
+                    if (loadingOverlay) loadingOverlay.classList.add('hidden');
+                    showToast("Failed to read image file.", true);
+                };
+                reader.readAsDataURL(file);
             };
 
             // Pre-scale very large camera images safely in memory so 60MB uploads never crash mobile browsers
-            const objUrl = (window.URL || window.webkitURL).createObjectURL(file);
-            const tempImg = new Image();
-            tempImg.onload = function() {
-                try {
-                    const MAX_DIM = 2200;
-                    let w = tempImg.width;
-                    let h = tempImg.height;
-                    if (w > MAX_DIM || h > MAX_DIM) {
-                        const s = Math.min(MAX_DIM / w, MAX_DIM / h);
-                        w = Math.round(w * s);
-                        h = Math.round(h * s);
+            try {
+                const urlApi = window.URL || window.webkitURL;
+                const objUrl = urlApi.createObjectURL(file);
+                const tempImg = new Image();
+                tempImg.onload = function() {
+                    try {
+                        const MAX_DIM = 2200;
+                        let w = tempImg.naturalWidth || tempImg.width;
+                        let h = tempImg.naturalHeight || tempImg.height;
+                        if (w > MAX_DIM || h > MAX_DIM) {
+                            const s = Math.min(MAX_DIM / w, MAX_DIM / h);
+                            w = Math.round(w * s);
+                            h = Math.round(h * s);
+                        }
+                        const c = document.createElement('canvas');
+                        c.width = w;
+                        c.height = h;
+                        const ctx = c.getContext('2d');
+                        ctx.fillStyle = '#FFFFFF';
+                        ctx.fillRect(0, 0, w, h);
+                        ctx.drawImage(tempImg, 0, 0, w, h);
+                        const safeUrl = c.toDataURL('image/jpeg', 0.92);
+                        urlApi.revokeObjectURL(objUrl);
+                        initCropperWithSrc(safeUrl);
+                    } catch (err) {
+                        urlApi.revokeObjectURL(objUrl);
+                        processViaFileReader();
                     }
-                    const c = document.createElement('canvas');
-                    c.width = w;
-                    c.height = h;
-                    const ctx = c.getContext('2d');
-                    ctx.fillStyle = '#FFFFFF';
-                    ctx.fillRect(0, 0, w, h);
-                    ctx.drawImage(tempImg, 0, 0, w, h);
-                    const safeUrl = c.toDataURL('image/jpeg', 0.92);
-                    (window.URL || window.webkitURL).revokeObjectURL(objUrl);
-                    initCropperWithSrc(safeUrl);
-                } catch (err) {
-                    (window.URL || window.webkitURL).revokeObjectURL(objUrl);
-                    const reader = new FileReader();
-                    reader.onload = (ev) => initCropperWithSrc(ev.target.result);
-                    reader.readAsDataURL(file);
-                }
-            };
-            tempImg.onerror = function() {
-                (window.URL || window.webkitURL).revokeObjectURL(objUrl);
-                const reader = new FileReader();
-                reader.onload = (ev) => initCropperWithSrc(ev.target.result);
-                reader.readAsDataURL(file);
-            };
-            tempImg.src = objUrl;
+                };
+                tempImg.onerror = function() {
+                    urlApi.revokeObjectURL(objUrl);
+                    processViaFileReader();
+                };
+                tempImg.src = objUrl;
+            } catch (e2) {
+                processViaFileReader();
+            }
         }
 
         function closeCropper() {
             const cropperModal = document.getElementById('cropperModal');
+            const loadingOverlay = document.getElementById('cropperLoadingOverlay');
+            const image = document.getElementById('imageToCrop');
+            if (loadingOverlay) loadingOverlay.classList.add('hidden');
             if (cropperModal) cropperModal.classList.add('hidden');
-            if(cropper) { cropper.destroy(); cropper = null; }
+            if (cropper) { cropper.destroy(); cropper = null; }
+            if (image) { image.removeAttribute('src'); image.className = 'block max-w-full'; }
             
             if(cropTarget === 'profile' && !croppedProfileData && !existingProfilePic) {
                 const profileImgInput = document.getElementById('profileImage');
@@ -1936,22 +2027,78 @@
             setTimeout(() => { toast.classList.add('translate-y-20', 'opacity-0'); setTimeout(() => toast.classList.add('hidden'), 300); }, 3000);
         }
 
+        let currentDocViewerDriveImgUrl = '';
+        let currentDocViewerIframeUrl = '';
+
+        function extractDriveFileId(url) {
+            if (!url || typeof url !== 'string') return null;
+            let m = url.match(/[?&]id=([^&]+)/);
+            if (m && m[1]) return m[1];
+            m = url.match(/\/d\/([^/?]+)/);
+            if (m && m[1]) return m[1];
+            return null;
+        }
+
         function viewDoc(urlOrBase64) {
             if (!urlOrBase64) return;
             if (urlOrBase64.startsWith('data:image')) {
                 openImagePreview(urlOrBase64);
                 return;
             }
-            if (urlOrBase64.startsWith('http')) {
-                window.open(urlOrBase64, '_blank');
+            if (/^https?:\/\/.*\.(jpg|jpeg|png|gif|webp)(\?.*)?$/i.test(urlOrBase64)) {
+                openImagePreview(urlOrBase64);
                 return;
             }
-            const win = window.open();
-            if (win) {
-                win.document.write(`<iframe src="${urlOrBase64}" frameborder="0" style="border:0; top:0px; left:0px; bottom:0px; right:0px; width:100%; height:100%;" allowfullscreen></iframe>`);
-            } else {
-                openImagePreview(urlOrBase64);
+
+            const modal = document.getElementById('docViewerModal');
+            const iframe = document.getElementById('docViewerIframe');
+            const imgBtn = document.getElementById('docViewerImgModeBtn');
+            const frameBtn = document.getElementById('docViewerFrameModeBtn');
+            const extLink = document.getElementById('docViewerExternalLink');
+            if (!modal || !iframe) return;
+
+            currentDocViewerDriveImgUrl = '';
+            currentDocViewerIframeUrl = urlOrBase64;
+
+            if (urlOrBase64.includes('drive.google.com')) {
+                const fileId = extractDriveFileId(urlOrBase64);
+                if (fileId) {
+                    currentDocViewerIframeUrl = `https://drive.google.com/file/d/${fileId}/preview`;
+                    currentDocViewerDriveImgUrl = `https://drive.google.com/thumbnail?id=${fileId}&sz=w1600`;
+                }
             }
+
+            iframe.src = currentDocViewerIframeUrl;
+            iframe.classList.remove('hidden');
+            if (imgBtn) imgBtn.classList.toggle('hidden', !currentDocViewerDriveImgUrl);
+            if (frameBtn) frameBtn.classList.add('hidden');
+            if (extLink) {
+                if (urlOrBase64.startsWith('http')) {
+                    extLink.href = urlOrBase64;
+                    extLink.classList.remove('hidden');
+                } else {
+                    extLink.classList.add('hidden');
+                }
+            }
+            modal.classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function switchDocViewerMode(mode) {
+            if (mode === 'img' && currentDocViewerDriveImgUrl) {
+                openImagePreview(currentDocViewerDriveImgUrl);
+            } else if (mode === 'iframe' && currentDocViewerIframeUrl) {
+                const iframe = document.getElementById('docViewerIframe');
+                if (iframe) iframe.src = currentDocViewerIframeUrl;
+            }
+        }
+
+        function closeDocViewer() {
+            const modal = document.getElementById('docViewerModal');
+            const iframe = document.getElementById('docViewerIframe');
+            if (iframe) iframe.src = '';
+            if (modal) modal.classList.add('hidden');
+            document.body.style.overflow = 'auto';
         }
 
         function openAIAssistant(id) {
@@ -2969,18 +3116,128 @@ async function downloadProfilePDF(id) {
         }
         
         // --- Image Full Screen Preview Logic ---
+let previewScale = 1;
+let previewPanX = 0;
+let previewPanY = 0;
+let previewPinchStartDist = 0;
+let previewPinchStartScale = 1;
+let previewPanStartX = 0;
+let previewPanStartY = 0;
+let previewIsPanning = false;
+let previewLastTap = 0;
+
+function updatePreviewTransform() {
+    const img = document.getElementById('fullImagePreview');
+    const lbl = document.getElementById('previewZoomLabel');
+    if (img) {
+        img.style.transform = `translate(${previewPanX}px, ${previewPanY}px) scale(${previewScale})`;
+    }
+    if (lbl) {
+        lbl.innerText = Math.round(previewScale * 100) + '%';
+    }
+}
+
+function adjustPreviewZoom(delta) {
+    previewScale = Math.max(1, Math.min(5, previewScale + delta));
+    if (previewScale === 1) { previewPanX = 0; previewPanY = 0; }
+    updatePreviewTransform();
+}
+
+function resetPreviewZoom() {
+    previewScale = 1;
+    previewPanX = 0;
+    previewPanY = 0;
+    updatePreviewTransform();
+}
+
 function openImagePreview(src) {
     if (!src) return;
+    resetPreviewZoom();
     document.getElementById('fullImagePreview').src = src;
     document.getElementById('imagePreviewModal').classList.remove('hidden');
-    document.body.style.overflow = 'hidden'; // পেজ স্ক্রল বন্ধ করবে
+    document.body.style.overflow = 'hidden';
 }
 
 function closeImagePreview() {
     document.getElementById('imagePreviewModal').classList.add('hidden');
     document.getElementById('fullImagePreview').src = '';
-    document.body.style.overflow = 'auto'; // পেজ স্ক্রল আবার চালু করবে
+    resetPreviewZoom();
+    const docModal = document.getElementById('docViewerModal');
+    if (!docModal || docModal.classList.contains('hidden')) {
+        document.body.style.overflow = 'auto';
+    }
 }
+
+(function initPreviewGesturesAndContextBlock() {
+    const stage = document.getElementById('imagePreviewStage');
+    if (stage) {
+        stage.addEventListener('touchstart', function(e) {
+            if (e.touches.length === 2) {
+                e.preventDefault();
+                previewIsPanning = false;
+                previewPinchStartDist = Math.hypot(
+                    e.touches[0].clientX - e.touches[1].clientX,
+                    e.touches[0].clientY - e.touches[1].clientY
+                );
+                previewPinchStartScale = previewScale;
+            } else if (e.touches.length === 1) {
+                const now = Date.now();
+                if (now - previewLastTap < 280) {
+                    e.preventDefault();
+                    if (previewScale > 1.1) resetPreviewZoom();
+                    else { previewScale = 2.5; updatePreviewTransform(); }
+                    previewLastTap = 0;
+                    return;
+                }
+                previewLastTap = now;
+                if (previewScale > 1) {
+                    previewIsPanning = true;
+                    previewPanStartX = e.touches[0].clientX - previewPanX;
+                    previewPanY = previewPanY;
+                    previewPanStartY = e.touches[0].clientY - previewPanY;
+                }
+            }
+        }, { passive: false });
+
+        stage.addEventListener('touchmove', function(e) {
+            if (e.touches.length === 2 && previewPinchStartDist > 0) {
+                e.preventDefault();
+                const dist = Math.hypot(
+                    e.touches[0].clientX - e.touches[1].clientX,
+                    e.touches[0].clientY - e.touches[1].clientY
+                );
+                previewScale = Math.max(1, Math.min(5, previewPinchStartScale * (dist / previewPinchStartDist)));
+                if (previewScale === 1) { previewPanX = 0; previewPanY = 0; }
+                updatePreviewTransform();
+            } else if (e.touches.length === 1 && previewIsPanning && previewScale > 1) {
+                e.preventDefault();
+                previewPanX = e.touches[0].clientX - previewPanStartX;
+                previewPanY = e.touches[0].clientY - previewPanStartY;
+                updatePreviewTransform();
+            }
+        }, { passive: false });
+
+        stage.addEventListener('touchend', function(e) {
+            if (e.touches.length < 2) previewPinchStartDist = 0;
+            if (e.touches.length === 0) previewIsPanning = false;
+        });
+
+        stage.addEventListener('wheel', function(e) {
+            e.preventDefault();
+            adjustPreviewZoom(e.deltaY < 0 ? 0.25 : -0.25);
+        }, { passive: false });
+    }
+
+    ['docReadyModal', 'cropperModal', 'pdfHighlighterModal', 'drDotCropModal', 'imagePreviewModal', 'docViewerModal'].forEach(modalId => {
+        const el = document.getElementById(modalId);
+        if (el) {
+            el.addEventListener('contextmenu', function(e) {
+                if (e.target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
+                e.preventDefault();
+            });
+        }
+    });
+})();
         
         function closePdfModal() {
     const modal = document.getElementById('pdfHighlighterModal');

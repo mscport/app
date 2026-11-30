@@ -1,0 +1,2496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MODERN SPORTING CLUB – Financial Accounting Management System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- Vector / OCR Selectable Text PDF Libraries -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/pdfmake.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/vfs_fonts.js"></script>
+  <style>
+    :root {
+      --primary: #1e3a5f;
+      --primary-light: #2b5282;
+      --accent: #0ea5e9;
+      --success: #16a34a;
+      --danger: #dc2626;
+      --warning: #d97706;
+      --purple: #6d28d9;
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --sidebar-w: 264px;
+      --radius: 10px;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', 'Hind Siliguri', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+    .hidden { display: none !important; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 8px 14px; border-radius: 7px; border: 1px solid transparent;
+      font-size: 13px; font-weight: 600; cursor: pointer; font-family: inherit;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-light); }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-warning { background: var(--warning); color: #fff; }
+    .btn-purple { background: var(--purple); color: #fff; }
+    .btn-outline { background: #fff; color: var(--text); border-color: var(--border); }
+    .btn-outline:hover { background: #f8fafc; }
+    .btn-sm { padding: 4px 9px; font-size: 12px; }
+
+    /* Login Screen */
+    #loginView {
+      min-height: 100vh; display: flex; align-items: center; justify-content: center;
+      padding: 20px; background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 100%);
+    }
+    .login-card {
+      width: 100%; max-width: 410px; background: var(--surface);
+      padding: 32px 28px; border-radius: 14px; box-shadow: 0 20px 40px rgba(0,0,0,0.25);
+    }
+    .login-brand { text-align: center; margin-bottom: 24px; }
+    .login-brand h1 { font-size: 20px; color: var(--primary); }
+    .login-brand p { font-size: 13px; color: var(--muted); margin-top: 4px; }
+
+    /* App Layout */
+    #appShell { display: flex; min-height: 100vh; }
+    .sidebar {
+      width: var(--sidebar-w); background: #0f172a; color: #e2e8f0;
+      display: flex; flex-direction: column; position: fixed; top: 0; bottom: 0; left: 0;
+      z-index: 40; transition: transform 0.2s ease; overflow-y: auto;
+    }
+    .sidebar-header {
+      padding: 18px 16px; border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+    .sidebar-header h2 { font-size: 15px; color: #fff; letter-spacing: 0.3px; }
+    .sidebar-header span { font-size: 11.5px; color: #94a3b8; }
+    .nav-section { padding: 10px 14px 4px; font-size: 10.5px; text-transform: uppercase; color: #64748b; letter-spacing: 0.8px; }
+    .nav-item {
+      display: flex; align-items: center; gap: 10px; width: 100%;
+      padding: 9px 16px; background: transparent; border: none; color: #cbd5e1;
+      font-size: 13.5px; text-align: left; cursor: pointer; font-family: inherit;
+    }
+    .nav-item:hover { background: rgba(255,255,255,0.06); color: #fff; }
+    .nav-item.active { background: var(--accent); color: #fff; font-weight: 600; }
+
+    .main-area {
+      flex: 1; margin-left: var(--sidebar-w); display: flex; flex-direction: column; min-width: 0;
+    }
+    .topbar {
+      background: var(--surface); border-bottom: 1px solid var(--border);
+      padding: 12px 20px; display: flex; align-items: center; justify-content: space-between;
+      position: sticky; top: 0; z-index: 30; gap: 12px;
+    }
+    .topbar-left { display: flex; align-items: center; gap: 12px; }
+    .menu-toggle { display: none; background: none; border: 1px solid var(--border); padding: 6px 10px; border-radius: 6px; cursor: pointer; font-size: 16px; }
+    .topbar-title { font-size: 17px; font-weight: 700; color: var(--primary); }
+    .topbar-right { display: flex; align-items: center; gap: 10px; font-size: 13px; }
+    .user-badge { background: #e0f2fe; color: #0369a1; padding: 4px 10px; border-radius: 99px; font-weight: 600; font-size: 12px; }
+
+    .content { padding: 20px; flex: 1; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 18px; box-shadow: var(--shadow); margin-bottom: 18px;
+    }
+    .card-header {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 10px; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--border);
+    }
+    .card-title { font-size: 15.5px; font-weight: 700; color: var(--primary); }
+
+    /* KPI Grid */
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-bottom: 18px; }
+    .kpi-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 16px; border-left: 4px solid var(--primary); box-shadow: var(--shadow);
+    }
+    .kpi-card.income { border-left-color: var(--success); }
+    .kpi-card.expense { border-left-color: var(--danger); }
+    .kpi-card.balance { border-left-color: var(--accent); }
+    .kpi-label { font-size: 12px; color: var(--muted); font-weight: 600; text-transform: uppercase; }
+    .kpi-value { font-size: 22px; font-weight: 700; margin-top: 6px; color: var(--text); }
+
+    /* Compliance PDF Action Grid */
+    .doc-pack-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-top: 10px; }
+    .doc-pack-card {
+      border: 1px solid #cbd5e1; background: #f8fafc; border-radius: 8px; padding: 12px;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 8px;
+    }
+    .doc-pack-card h4 { font-size: 13.5px; color: var(--primary); }
+    .doc-pack-card p { font-size: 11.5px; color: var(--muted); }
+
+    /* Filters & Forms */
+    .filter-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; margin-bottom: 14px; }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; }
+    .form-group { display: flex; flex-direction: column; gap: 5px; position: relative; }
+    .form-group label { font-size: 12.5px; font-weight: 600; color: #334155; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .form-control {
+      width: 100%; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 6px;
+      font-size: 13.5px; font-family: inherit; background: #fff; color: var(--text);
+    }
+    .form-control:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(14,165,233,0.15); }
+    textarea.form-control { min-height: 76px; resize: vertical; }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 8px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; background: #fff; }
+    th, td { padding: 9px 11px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; }
+    th { background: #f8fafc; color: #334155; font-weight: 700; font-size: 12px; text-transform: uppercase; }
+    tr:hover td { background: #f8fafc; }
+    .badge { padding: 2px 8px; border-radius: 99px; font-size: 11px; font-weight: 600; }
+    .badge-active { background: #dcfce7; color: #166534; }
+    .badge-reversed { background: #fef3c7; color: #92400e; }
+    .badge-deleted { background: #fee2e2; color: #991b1b; }
+    .text-right { text-align: right; }
+
+    /* Advanced Bilingual Typing & Multi-API Suggestion UI */
+    .bi-trigger-row { display: inline-flex; gap: 4px; align-items: center; flex-shrink: 0; }
+    .bi-btn {
+      font-size: 10.5px; padding: 2px 6px; border-radius: 4px; border: 1px solid #cbd5e1;
+      background: #f8fafc; color: #334155; cursor: pointer; font-weight: 600; font-family: inherit;
+    }
+    .bi-btn:hover { background: #e2e8f0; }
+    .bi-btn.active { background: #0ea5e9; color: #fff; border-color: #0ea5e9; }
+    .bi-btn.save-btn { background: #7c3aed; color: #fff; border-color: #7c3aed; }
+    .bi-btn.apply-btn { background: #16a34a; color: #fff; border-color: #16a34a; }
+    .bi-panel {
+      margin-top: 6px; padding: 10px; border: 1px solid #7dd3fc; background: #f0f9ff;
+      border-radius: 8px; font-size: 12.5px; box-shadow: 0 4px 12px rgba(14,165,233,0.1);
+    }
+    .bi-panel-actions { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 8px; align-items: center; }
+    .bi-compare { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+    .bi-box { background: #fff; border: 1px solid #cbd5e1; border-radius: 6px; padding: 6px 8px; min-height: 54px; white-space: pre-wrap; }
+    .bi-box small { display: block; font-size: 10px; color: var(--muted); font-weight: 700; margin-bottom: 3px; text-transform: uppercase; }
+    .bi-edit-area {
+      width: 100%; border: 1px solid #93c5fd; border-radius: 4px; padding: 5px 6px;
+      font-family: 'Hind Siliguri', 'Inter', sans-serif; font-size: 13px; min-height: 44px; resize: vertical;
+      background: #fffbeb; color: #0f172a;
+    }
+    .bi-suggestions-list { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 8px; }
+    .bi-sug-chip {
+      display: inline-flex; align-items: center; gap: 5px; padding: 3px 8px; border-radius: 5px;
+      border: 1px solid #cbd5e1; background: #fff; cursor: pointer; font-size: 12px;
+    }
+    .bi-sug-chip:hover { background: #e0f2fe; border-color: #0ea5e9; }
+    .bi-sug-tag { font-size: 9.5px; font-weight: 700; padding: 1px 4px; border-radius: 3px; text-transform: uppercase; }
+    .tag-custom { background: #dcfce7; color: #166534; }
+    .tag-local { background: #f3e8ff; color: #6b21a8; }
+    .tag-google { background: #dbeafe; color: #1d4ed8; }
+    .tag-input { background: #fef3c7; color: #92400e; }
+    .tag-adv { background: #fce7f3; color: #9d174d; }
+
+    .phonetic-bar {
+      display: flex; flex-wrap: wrap; gap: 5px; margin-top: 4px; padding: 6px 8px;
+      background: #fefce8; border: 1px solid #fde047; border-radius: 6px; font-size: 12.5px; align-items: center;
+    }
+    .phonetic-chip {
+      padding: 2px 8px; background: #fff; border: 1px solid #eab308; border-radius: 4px; cursor: pointer; font-weight: 600;
+    }
+    .phonetic-chip:hover { background: #fef08a; }
+
+    
+    /* Live Dual-Language (EN + BN) Auto-Save Bar */
+    .dual-live-bar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px;
+      margin-top: 4px; padding: 5px 8px; background: #eff6ff; border: 1px solid #bfdbfe;
+      border-radius: 6px; font-size: 12px; color: #1e3a8a;
+    }
+    .dual-live-bar .dual-pair { font-weight: 600; word-break: break-word; }
+    .dual-live-bar .dual-tag { font-size: 10px; background: #1e3a5f; color: #fff; padding: 1px 5px; border-radius: 4px; }
+    .field-hint { font-size: 11px; margin-top: 2px; font-weight: 600; }
+    .field-hint.ok { color: #16a34a; }
+    .field-hint.err { color: #dc2626; }
+    .member-picker-box {
+      background: #f0fdf4; border: 1px solid #86efac; border-radius: 8px; padding: 10px; margin-bottom: 14px;
+    }
+    .member-picker-box label { font-size: 12px; font-weight: 700; color: #166534; display: block; margin-bottom: 5px; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15,23,42,0.55);
+      display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 60;
+    }
+    .modal {
+      background: #fff; width: 100%; max-width: 820px; max-height: 92vh; overflow-y: auto;
+      border-radius: 12px; padding: 20px; box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+    }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+    .modal-footer { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; padding-top: 12px; border-top: 1px solid var(--border); }
+
+    /* Loading & Toast */
+    #loader {
+      position: fixed; inset: 0; background: rgba(255,255,255,0.65); z-index: 80;
+      display: flex; align-items: center; justify-content: center; font-weight: 700; color: var(--primary);
+    }
+    #toastBox { position: fixed; bottom: 20px; right: 20px; z-index: 90; display: flex; flex-direction: column; gap: 8px; }
+    .toast {
+      padding: 11px 16px; border-radius: 8px; color: #fff; font-size: 13px; font-weight: 600;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.2); max-width: 360px;
+    }
+    .toast.success { background: var(--success); }
+    .toast.error { background: var(--danger); }
+    .toast.info { background: var(--primary); }
+
+    @media (max-width: 900px) {
+      .sidebar { transform: translateX(-100%); }
+      .sidebar.open { transform: translateX(0); }
+      .main-area { margin-left: 0; }
+      .menu-toggle { display: inline-flex; }
+      .bi-compare { grid-template-columns: 1fr; }
+    }
+    @media print {
+      .sidebar, .topbar, .no-print, #toastBox, #loader { display: none !important; }
+      .main-area { margin-left: 0 !important; }
+      .card { box-shadow: none; border: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- LOADING OVERLAY -->
+  <div id="loader" class="hidden">Loading... / লোড হচ্ছে...</div>
+  <div id="toastBox"></div>
+
+  <!-- LOGIN VIEW -->
+  <section id="loginView">
+    <div class="login-card">
+      <div class="login-brand">
+        <h1>MODERN SPORTING CLUB</h1>
+        <p>Financial Accounting Management System<br/>মডার্ন স্পোর্টিং ক্লাব – আর্থিক হিসাব ব্যবস্থাপনা</p>
+      </div>
+      <form id="loginForm">
+        <div class="form-group" style="margin-bottom:14px;">
+          <label for="loginUser">Username</label>
+          <input id="loginUser" type="text" class="form-control" required autocomplete="username" placeholder="admin" />
+        </div>
+        <div class="form-group" style="margin-bottom:18px;">
+          <label for="loginPass">Password</label>
+          <input id="loginPass" type="password" class="form-control" required autocomplete="current-password" placeholder="••••••••" />
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;">Sign In / লগইন করুন</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- MAIN APPLICATION SHELL -->
+  <div id="appShell" class="hidden">
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-header">
+        <h2>MODERN SPORTING CLUB</h2>
+        <span>Accounting System (EN ↔ বাংলা)</span>
+      </div>
+      <div class="nav-section">Overview</div>
+      <button class="nav-item active" data-module="Dashboard">1. Dashboard</button>
+      <div class="nav-section">Income &amp; Expense</div>
+      <button class="nav-item" data-module="Donations">2. Donations Register</button>
+      <button class="nav-item" data-module="Membership">3. Membership Register</button>
+      <button class="nav-item" data-module="OtherIncome">4. Other Income</button>
+      <button class="nav-item" data-module="Expenses">5. Expenses Register</button>
+      <button class="nav-item" data-module="Activities">6. Activity Register</button>
+      <div class="nav-section">Ledgers &amp; Funds</div>
+      <button class="nav-item" data-module="CashBook">7. Cash Book</button>
+      <button class="nav-item" data-module="BankBook">8. Bank Book</button>
+      <button class="nav-item" data-module="CorpusFund">9. Corpus Fund</button>
+      <button class="nav-item" data-module="RestrictedFund">10. Restricted Fund</button>
+      <button class="nav-item" data-module="FixedAssets">11. Fixed Assets</button>
+      <div class="nav-section">Compliance &amp; Reports</div>
+      <button class="nav-item" data-module="AnnualSummary">12. Annual Financial Summary</button>
+      <button class="nav-item" data-module="BankReconciliation">13. Bank Reconciliation</button>
+      <button class="nav-item" data-module="Compliance12AB80G">14. 12AB, 80G &amp; ITR Docs</button>
+      <button class="nav-item" data-module="Reports">15. Reports &amp; Vector PDF</button>
+      <div class="nav-section">Administration</div>
+      <button class="nav-item admin-only" data-module="Users">16. User Management</button>
+      <button class="nav-item" data-module="Settings">17. Application Settings</button>
+    </aside>
+
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="menuToggleBtn" class="menu-toggle" aria-label="Toggle Menu">☰</button>
+          <span id="pageTitle" class="topbar-title">Dashboard</span>
+        </div>
+        <div class="topbar-right">
+          <span id="userBadge" class="user-badge"></span>
+          <button id="logoutBtn" class="btn btn-outline btn-sm">Logout</button>
+        </div>
+      </header>
+
+      <main id="mainContent" class="content"></main>
+    </div>
+  </div>
+
+  <!-- UNIVERSAL MODAL -->
+  <div id="modalBackdrop" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="modalTitle" style="color:var(--primary);">Record</h3>
+        <button id="modalCloseBtn" class="btn btn-outline btn-sm">✕</button>
+      </div>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* ==========================================================================
+   * 1. CONFIGURATION & DUAL BACKEND BRIDGE (GAS URL + google.script.run)
+   * ========================================================================== */
+  const GAS_URL = 'https://script.google.com/macros/s/AKfycbxgr1YXsVupZrXBhe4FgnP3hgrZOBmDhK220p8WByPdKTVAMYAMgU1fKt98d0OssbmoTQ/exec';
+  const MEMBER_LOG_URL = 'https://script.google.com/macros/s/AKfycbyL11WS-_EXaAVbprFp5ETGpILm7qWh7Qwc956nj7W0mXKkMrrev0FL4AqFRMxctByVow/exec';
+
+  const State = {
+    token: sessionStorage.getItem('msc_token') || '',
+    user: JSON.parse(sessionStorage.getItem('msc_user') || 'null'),
+    currentModule: 'Dashboard',
+    records: [],
+    dashboard: null,
+    settings: {},
+    reportData: null,
+    memberLog: [],
+    memberLogLoaded: false,
+    signatures: { PRESIDENT: null, TREASURER: null, SECRETARY: null }
+  };
+
+  /* ==========================================================================
+   * 1B. MEMBER LOG CONNECTOR (Fetch Members, PAN, Mobile, Address & Signatures)
+   * ========================================================================== */
+  const MemberLogBridge = {
+    async load(force = false) {
+      if (State.memberLogLoaded && !force) return State.memberLog;
+      try {
+        const res = await fetch(MEMBER_LOG_URL);
+        const json = await res.json();
+        if (json && json.status === 'success' && Array.isArray(json.data)) {
+          State.memberLog = json.data.map(m => {
+            let proofs = m.idProofs;
+            if (typeof proofs === 'string') { try { proofs = JSON.parse(proofs); } catch { proofs = []; } }
+            const panObj = Array.isArray(proofs) ? proofs.find(p => String(p.type || '').toUpperCase().includes('PAN')) : null;
+            return {
+              id: m.id,
+              fullId: m.fullId || '',
+              fullName: String(m.fullName || '').trim(),
+              designation: String(m.designation || 'MEMBER').trim().toUpperCase(),
+              mobile: String(m.mobile || '').replace(/\D/g, '').slice(0, 10),
+              pan: panObj ? String(panObj.number || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 10) : '',
+              address: String(m.address || '').trim(),
+              tabCategory: m.tabCategory || '',
+              status: (m.status === 'Inactive' || (m.resignDate && String(m.resignDate).trim() !== '')) ? 'Inactive' : 'Active',
+              signatureUrl: m.signatureUrl || m.signatureBase64 || ''
+            };
+          });
+          State.memberLogLoaded = true;
+          this.extractSignatures();
+        }
+      } catch (e) {
+        console.warn('Member Log fetch failed:', e);
+      }
+      return State.memberLog;
+    },
+
+    extractSignatures() {
+      const findRole = role => State.memberLog.find(m => m.status === 'Active' && m.designation === role)
+                            || State.memberLog.find(m => m.designation === role);
+      ['PRESIDENT', 'TREASURER', 'SECRETARY'].forEach(role => {
+        const m = findRole(role);
+        State.signatures[role] = m ? { name: m.fullName, url: m.signatureUrl, dataUrl: null } : null;
+      });
+    },
+
+    async urlToDataUrl(url) {
+      if (!url) return null;
+      if (url.startsWith('data:image')) return url;
+      let candidates = [url];
+      if (url.includes('drive.google.com')) {
+        const match = url.match(/[?&]id=([^&]+)/);
+        if (match && match[1]) {
+          const thumb = `https://drive.google.com/thumbnail?id=${match[1]}&sz=w600`;
+          candidates = [
+            `https://wsrv.nl/?url=${encodeURIComponent(thumb)}&output=png`,
+            `https://corsproxy.io/?${encodeURIComponent(thumb)}`,
+            thumb
+          ];
+        }
+      }
+      for (const u of candidates) {
+        try {
+          const img = await new Promise((resolve, reject) => {
+            const im = new Image();
+            im.crossOrigin = 'anonymous';
+            im.onload = () => resolve(im);
+            im.onerror = reject;
+            im.src = u;
+          });
+          const c = document.createElement('canvas');
+          c.width = img.naturalWidth || 240;
+          c.height = img.naturalHeight || 80;
+          const ctx = c.getContext('2d');
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, c.width, c.height);
+          ctx.drawImage(img, 0, 0);
+          return c.toDataURL('image/png');
+        } catch {}
+      }
+      return null;
+    },
+
+    async getSignatureImages() {
+      await this.load();
+      const out = {};
+      for (const role of ['PRESIDENT', 'TREASURER', 'SECRETARY']) {
+        const info = State.signatures[role];
+        if (info && info.url && !info.dataUrl) {
+          info.dataUrl = await this.urlToDataUrl(info.url);
+        }
+        out[role] = info || { name: '', dataUrl: null };
+      }
+      return out;
+    }
+  };
+
+  async function callBackend(action, ...args) {
+    showLoader(true);
+    try {
+      if (window.google && google.script && google.script.run) {
+        return await new Promise((resolve, reject) => {
+          const runner = google.script.run
+            .withSuccessHandler(resolve)
+            .withFailureHandler(err => reject(new Error(err.message || 'Server error')));
+          if (action === 'apiLogin') runner[action](args[0]);
+          else runner[action](State.token, ...args);
+        });
+      }
+      const res = await fetch(GAS_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action, token: State.token, args })
+      });
+      if (!res.ok) throw new Error('Network error: ' + res.status);
+      return await res.json();
+    } catch (err) {
+      return { success: false, error: err.message || 'Backend connection failed.' };
+    } finally {
+      showLoader(false);
+    }
+  }
+
+  /* ==========================================================================
+   * 2. UI UTILITIES (TOAST, LOADER, ESCAPE, CURRENCY, WORDS)
+   * ========================================================================== */
+  const $ = sel => document.querySelector(sel);
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+  const fmtMoney = n => '₹' + Number(n || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const fmtPlainMoney = n => 'Rs. ' + Number(n || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const todayISO = () => new Date().toISOString().slice(0, 10);
+
+  function getCurrentFY() {
+    const now = new Date();
+    const y = now.getFullYear();
+    return now.getMonth() >= 3 ? `${y}-${y + 1}` : `${y - 1}-${y}`;
+  }
+
+  function getFinancialYearOptions(selectedFY = 'ALL') {
+    const now = new Date();
+    const curStart = now.getMonth() >= 3 ? now.getFullYear() : now.getFullYear() - 1;
+    const set = new Set();
+    for (let y = curStart; y >= 2018; y--) set.add(`${y}-${y + 1}`);
+    if (State.dashboard && Array.isArray(State.dashboard.availableFYs)) {
+      State.dashboard.availableFYs.forEach(fy => { if (fy) set.add(fy); });
+    }
+    const list = ['ALL', ...Array.from(set).sort().reverse()];
+    return list.map(fy =>
+      `<option value="${esc(fy)}" ${selectedFY === fy ? 'selected' : ''}>${fy === 'ALL' ? 'All Financial Years' : 'FY ' + esc(fy)}</option>`
+    ).join('');
+  }
+
+
+  const FY_LOCKED_MODULES = [
+    'Donations', 'Membership', 'OtherIncome', 'Expenses', 'Activities',
+    'CashBook', 'BankBook', 'CorpusFund', 'RestrictedFund', 'FixedAssets'
+  ];
+
+  function getActiveDefaultFY() {
+    const defFY = State.settings && State.settings.DefaultFinancialYear ? String(State.settings.DefaultFinancialYear).trim() : '';
+    if (/^\d{4}-\d{4}$/.test(defFY)) return defFY;
+    return getCurrentFY();
+  }
+
+  function getFYDateBounds(fyStr) {
+    const fy = /^\d{4}-\d{4}$/.test(fyStr || '') ? fyStr : getActiveDefaultFY();
+    const parts = fy.split('-');
+    const startYear = Number(parts[0]);
+    const endYear = Number(parts[1]);
+    const min = `${startYear}-04-01`;
+    const max = `${endYear}-03-31`;
+    const today = todayISO();
+    let defaultDate = today;
+    if (today < min) defaultDate = min;
+    else if (today > max) defaultDate = max;
+    return { fy, min, max, defaultDate };
+  }
+
+  function getFYFromDate(dateStr) {
+    const d = dateStr ? new Date(dateStr) : new Date();
+    if (isNaN(d.getTime())) return getActiveDefaultFY();
+    const y = d.getFullYear();
+    return d.getMonth() >= 3 ? `${y}-${y + 1}` : `${y - 1}-${y}`;
+  }
+
+  const AUTO_NUMBER_CONFIG = {
+    Donations:      { ReceiptNo: 'R' },
+    Membership:     { ReferenceNumber: 'R' },
+    CorpusFund:     { ReceiptNo: 'R' },
+    Expenses:       { VoucherNo: 'V' },
+    OtherIncome:    { ReferenceNumber: 'OI' },
+    CashBook:       { ReferenceNumber: 'CV' },
+    RestrictedFund: { ReferenceNumber: 'RF' },
+    FixedAssets:    { AssetCode: 'FA' }
+  };
+
+  function generateAutoRefNo(mod, fieldName, dateStr) {
+    const cfg = AUTO_NUMBER_CONFIG[mod];
+    if (!cfg || !cfg[fieldName]) return '';
+    const prefix = cfg[fieldName];
+    const fy = getFYFromDate(dateStr);
+    const fyRecords = (State.records || []).filter(r => !r.IsAutoSynced && (r.FinancialYear === fy || getFYFromDate(r.Date) === fy));
+    const escPref = prefix.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const escFY = fy.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const rx = new RegExp('^' + escPref + '(\\d+)\\/' + escFY + '$', 'i');
+    let maxSeq = 0;
+    fyRecords.forEach(r => {
+      const val = String(r[fieldName] || '').trim();
+      const m = val.match(rx);
+      if (m) {
+        const n = parseInt(m[1], 10);
+        if (n > maxSeq) maxSeq = n;
+      }
+    });
+    const nextNum = Math.max(maxSeq + 1, fyRecords.length + 1);
+    return `${prefix}${String(nextNum).padStart(2, '0')}/${fy}`;
+  }
+
+  function showLoader(on) { $('#loader').classList.toggle('hidden', !on); }
+  function toast(msg, type = 'info') {
+    const el = document.createElement('div');
+    el.className = 'toast ' + type;
+    el.textContent = msg;
+    $('#toastBox').appendChild(el);
+    setTimeout(() => el.remove(), 3800);
+  }
+  function openModal(title, html) {
+    $('#modalTitle').textContent = title;
+    $('#modalBody').innerHTML = html;
+    $('#modalBackdrop').classList.remove('hidden');
+    BilingualEngine.attachAll($('#modalBody'));
+  }
+  function closeModal() { $('#modalBackdrop').classList.add('hidden'); $('#modalBody').innerHTML = ''; }
+
+  function numberToEnglishWords(num) {
+    const n = Math.floor(Math.abs(Number(num) || 0));
+    if (n === 0) return 'Zero Rupees Only';
+    const ones = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten',
+      'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen'];
+    const tens = ['', '', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety'];
+    const two = v => v < 20 ? ones[v] : (tens[Math.floor(v / 10)] + (v % 10 ? ' ' + ones[v % 10] : ''));
+    const three = v => (v >= 100 ? ones[Math.floor(v / 100)] + ' Hundred' + (v % 100 ? ' ' : '') : '') + two(v % 100);
+    let out = '', rem = n;
+    if (rem >= 10000000) { out += two(Math.floor(rem / 10000000)) + ' Crore '; rem %= 10000000; }
+    if (rem >= 100000) { out += two(Math.floor(rem / 100000)) + ' Lakh '; rem %= 100000; }
+    if (rem >= 1000) { out += two(Math.floor(rem / 1000)) + ' Thousand '; rem %= 1000; }
+    if (rem > 0) out += three(rem);
+    return out.trim() + ' Rupees Only';
+  }
+
+  function numberToBengaliWords(num) {
+    let n = Math.floor(Math.abs(Number(num) || 0));
+    if (n === 0) return 'শূন্য টাকা মাত্র';
+    const w = ['শূন্য','এক','দুই','তিন','চার','পাঁচ','ছয়','সাত','আট','নয়','দশ',
+      'এগারো','বারো','তেরো','চোদ্দ','পনেরো','ষোলো','সতেরো','আঠারো','উনিশ','কুড়ি',
+      'একুশ','বাইশ','তেইশ','চব্বিশ','পঁচিশ','ছাব্বিশ','সাতাশ','আঠাশ','ঊনত্রিশ','ত্রিশ',
+      'একত্রিশ','বত্রিশ','তেত্রিশ','চৌত্রিশ','পঁয়ত্রিশ','ছত্রিশ','সাঁইত্রিশ','আটত্রিশ','ঊনচল্লিশ','চল্লিশ',
+      'একচল্লিশ','বিয়াল্লিশ','তেতাল্লিশ','চুয়াল্লিশ','পঁয়তাল্লিশ','ছেচল্লিশ','সাতচল্লিশ','আটচল্লিশ','ঊনপঞ্চাশ','পঞ্চাশ',
+      'একান্ন','বায়ান্ন','তিপ্পান্ন','চুয়ান্ন','পঞ্চান্ন','ছাপ্পান্ন','সাতান্ন','আটান্ন','ঊনষাট','ষাট',
+      'একষট্টি','বাষট্টি','তেষট্টি','চৌষট্টি','পঁয়ষট্টি','ছেষট্টি','সাতষট্টি','আটষট্টি','ঊনসত্তর','সত্তর',
+      'একাত্তর','বাহাত্তর','তিয়াত্তর','চুয়াত্তর','পঁচাত্তর','ছিয়াত্তর','সাতাত্তর','আটাত্তর','ঊনআশি','আশি',
+      'একাশি','বিরাশি','তিরাশি','চুরাশি','পঁচাশি','ছিয়াশি','সাতাশি','আটাশি','ঊননব্বই','নব্বই',
+      'একানব্বই','বিরানব্বই','তিরানব্বই','চুরানব্বই','পঁচানব্বই','ছিয়ানব্বই','সাতানব্বই','আটানব্বই','নিরানব্বই'];
+    let res = '';
+    if (n >= 10000000) { res += (w[Math.floor(n / 10000000)] || Math.floor(n / 10000000)) + ' কোটি '; n %= 10000000; }
+    if (n >= 100000) { res += (w[Math.floor(n / 100000)] || Math.floor(n / 100000)) + ' লক্ষ '; n %= 100000; }
+    if (n >= 1000) { res += (w[Math.floor(n / 1000)] || Math.floor(n / 1000)) + ' হাজার '; n %= 1000; }
+    if (n >= 100) { res += w[Math.floor(n / 100)] + ' শত '; n %= 100; }
+    if (n > 0) res += w[n] + ' ';
+    return res.trim() + ' টাকা মাত্র';
+  }
+
+  /* ==========================================================================
+   * 3. ENRICHED COMPLETE EN <-> BN MAPPING & PHONETIC + MULTI-API ENGINE
+   * ========================================================================== */
+  const FULL_EN_TO_BN_DICT = {
+    // --- A. Accounting, Finance, Tax, ITR, 12AB, 80G & Audit Glossary ---
+    'bank reconciliation': 'ব্যাংক সমন্বয়', 'opening balance': 'প্রারম্ভিক স্থিতি', 'closing balance': 'সমাপনী স্থিতি',
+    'membership fee': 'সদস্য ফি', 'donation received': 'অনুদান গ্রহণ', 'corpus fund': 'কর্পাস তহবিল',
+    'restricted fund': 'সীমাবদ্ধ তহবিল', 'fixed assets': 'স্থায়ী সম্পদ', 'cash book': 'নগদ বই', 'bank book': 'ব্যাংক বই',
+    'financial year': 'অর্থবছর', 'annual summary': 'বার্ষিক সারসংক্ষেপ', 'voucher number': 'ভাউচার নম্বর',
+    'receipt number': 'রসিদ নম্বর', 'total income': 'মোট আয়', 'total expenses': 'মোট ব্যয়',
+    'current balance': 'বর্তমান স্থিতি', 'cash balance': 'নগদ স্থিতি', 'bank balance': 'ব্যাংক স্থিতি',
+    'balance sheet': 'স্থিতিপত্র', 'income and expenditure': 'আয় ও ব্যয় হিসাব', 'receipts and payments': 'প্রাপ্তি ও প্রদান হিসাব',
+    'cash receipt': 'নগদ রসিদ', 'payment voucher': 'প্রদান ভাউচার', 'bank transfer': 'ব্যাংক ট্রান্সফার',
+    'audit report': 'নিরীক্ষা প্রতিবেদন', 'chartered accountant': 'চার্টার্ড অ্যাকাউন্ট্যান্ট', 'income tax': 'আয়কর',
+    'tax exemption': 'কর ছাড়', 'society registration': 'সোসাইটি নিবন্ধন', 'renewal fee': 'নবায়ন ফি',
+    'admission fee': 'ভর্তি ফি', 'life member': 'আজীবন সদস্য', 'annual member': 'বার্ষিক সদস্য',
+    'general donation': 'সাধারণ অনুদান', 'special donation': 'বিশেষ অনুদান', 'event sponsorship': 'অনুষ্ঠান পৃষ্ঠপোষকতা',
+    'bank interest': 'ব্যাংক সুদ', 'hall rent': 'হল ভাড়া', 'scrap sale': 'পুরোনো জিনিস বিক্রি',
+    'tournament entry': 'টুর্নামেন্ট এন্ট্রি ফি', 'sports equipment': 'ক্রীড়া সরঞ্জাম', 'electricity bill': 'বিদ্যুৎ বিল',
+    'printing and stationery': 'মুদ্রণ ও স্টেশনারি', 'audit and legal': 'নিরীক্ষা ও আইনি খরচ',
+    'bank charges': 'ব্যাংক চার্জ', 'unpresented cheques': 'অপরিশোধিত চেক', 'deposits in transit': 'জমাকৃত চেক প্রক্রিয়াধীন',
+    'depreciation': 'অবচয়', 'donation': 'অনুদান', 'donations': 'অনুদানসমূহ', 'donor': 'দাতা',
+    'income': 'আয়', 'expense': 'ব্যয়', 'expenses': 'ব্যয়সমূহ', 'expenditure': 'ব্যয়',
+    'surplus': 'উদ্বৃত্ত', 'deficit': 'ঘাটতি', 'balance': 'স্থিতি', 'receipt': 'রসিদ', 'voucher': 'ভাউচার',
+    'ledger': 'খতিয়ান', 'account': 'হিসাব', 'accounts': 'হিসাবসমূহ', 'accounting': 'হিসাবরক্ষণ',
+    'treasurer': 'কোষাধ্যক্ষ', 'secretary': 'সম্পাদক', 'president': 'সভাপতি', 'cashier': 'কোষাধ্যক্ষ',
+    'member': 'সদস্য', 'membership': 'সদস্যপদ', 'committee': 'কমিটি', 'executive': 'কার্যকরী',
+    'audit': 'নিরীক্ষা', 'auditor': 'নিরীক্ষক', 'contra': 'কন্ট্রা', 'reversal': 'বিপরীত এন্ট্রি',
+    'cash': 'নগদ', 'bank': 'ব্যাংক', 'cheque': 'চেক', 'upi': 'ইউপিআই', 'online': 'অনলাইন',
+    'advance': 'অগ্রিম', 'due': 'বাকি', 'paid': 'প্রদত্ত', 'received': 'গৃহীত', 'pending': 'অপেক্ষমান',
+    'approved': 'অনুমোদিত', 'verified': 'যাচাইকৃত', 'cancelled': 'বাতিল', 'deleted': 'মুছে ফেলা',
+    'fund': 'তহবিল', 'grant': 'অনুদান', 'asset': 'সম্পদ', 'assets': 'সম্পদসমূহ', 'liability': 'দায়',
+    'capital': 'মূলধন', 'revenue': 'রাজস্ব', 'budget': 'বাজেট', 'actual': 'প্রকৃত', 'total': 'মোট',
+    'amount': 'পরিমাণ', 'rupees': 'টাকা', 'taka': 'টাকা', 'bill': 'বিল', 'invoice': 'চালান',
+    'payee': 'প্রাপক', 'vendor': 'বিক্রেতা', 'supplier': 'সরবরাহকারী', 'coordinator': 'সমন্বয়কারী',
+    'maintenance': 'রক্ষণাবেক্ষণ', 'honorarium': 'সম্মানী', 'refreshment': 'আপ্যায়ন', 'salary': 'বেতন',
+    'wages': 'মজুরি', 'labour': 'মজুরি', 'labor': 'মজুরি', 'rent': 'ভাড়া', 'utility': 'পরিষেবা',
+    'furniture': 'আসবাবপত্র', 'computer': 'কম্পিউটার', 'equipment': 'সরঞ্জাম', 'land': 'জমি', 'building': 'ভবন',
+    'certificate': 'শংসাপত্র', 'registration': 'নিবন্ধন', 'compliance': 'সম্মতি', 'statement': 'বিবরণী',
+    'summary': 'সারসংক্ষেপ', 'report': 'প্রতিবেদন', 'monthly': 'মাসিক', 'daily': 'দৈনিক', 'annual': 'বার্ষিক',
+    'purpose': 'উদ্দেশ্য', 'remarks': 'মন্তব্য', 'description': 'বিবরণ', 'category': 'বিভাগ', 'address': 'ঠিকানা',
+    'phone': 'ফোন', 'mobile': 'মোবাইল', 'date': 'তারিখ', 'month': 'মাস', 'year': 'বছর', 'day': 'দিন',
+    'reconciled': 'সমন্বিত', 'cleared': 'পরিশোধিত', 'valid': 'বৈধ', 'expired': 'মেয়াদোত্তীর্ণ', 'filed': 'দাখিলকৃত',
+
+    // --- B. Club, Sports, Puja, Cultural & Community Event Vocabulary ---
+    'modern': 'মডার্ন', 'sporting': 'স্পোর্টিং', 'club': 'ক্লাব', 'dhaltitha': 'ধলতিথা', 'basirhat': 'বসিরহাট',
+    'itinda': 'ইটিন্ডা', 'road': 'রোড', 'kolkata': 'কলকাতা', 'west bengal': 'পশ্চিমবঙ্গ', 'north 24 parganas': 'উত্তর ২৪ পরগনা',
+    'cricket': 'ক্রিকেট', 'football': 'ফুটবল', 'badminton': 'ব্যাডমিন্টন', 'volleyball': 'ভলিবল', 'carrom': 'ক্যারাম',
+    'tournament': 'টুর্নামেন্ট', 'sports': 'ক্রীড়া', 'match': 'ম্যাচ', 'ground': 'মাঠ', 'jersey': 'জার্সি',
+    'trophy': 'ট্রফি', 'medal': 'মেডেল', 'prize': 'পুরস্কার', 'umpire': 'আম্পায়ার', 'referee': 'রেফারি',
+    'drawing': 'অঙ্কন', 'competition': 'প্রতিযোগিতা', 'quiz': 'কুইজ', 'cultural': 'সাংস্কৃতিক', 'program': 'অনুষ্ঠান',
+    'function': 'অনুষ্ঠান', 'health camp': 'স্বাস্থ্য শিবির', 'blood donation': 'রক্তদান', 'social welfare': 'সমাজকল্যাণ',
+    'education': 'শিক্ষা', 'scholarship': 'বৃত্তি', 'relief': 'ত্রাণ', 'blanket': 'কম্বল', 'distribution': 'বিতরণ',
+    'puja': 'পূজা', 'pujo': 'পুজো', 'durga': 'দুর্গা', 'kali': 'কালী', 'saraswati': 'সরস্বতী', 'basanti': 'বাসন্তী',
+    'lakshmi': 'লক্ষ্মী', 'ganesh': 'গণেশ', 'kartik': 'কার্তিক', 'pandal': 'প্যান্ডেল', 'decoration': 'ডেকোরেশন',
+    'lighting': 'লাইটিং', 'light': 'লাইট', 'sound': 'সাউন্ড', 'mike': 'মাইক', 'dhak': 'ঢাক', 'dhaki': 'ঢাকী',
+    'idol': 'প্রতিমা', 'pratima': 'প্রতিমা', 'priest': 'পুরোহিত', 'dakshina': 'দক্ষিণা', 'flower': 'ফুল', 'garland': 'মালা',
+    'prasad': 'প্রসাদ', 'bhog': 'ভোগ', 'khichuri': 'খিচুড়ি', 'sweet': 'মিষ্টি', 'sweets': 'মিষ্টি', 'fruit': 'ফল',
+    'rice': 'চাল', 'dal': 'ডাল', 'oil': 'তেল', 'ghee': 'ঘি', 'milk': 'দুধ', 'incense': 'ধূপ', 'camphor': 'কর্পূর',
+    'saree': 'শাড়ি', 'dhoti': 'ধুতি', 'cloth': 'কাপড়', 'bamboo': 'বাঁশ', 'rope': 'দড়ি', 'generator': 'জেনারেটর',
+    'diesel': 'ডিজেল', 'petrol': 'পেট্রোল', 'electric': 'ইলেকট্রিক', 'electricity': 'বিদ্যুৎ', 'water': 'জল',
+    'tea': 'চা', 'tiffin': 'টিফিন', 'lunch': 'দুপুরের খাবার', 'dinner': 'রাতের খাবার', 'food': 'খাবার',
+    'transport': 'পরিবহন', 'van': 'ভ্যান', 'auto': 'অটো', 'car': 'গাড়ি', 'toto': 'টোটো', 'printing': 'মুদ্রণ',
+    'banner': 'ব্যানার', 'flex': 'ফ্লেক্স', 'poster': 'পোস্টার', 'stage': 'স্টেজ', 'chair': 'চেয়ার', 'table': 'টেবিল',
+    'tent': 'টেন্ট', 'immersion': 'বিসর্জন', 'cleaning': 'পরিষ্কার', 'repair': 'মেরামতি', 'misc': 'বিবিধ', 'other': 'অন্যান্য',
+    'para': 'পাড়া', 'bazar': 'বাজার', 'market': 'মার্কেট', 'shop': 'দোকান', 'store': 'স্টোর', 'traders': 'ট্রেডার্স',
+    'enterprise': 'এন্টারপ্রাইজ', 'medical': 'মেডিকেল', 'pharmacy': 'ফার্মেসি', 'hardware': 'হার্ডওয়্যার',
+    'jewellers': 'জুয়েলার্স', 'hotel': 'হোটেল', 'studio': 'স্টুডিও', 'state bank of india': 'স্টেট ব্যাংক অফ ইন্ডিয়া',
+    'punjab national bank': 'পাঞ্জাব ন্যাশনাল ব্যাংক', 'bandhan bank': 'বন্ধন ব্যাংক', 'hdfc bank': 'এইচডিএফসি ব্যাংক',
+    'and': 'ও', 'for': 'জন্য', 'by': 'দ্বারা', 'from': 'থেকে', 'to': 'প্রতি', 'of': 'এর', 'in': 'এ', 'on': 'তারিখে',
+
+    // --- C. Roman Bengali Everyday Words (Phonetic) ---
+    'ami': 'আমি', 'amar': 'আমার', 'amader': 'আমাদের', 'bangla': 'বাংলা', 'hisab': 'হিসাব', 'onudan': 'অনুদান',
+    'anudan': 'অনুদান', 'sodosyo': 'সদস্য', 'sadasya': 'সদস্য', 'ay': 'আয়', 'aay': 'আয়', 'bay': 'ব্যয়', 'byay': 'ব্যয়',
+    'nagad': 'নগদ', 'nogod': 'নগদ', 'klab': 'ক্লাব', 'valo': 'ভালো', 'bhalo': 'ভালো', 'achi': 'আছি', 'ache': 'আছে',
+    'roshid': 'রসিদ', 'rasid': 'রসিদ', 'tarikh': 'তারিখ', 'bochor': 'বছর', 'mash': 'মাস', 'din': 'দিন',
+    'udbritto': 'উদ্বৃত্ত', 'ghatti': 'ঘাটতি', 'sthiti': 'স্থিতি', 'tohobil': 'তহবিল', 'sompod': 'সম্পদ',
+    'khela': 'খেলা', 'onusthan': 'অনুষ্ঠান', 'dhonnobad': 'ধন্যবাদ', 'chanda': 'চাঁদা', 'joma': 'জমা', 'baki': 'বাকি',
+    'khoroch': 'খরচ', 'bhara': 'ভাড়া', 'dokan': 'দোকান', 'phul': 'ফুল', 'mala': 'মালা', 'chal': 'চাল', 'tel': 'তেল',
+
+    // --- D. Comprehensive Bengali Surnames (West Bengal & North 24 Parganas) ---
+    'mondal': 'মণ্ডল', 'mandal': 'মণ্ডল', 'mandol': 'মণ্ডল', 'ghosh': 'ঘোষ', 'ghose': 'ঘোষ', 'ghoshal': 'ঘোষাল',
+    'bose': 'বসু', 'basu': 'বসু', 'das': 'দাস', 'dasgupta': 'দাসগুপ্ত', 'dey': 'দে', 'de': 'দে', 'roy': 'রায়', 'ray': 'রায়',
+    'roychoudhury': 'রায়চৌধুরী', 'sen': 'সেন', 'sengupta': 'সেনগুপ্ত', 'saha': 'সাহা', 'dutta': 'দত্ত', 'datta': 'দত্ত',
+    'pal': 'পাল', 'paul': 'পাল', 'mitra': 'মিত্র', 'mukherjee': 'মুখার্জী', 'mukhopadhyay': 'মুখোপাধ্যায়',
+    'banerjee': 'ব্যানার্জী', 'bandyopadhyay': 'বন্দ্যোপাধ্যায়', 'chatterjee': 'চ্যাটার্জী', 'chattopadhyay': 'চট্টোপাধ্যায়',
+    'ganguly': 'গাঙ্গুলী', 'gangopadhyay': 'গঙ্গোপাধ্যায়', 'bhattacharya': 'ভট্টাচার্য', 'bhattacharjee': 'ভট্টাচার্য',
+    'chakraborty': 'চক্রবর্তী', 'chakrabarti': 'চক্রবর্তী', 'majumdar': 'মজুমদার', 'mazumdar': 'মজুমদার',
+    'biswas': 'বিশ্বাস', 'sarkar': 'সরকার', 'sarker': 'সরকার', 'halder': 'হালদার', 'haldar': 'হালদার',
+    'naskar': 'নস্কর', 'pramanik': 'প্রামাণিক', 'karmakar': 'কর্মকার', 'kundu': 'কুণ্ডু', 'jana': 'জানা',
+    'maity': 'মাইতি', 'maiti': 'মাইতি', 'bera': 'বেরা', 'patra': 'পাত্র', 'hazra': 'হাজরা', 'majhi': 'মাঝি',
+    'mahato': 'মাহাতো', 'bhowmik': 'ভৌমিক', 'bhowmick': 'ভৌমিক', 'guha': 'গুহ', 'kar': 'কর', 'nag': 'নাগ',
+    'nath': 'নাথ', 'sil': 'শীল', 'shil': 'শীল', 'sadhukhan': 'সাধুখাঁ', 'adhikary': 'অধিকারী', 'adhikari': 'অধিকারী',
+    'barman': 'বর্মণ', 'baidya': 'বৈদ্য', 'banik': 'বণিক', 'barik': 'বারিক', 'basak': 'বসাক', 'bhadra': 'ভদ্র',
+    'chanda': 'চন্দ', 'choudhury': 'চৌধুরী', 'chowdhury': 'চৌধুরী', 'deb': 'দেব', 'dev': 'দেব', 'debnath': 'দেবনাথ',
+    'dhar': 'ধর', 'giri': 'গিরি', 'goswami': 'গোস্বামী', 'koley': 'কোলে', 'lahiri': 'লাহিড়ী', 'laha': 'লাহা',
+    'malakar': 'মালাকার', 'mallick': 'মল্লিক', 'manna': 'মান্না', 'modak': 'মোদক', 'nandi': 'নন্দী', 'neogi': 'নিয়োগী',
+    'poddar': 'পোদ্দার', 'purkait': 'পুরকাইত', 'rakshit': 'রক্ষিত', 'rudra': 'রুদ্র', 'samanta': 'সামন্ত',
+    'sanyal': 'সান্যাল', 'sardar': 'সর্দার', 'sett': 'শেঠ', 'seth': 'শেঠ', 'shaw': 'সাউ', 'sikdar': 'সিকদার',
+    'singha': 'সিংহ', 'sinha': 'সিনহা', 'singh': 'সিং', 'sur': 'সুর', 'tarafdar': 'তরফদার', 'thakur': 'ঠাকুর',
+    'adhya': 'আঢ্য', 'khan': 'খান', 'sheikh': 'শেখ', 'sk': 'শেখ', 'molla': 'মোল্লা', 'gazi': 'গাজী', 'kazi': 'কাজী',
+    'ali': 'আলী', 'islam': 'ইসলাম', 'rahman': 'রহমান', 'hossain': 'হোসেন', 'gayen': 'গায়েন', 'kayal': 'কয়াল',
+    'mistri': 'মিস্ত্রী', 'mistry': 'মিস্ত্রী', 'sharma': 'শর্মা', 'mishra': 'মিশ্র', 'santra': 'সাঁতরা', 'talukdar': 'তালুকদার',
+
+    // --- E. Common Bengali First Names ---
+    'samiran': 'সমীরণ', 'tripurari': 'ত্রিপুরারি', 'champa': 'চম্পা', 'sayan': 'সায়ন', 'subhajit': 'শুভজিৎ',
+    'subham': 'শুভম', 'subhankar': 'শুভঙ্কর', 'souvik': 'সৌভিক', 'soumya': 'সৌম্য', 'sourav': 'সৌরভ',
+    'soumen': 'সৌমেন', 'sujoy': 'সুজয়', 'sujit': 'সুজিৎ', 'suman': 'সুমন', 'sumit': 'সুমিত', 'sunil': 'সুনীল',
+    'surajit': 'সুরজিৎ', 'susanta': 'সুশান্ত', 'subrata': 'সুব্রত', 'subir': 'সুবীর', 'subhash': 'সুভাষ',
+    'sudip': 'সুদীপ', 'sudipta': 'সুদীপ্ত', 'sukanta': 'সুকান্ত', 'sagar': 'সাগর', 'saikat': 'সৈকত',
+    'sanjay': 'সঞ্জয়', 'sanjib': 'সঞ্জীব', 'sandip': 'সন্দীপ', 'sankar': 'শঙ্কর', 'santanu': 'শান্তনু',
+    'santosh': 'সন্তোষ', 'satyajit': 'সত্যজিৎ', 'somnath': 'সোমনাথ', 'swapan': 'স্বপন', 'tapas': 'তাপস',
+    'tarun': 'তরুণ', 'tapan': 'তপন', 'tanmoy': 'তন্ময়', 'tushar': 'তুষার', 'biswajit': 'বিশ্বজিৎ',
+    'bikash': 'বিকাশ', 'biplab': 'বিপ্লব', 'bapi': 'বাপি', 'bappa': 'বাপ্পা', 'babai': 'বাবাই', 'barun': 'বরুণ',
+    'bhaskar': 'ভাস্কর', 'bijoy': 'বিজয়', 'bimal': 'বিমল', 'binoy': 'বিনয়', 'arindam': 'অরিন্দম', 'arnab': 'অর্ণব',
+    'anirban': 'অনির্বাণ', 'ankit': 'অঙ্কিত', 'ananya': 'অনন্যা', 'anup': 'অনুপ', 'abhishek': 'অভিষেক', 'abhijit': 'অভিজিৎ',
+    'ajoy': 'অজয়', 'ajit': 'অজিৎ', 'akash': 'আকাশ', 'alok': 'অলোক', 'amal': 'অমল', 'amit': 'অমিত',
+    'ananda': 'আনন্দ', 'anil': 'অনিল', 'anjan': 'অঞ্জন', 'arjun': 'অর্জুন', 'arun': 'অরুণ', 'ashim': 'অসীম',
+    'ashis': 'আশিস', 'ashok': 'অশোক', 'atanu': 'অতনু', 'chandan': 'চন্দন', 'debashis': 'দেবাশিস', 'debabrata': 'দেবব্রত',
+    'deepak': 'দীপক', 'dipak': 'দীপক', 'dipankar': 'দীপঙ্কর', 'dilip': 'দিলীপ', 'dinesh': 'দীনেশ', 'gautam': 'গৌতম',
+    'gopal': 'গোপাল', 'gourab': 'গৌরব', 'hari': 'হরি', 'hemanta': 'হেমন্ত', 'indrajit': 'ইন্দ্রজিৎ', 'jayanta': 'জয়ন্ত',
+    'joydeep': 'জয়দীপ', 'kalyan': 'কল্যাণ', 'kamal': 'কমল', 'kaushik': 'কৌশিক', 'kiran': 'কিরণ', 'kishore': 'কিশোর',
+    'krishna': 'কৃষ্ণ', 'kunal': 'কুণাল', 'madan': 'মদন', 'madhab': 'মাধব', 'manas': 'মানস', 'manik': 'মানিক',
+    'manoj': 'মনোজ', 'milan': 'মিলন', 'mithun': 'মিঠুন', 'mohan': 'মোহন', 'moumita': 'মৌমিতা', 'mousumi': 'মৌসুমী',
+    'narayan': 'নারায়ণ', 'nikhil': 'নিখিল', 'nirmal': 'নির্মল', 'nitai': 'নিতাই', 'pabitra': 'পবিত্র', 'pallab': 'পল্লব',
+    'pankaj': 'পঙ্কজ', 'paresh': 'পরেশ', 'partha': 'পার্থ', 'payel': 'পায়েল', 'prabir': 'প্রবীর', 'pradip': 'প্রদীপ',
+    'prakash': 'প্রকাশ', 'pranab': 'প্রণব', 'prasenjit': 'প্রসেনজিৎ', 'prasanta': 'প্রশান্ত', 'pratap': 'প্রতাপ',
+    'pritam': 'প্রীতম', 'priya': 'প্রিয়া', 'priyanka': 'প্রিয়াঙ্কা', 'rahul': 'রাহুল', 'raja': 'রাজা', 'rajat': 'রজত',
+    'rajesh': 'রাজেশ', 'rajib': 'রাজীব', 'rakesh': 'রাকেশ', 'ram': 'রাম', 'ramesh': 'রমেশ', 'ranjit': 'রঞ্জিত',
+    'ranjan': 'রঞ্জন', 'ratan': 'রতন', 'rohan': 'রোহন', 'rohit': 'রোহিত', 'rupam': 'রূপম', 'shampa': 'শম্পা',
+    'shreya': 'শ্রেয়া', 'soma': 'সোমা', 'sonali': 'সোনালী', 'srabani': 'শ্রাবণী', 'susmita': 'সুস্মিতা', 'swapna': 'স্বপ্না',
+    'uday': 'উদয়', 'ujjwal': 'উজ্জ্বল', 'uttam': 'উত্তম', 'utpal': 'উৎপল', 'kumar': 'কুমার', 'prasad': 'প্রসাদ', 'devi': 'দেবী'
+  };
+
+  // Build Complete Reverse Dictionary (BN -> EN)
+  const FULL_BN_TO_EN_DICT = {};
+  (function buildReverseMap() {
+    const toTC = str => str.replace(/\b\w/g, c => c.toUpperCase());
+    Object.entries(FULL_EN_TO_BN_DICT).forEach(([en, bn]) => {
+      const k = bn.normalize('NFC');
+      if (!FULL_BN_TO_EN_DICT[k]) FULL_BN_TO_EN_DICT[k] = toTC(en);
+    });
+    // High-priority accounting overrides
+    Object.assign(FULL_BN_TO_EN_DICT, {
+      'অনুদান': 'Donation', 'অনুদান গ্রহণ': 'Donation Received', 'সদস্য ফি': 'Membership Fee',
+      'আয়': 'Income', 'আয়': 'Income', 'ব্যয়': 'Expense', 'ব্যয়': 'Expense', 'মোট আয়': 'Total Income',
+      'মোট ব্যয়': 'Total Expenses', 'প্রারম্ভিক স্থিতি': 'Opening Balance', 'সমাপনী স্থিতি': 'Closing Balance',
+      'উদ্বৃত্ত': 'Surplus', 'ঘাটতি': 'Deficit', 'নগদ বই': 'Cash Book', 'ব্যাংক বই': 'Bank Book',
+      'ব্যাংক সমন্বয়': 'Bank Reconciliation', 'কর্পাস তহবিল': 'Corpus Fund', 'সীমাবদ্ধ তহবিল': 'Restricted Fund',
+      'স্থায়ী সম্পদ': 'Fixed Assets', 'অর্থবছর': 'Financial Year', 'রসিদ': 'Receipt', 'ভাউচার': 'Voucher',
+      'স্থিতিপত্র': 'Balance Sheet', 'নিরীক্ষা': 'Audit', 'কোষাধ্যক্ষ': 'Treasurer', 'মডার্ন স্পোর্টিং ক্লাব': 'Modern Sporting Club'
+    });
+  })();
+
+  // Persistent User Custom Correction Dictionary (হাতে সংশোধন সেভ)
+  const CustomDict = {
+    KEY: 'msc_custom_bilingual_dict_v1',
+    getAll() {
+      try { return JSON.parse(localStorage.getItem(this.KEY) || '{}'); } catch { return {}; }
+    },
+    save(src, target) {
+      const s = src.trim(); const t = target.trim();
+      if (!s || !t) return;
+      const map = this.getAll();
+      map[s.toLowerCase()] = t;
+      map[t.toLowerCase()] = s;
+      localStorage.setItem(this.KEY, JSON.stringify(map));
+    },
+    lookup(text) {
+      const map = this.getAll();
+      return map[text.trim().toLowerCase()] || null;
+    }
+  };
+
+  
+  function formatDualText(rawInput, partnerText) {
+    const raw = String(rawInput || '').trim();
+    if (!raw) return '';
+    // Already formatted as "English (বাংলা)"
+    if (/^.+\s*\([\u0980-\u09FF][^)]*\)$/.test(raw)) return raw;
+    const partner = String(partnerText || '').trim();
+    if (!partner || partner.toLowerCase() === raw.toLowerCase()) return raw;
+    if (isBengaliText(raw)) {
+      return `${partner.toUpperCase()} (${raw})`;
+    }
+    return `${raw.toUpperCase()} (${partner})`;
+  }
+
+  function isBengaliText(str) { return /[\u0980-\u09FF]/.test(str || ''); }
+
+  function phoneticEnWordToBn(rawWord) {
+    if (!rawWord) return '';
+    const w = rawWord.toLowerCase().replace(/[^a-z']/g, '');
+    if (!w) return rawWord;
+    if (FULL_EN_TO_BN_DICT[w]) return FULL_EN_TO_BN_DICT[w];
+    const vowels = {
+      ou:{ind:'ঔ',kar:'ৌ'}, au:{ind:'ঔ',kar:'ৌ'}, oi:{ind:'ঐ',kar:'ৈ'}, ai:{ind:'ঐ',kar:'ৈ'},
+      ee:{ind:'ঈ',kar:'ী'}, oo:{ind:'ঊ',kar:'ূ'}, aa:{ind:'আ',kar:'া'}, ri:{ind:'ঋ',kar:'ৃ'},
+      a:{ind:'অ',kar:'া'}, i:{ind:'ই',kar:'ি'}, u:{ind:'উ',kar:'ু'}, e:{ind:'এ',kar:'ে'}, o:{ind:'ও',kar:'ো'}
+    };
+    const consonants = [
+      ['ddhy','ঢ্য'],['dhy','ধ্য'],['ksh','ক্ষ'],['chh','ছ'],['ng','ঙ্গ'],['ny','ঞ'],
+      ['kh','খ'],['gh','ঘ'],['ch','চ'],['jh','ঝ'],['th','থ'],['dh','ধ'],['ph','ফ'],['bh','ভ'],['sh','শ'],['rh','ঢ়'],
+      ['nd','ন্দ'],['nt','ন্ত'],['st','স্ট'],['sp','স্প'],['sk','স্ক'],['pr','প্র'],['kr','ক্র'],['br','ব্র'],['dr','দ্র'],['gr','গ্র'],['tr','ত্র'],['sr','স্র'],
+      ['k','ক'],['g','গ'],['c','ক'],['j','জ'],['t','ত'],['d','দ'],['n','ন'],['p','প'],['f','ফ'],['b','ব'],['v','ভ'],['m','ম'],
+      ['y','য়'],['r','র'],['l','ল'],['s','স'],['h','হ'],['w','ও'],['z','জ'],['q','ক'],['x','ক্স']
+    ];
+    let out = '', i = 0, lastCons = false;
+    while (i < w.length) {
+      if (w[i] === "'") { i++; continue; }
+      const two = w.slice(i, i + 2);
+      const vKey = ['ou','au','oi','ai','ee','oo','aa'].includes(two) ? two : ('aeiou'.includes(w[i]) ? w[i] : '');
+      if (vKey) {
+        const v = vowels[vKey];
+        if (lastCons) {
+          if (vKey === 'a') {
+            const firstSyl = i === 1 || (i === 2 && ['kh','gh','ch','jh','th','dh','ph','bh','sh'].includes(w.slice(0,2)));
+            if (firstSyl || i + 1 === w.length) out += 'া';
+          } else out += v.kar;
+        } else {
+          out += (vKey === 'a' && i === 0 && w.length > 2 && !'aeiou'.includes(w[1])) ? 'অ' : (vKey === 'a' && i === 0 ? 'আ' : v.ind);
+        }
+        i += vKey.length; lastCons = false; continue;
+      }
+      let mc = null;
+      for (const pair of consonants) { if (w.startsWith(pair[0], i)) { mc = pair; break; } }
+      if (mc) {
+        if (mc[0] === 'y' && lastCons && i > 0) out += '্য';
+        else if (mc[0] === 'ng' && i + 2 === w.length) out += 'ং';
+        else out += mc[1];
+        i += mc[0].length; lastCons = true; continue;
+      }
+      out += w[i]; i++; lastCons = false;
+    }
+    return out;
+  }
+
+  function localEnToBn(text) {
+    const clean = text.trim();
+    if (!clean) return '';
+    const low = clean.toLowerCase();
+    if (FULL_EN_TO_BN_DICT[low]) return FULL_EN_TO_BN_DICT[low];
+    // Multi-word phrase replacement first
+    let working = clean;
+    const phrases = Object.keys(FULL_EN_TO_BN_DICT).filter(k => k.includes(' ')).sort((a,b) => b.length - a.length);
+    phrases.forEach(p => {
+      const re = new RegExp('\\b' + p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'gi');
+      working = working.replace(re, FULL_EN_TO_BN_DICT[p]);
+    });
+    return working.split(/(\s+)/).map(tok => {
+      if (!tok.trim() || isBengaliText(tok) || /^\d/.test(tok)) return tok;
+      const stripped = tok.replace(/^[^a-zA-Z]+|[^a-zA-Z]+$/g, '');
+      if (!stripped) return tok;
+      const mapped = FULL_EN_TO_BN_DICT[stripped.toLowerCase()] || phoneticEnWordToBn(stripped);
+      return tok.replace(stripped, mapped);
+    }).join('');
+  }
+
+  function localBnToEn(text) {
+    if (!text) return '';
+    const norm = text.normalize('NFC').trim();
+    if (FULL_BN_TO_EN_DICT[norm]) return FULL_BN_TO_EN_DICT[norm];
+    const map = {
+      'অ':'a','আ':'a','ই':'i','ঈ':'i','উ':'u','ঊ':'u','ঋ':'ri','এ':'e','ঐ':'oi','ও':'o','ঔ':'ou',
+      'ক':'k','খ':'kh','গ':'g','ঘ':'gh','ঙ':'ng','চ':'ch','ছ':'chh','জ':'j','ঝ':'jh','ঞ':'n',
+      'ট':'t','ঠ':'th','ড':'d','ঢ':'dh','ণ':'n','ত':'t','থ':'th','দ':'d','ধ':'dh','ন':'n',
+      'প':'p','ফ':'f','ব':'b','ভ':'bh','ম':'m','য':'j','র':'r','ল':'l','শ':'sh','ষ':'sh','স':'s','হ':'h',
+      'ড়':'r','ঢ়':'rh','য়':'y','ৎ':'t','ং':'ng','ঃ':'h','ঁ':'n',
+      'া':'a','ি':'i','ী':'i','ু':'u','ূ':'u','ৃ':'ri','ে':'e','ৈ':'oi','ো':'o','ৌ':'ou','্':'','়':''
+    };
+    const cons = 'কখগঘঙচছজঝঞটঠডঢণতথদধনপফবভমযরলশষসহড়ঢ়য়';
+    const mods = 'ািীুূৃেৈোৌ্';
+    return norm.split(/(\s+)/).map(word => {
+      if (!word.trim() || !isBengaliText(word)) return word;
+      const wNorm = word.normalize('NFC');
+      if (FULL_BN_TO_EN_DICT[wNorm]) return FULL_BN_TO_EN_DICT[wNorm];
+      let out = '';
+      for (let i = 0; i < wNorm.length; i++) {
+        const ch = wNorm[i], nx = wNorm[i + 1] || '', pv = i > 0 ? wNorm[i - 1] : '';
+        if (ch === 'য' && pv === '্') { out += (!nx || !mods.includes(nx)) ? 'ya' : 'y'; continue; }
+        if (ch === '়' && pv === 'য') { if (out.endsWith('j')) out = out.slice(0, -1) + 'y'; continue; }
+        if (map[ch] !== undefined) {
+          out += map[ch];
+          if (cons.includes(ch) && nx && !mods.includes(nx) && cons.includes(nx)) out += 'a';
+        } else if (ch.charCodeAt(0) < 0x0980 || ch.charCodeAt(0) > 0x09FF) out += ch;
+      }
+      return out.charAt(0).toUpperCase() + out.slice(1);
+    }).join('');
+  }
+
+  /* ==========================================================================
+   * 4. MULTI-API SUGGESTION FETCHER (Copied & Enhanced from hisab update2.html)
+   * ========================================================================== */
+  async function fetchMultiApiTranslations(text, direction) {
+    const clean = text.trim();
+    const isBn = isBengaliText(clean);
+    const dir = direction === 'AUTO' ? (isBn ? 'BN_EN' : 'EN_BN') : direction;
+    const sl = dir === 'EN_BN' ? 'en' : 'bn';
+    const tl = dir === 'EN_BN' ? 'bn' : 'en';
+    const suggestions = [];
+    const seen = new Set();
+    const pushSug = (val, label, tagClass) => {
+      const v = String(val || '').trim();
+      if (!v || seen.has(v.toLowerCase())) return;
+      seen.add(v.toLowerCase());
+      suggestions.push({ text: v, label, tagClass });
+    };
+
+    // 1. User Saved Custom Correction (Highest Priority)
+    const customHit = CustomDict.lookup(clean);
+    if (customHit) pushSug(customHit, 'Saved Fix', 'tag-custom');
+
+    // 2. Instant Local Enriched Mapping + Phonetic
+    const localRes = dir === 'EN_BN' ? localEnToBn(clean) : localBnToEn(clean);
+    if (localRes) pushSug(localRes, 'Pro EN↔BN', 'tag-local');
+
+    // 3. Parallel External APIs (Google Translate + Google InputTools + Advance GAS Backend)
+    const tasks = [
+      // Google Translate GTX API (from hisab update2.html)
+      fetch(`https://translate.googleapis.com/translate_a/single?client=gtx&sl=${sl}&tl=${tl}&dt=t&q=${encodeURIComponent(clean)}`)
+        .then(r => r.json())
+        .then(j => Array.isArray(j) && Array.isArray(j[0]) ? j[0].map(p => p[0]).join('').trim() : '')
+        .catch(() => ''),
+      // Google InputTools Transliteration API (for EN -> BN)
+      dir === 'EN_BN'
+        ? fetch(`https://inputtools.google.com/request?text=${encodeURIComponent(clean)}&itc=bn-t-i0-und&num=3&cp=0&cs=1&ie=utf-8&oe=utf-8`)
+            .then(r => r.json())
+            .then(j => (j && j[0] === 'SUCCESS' && j[1] && j[1][0] && j[1][0][1]) ? j[1][0][1] : [])
+            .catch(() => [])
+        : Promise.resolve([]),
+      // Advance Server API (Google Cloud Translate V2 / Apps Script LanguageApp + Server Glossary)
+      callBackend('apiTranslateText', { text: clean, direction: dir })
+        .then(r => (r && r.success && r.data) ? { text: r.data.translatedText, engine: r.data.engine || 'Adv API' } : null)
+        .catch(() => null)
+    ];
+
+    const [gtxText, inputToolsArr, advRes] = await Promise.all(tasks);
+    if (gtxText) pushSug(gtxText, 'Google Translate', 'tag-google');
+    if (Array.isArray(inputToolsArr)) {
+      inputToolsArr.forEach(s => pushSug(s, 'Google Phonetic', 'tag-input'));
+    }
+    if (advRes && advRes.text) {
+      pushSug(advRes.text, advRes.engine, 'tag-adv');
+    }
+
+    return { dir, suggestions };
+  }
+
+  const BilingualEngine = {
+    attachAll(root = document) {
+      root.querySelectorAll('[data-bilingual="true"]').forEach(input => {
+        if (input.dataset.biAttached) return;
+        input.dataset.biAttached = '1';
+        const group = input.closest('.form-group');
+        if (!group) return;
+        const label = group.querySelector('label');
+
+        const controls = document.createElement('span');
+        controls.className = 'bi-trigger-row';
+        controls.innerHTML = `
+          <button type="button" class="bi-btn" data-act="phonetic" title="Live EN/BN Phonetic Typing">অ-Type</button>
+          <button type="button" class="bi-btn" data-act="panel" title="Auto EN↔BN Translate + Multi-API + Manual Edit">EN↔BN</button>
+        `;
+        if (label) label.appendChild(controls);
+
+        const dualBar = document.createElement('div');
+        dualBar.className = 'dual-live-bar hidden';
+        dualBar.innerHTML = `<span class="dual-pair" data-role="dualPreview"></span><span class="dual-tag">EN + বাংলা Auto-Save</span>`;
+        group.appendChild(dualBar);
+
+        const phoneticBar = document.createElement('div');
+        phoneticBar.className = 'phonetic-bar hidden';
+        group.appendChild(phoneticBar);
+
+        const panel = document.createElement('div');
+        panel.className = 'bi-panel hidden';
+        panel.innerHTML = `
+          <div class="bi-panel-actions">
+            <select class="bi-btn" data-role="dir">
+              <option value="AUTO">Auto Detect (EN↔BN)</option>
+              <option value="EN_BN">EN → BN</option>
+              <option value="BN_EN">BN → EN</option>
+            </select>
+            <button type="button" class="bi-btn" data-role="swap">⇄ Swap</button>
+            <button type="button" class="bi-btn active" data-role="run">⚡ Translate (All APIs)</button>
+            <button type="button" class="bi-btn save-btn" data-role="savefix" title="Save your manual edit to dictionary">💾 Save Correction</button>
+            <button type="button" class="bi-btn" data-role="copy">Copy</button>
+            <button type="button" class="bi-btn apply-btn" data-role="apply">✓ Apply to Field</button>
+            <button type="button" class="bi-btn" data-role="close">✕</button>
+          </div>
+          <div class="bi-suggestions-list" data-role="suglist"></div>
+          <div class="bi-compare">
+            <div class="bi-box"><small>Original Text (Auto-Detected)</small><div data-role="orig"></div></div>
+            <div class="bi-box"><small>Translated / Manual Correction (Editable)</small><textarea class="bi-edit-area" data-role="transEdit" placeholder="Translated text appears here — edit manually to correct..."></textarea></div>
+          </div>
+          <div data-role="status" style="font-size:11px;color:#475569;">Select text for partial translation or click "Translate (All APIs)" for full field. You can manually correct the right box and click "Save Correction".</div>
+        `;
+        group.appendChild(panel);
+
+        let phoneticOn = false;
+        let lastSelection = null;
+        let debounceTimer = null;
+
+        controls.querySelector('[data-act="phonetic"]').addEventListener('click', e => {
+          phoneticOn = !phoneticOn;
+          e.target.classList.toggle('active', phoneticOn);
+          phoneticBar.classList.toggle('hidden', !phoneticOn);
+          if (phoneticOn) phoneticBar.innerHTML = '<span><b>অ-Type Active:</b> Type Roman Bengali (e.g., <i>onudan</i>, <i>hisab</i>, <i>mondal</i>) + Space</span>';
+        });
+
+        let dualDebounce = null;
+        const updateLiveDual = () => {
+          if (input.id === 'modSearch') return;
+          const val = input.value.trim();
+          if (!val) {
+            dualBar.classList.add('hidden');
+            input.dataset.dualPartner = '';
+            return;
+          }
+          if (/^.+\s*\([\u0980-\u09FF][^)]*\)$/.test(val)) {
+            dualBar.classList.remove('hidden');
+            dualBar.querySelector('[data-role="dualPreview"]').textContent = 'Saved Format: ' + val;
+            input.dataset.dualPartner = '';
+            return;
+          }
+          const isBn = isBengaliText(val);
+          const instant = CustomDict.lookup(val) || (isBn ? localBnToEn(val) : localEnToBn(val));
+          input.dataset.dualPartner = instant;
+          dualBar.classList.remove('hidden');
+          dualBar.querySelector('[data-role="dualPreview"]').textContent = 'Save Preview: ' + formatDualText(val, instant);
+
+          clearTimeout(dualDebounce);
+          dualDebounce = setTimeout(async () => {
+            try {
+              const sl = isBn ? 'bn' : 'en', tl = isBn ? 'en' : 'bn';
+              const r = await fetch(`https://translate.googleapis.com/translate_a/single?client=gtx&sl=${sl}&tl=${tl}&dt=t&q=${encodeURIComponent(val)}`);
+              const j = await r.json();
+              const gtx = Array.isArray(j) && Array.isArray(j[0]) ? j[0].map(p => p[0]).join('').trim() : '';
+              if (gtx && input.value.trim() === val && !CustomDict.lookup(val)) {
+                input.dataset.dualPartner = gtx;
+                dualBar.querySelector('[data-role="dualPreview"]').textContent = 'Save Preview: ' + formatDualText(val, gtx);
+              }
+            } catch {}
+          }, 450);
+        };
+        if (input.value.trim()) updateLiveDual();
+
+        input.addEventListener('input', () => {
+          updateLiveDual();
+          if (!phoneticOn) return;
+          const pos = input.selectionStart;
+          const before = input.value.slice(0, pos);
+          const match = before.match(/([a-zA-Z]+)$/);
+          if (!match) { phoneticBar.innerHTML = '<span>Type Roman Bengali word...</span>'; return; }
+          const word = match[1];
+          const localSug = FULL_EN_TO_BN_DICT[word.toLowerCase()] || phoneticEnWordToBn(word);
+          const customSug = CustomDict.lookup(word);
+          const baseList = [...new Set([customSug, localSug].filter(Boolean))];
+          const renderChips = (list) => {
+            phoneticBar.innerHTML = list.map(s => `<span class="phonetic-chip" data-s="${esc(s)}">${esc(s)}</span>`).join('');
+            phoneticBar.querySelectorAll('.phonetic-chip').forEach(chip => {
+              chip.addEventListener('mousedown', ev => {
+                ev.preventDefault();
+                const rep = chip.dataset.s;
+                const start = pos - word.length;
+                input.value = input.value.slice(0, start) + rep + ' ' + input.value.slice(pos);
+                input.setSelectionRange(start + rep.length + 1, start + rep.length + 1);
+                phoneticBar.innerHTML = '<span>Converted: <b>' + esc(rep) + '</b></span>';
+              });
+            });
+          };
+          renderChips(baseList);
+
+          // Debounced live Google InputTools suggestions
+          clearTimeout(debounceTimer);
+          debounceTimer = setTimeout(async () => {
+            try {
+              const r = await fetch(`https://inputtools.google.com/request?text=${encodeURIComponent(word)}&itc=bn-t-i0-und&num=4&cp=0&cs=1&ie=utf-8&oe=utf-8`);
+              const j = await r.json();
+              if (j && j[0] === 'SUCCESS' && j[1]?.[0]?.[1]) {
+                renderChips([...new Set([...baseList, ...j[1][0][1]])]);
+              }
+            } catch {}
+          }, 220);
+        });
+
+        input.addEventListener('keydown', e => {
+          if (phoneticOn && e.key === ' ') {
+            const firstChip = phoneticBar.querySelector('.phonetic-chip');
+            if (firstChip) { e.preventDefault(); firstChip.dispatchEvent(new Event('mousedown')); }
+          }
+        });
+
+        controls.querySelector('[data-act="panel"]').addEventListener('click', () => {
+          panel.classList.toggle('hidden');
+          if (!panel.classList.contains('hidden')) {
+            const s = input.selectionStart, en = input.selectionEnd;
+            const selText = s !== en ? input.value.slice(s, en) : input.value;
+            lastSelection = s !== en ? { s, en } : null;
+            panel.querySelector('[data-role="orig"]').textContent = selText;
+            if (selText.trim()) panel.querySelector('[data-role="run"]').click();
+          }
+        });
+
+        panel.querySelector('[data-role="close"]').addEventListener('click', () => panel.classList.add('hidden'));
+        panel.querySelector('[data-role="swap"]').addEventListener('click', () => {
+          const sel = panel.querySelector('[data-role="dir"]');
+          sel.value = sel.value === 'EN_BN' ? 'BN_EN' : 'EN_BN';
+        });
+
+        panel.querySelector('[data-role="run"]').addEventListener('click', async () => {
+          const s = input.selectionStart, en = input.selectionEnd;
+          const textToTrans = s !== en ? input.value.slice(s, en) : input.value;
+          lastSelection = s !== en ? { s, en } : null;
+          panel.querySelector('[data-role="orig"]').textContent = textToTrans;
+          if (!textToTrans.trim()) return toast('Enter text first.', 'error');
+
+          const statusEl = panel.querySelector('[data-role="status"]');
+          const sugListEl = panel.querySelector('[data-role="suglist"]');
+          const editBox = panel.querySelector('[data-role="transEdit"]');
+          statusEl.textContent = 'Fetching Local + Google Translate + InputTools + Advance API...';
+          sugListEl.innerHTML = '';
+
+          const dirVal = panel.querySelector('[data-role="dir"]').value;
+          const { dir, suggestions } = await fetchMultiApiTranslations(textToTrans, dirVal);
+
+          if (suggestions.length) {
+            editBox.value = suggestions[0].text;
+            sugListEl.innerHTML = suggestions.map((sg, idx) => `
+              <button type="button" class="bi-sug-chip" data-idx="${idx}">
+                <span>${esc(sg.text)}</span>
+                <span class="bi-sug-tag ${sg.tagClass}">${esc(sg.label)}</span>
+              </button>
+            `).join('');
+            sugListEl.querySelectorAll('.bi-sug-chip').forEach(ch => {
+              ch.addEventListener('click', () => {
+                editBox.value = suggestions[Number(ch.dataset.idx)].text;
+                editBox.focus();
+              });
+            });
+            statusEl.textContent = `Auto-Detected: ${dir === 'EN_BN' ? 'English → Bengali' : 'Bengali → English'} (${suggestions.length} suggestions). Edit manually if needed.`;
+          } else {
+            statusEl.textContent = 'No suggestions returned. Type manually in the box.';
+          }
+        });
+
+        panel.querySelector('[data-role="savefix"]').addEventListener('click', () => {
+          const orig = panel.querySelector('[data-role="orig"]').textContent.trim();
+          const fixed = panel.querySelector('[data-role="transEdit"]').value.trim();
+          if (!orig || !fixed) return toast('Both original and corrected text are required.', 'error');
+          CustomDict.save(orig, fixed);
+          toast('Manual correction saved to your custom dictionary!', 'success');
+        });
+
+        panel.querySelector('[data-role="copy"]').addEventListener('click', () => {
+          const val = panel.querySelector('[data-role="transEdit"]').value;
+          if (!val) return;
+          navigator.clipboard.writeText(val).then(() => toast('Copied translated text', 'success'));
+        });
+
+        panel.querySelector('[data-role="apply"]').addEventListener('click', () => {
+          const val = panel.querySelector('[data-role="transEdit"]').value.trim();
+          if (!val) return toast('Nothing to apply.', 'error');
+          const orig = panel.querySelector('[data-role="orig"]').textContent.trim();
+          const combined = formatDualText(orig, val);
+          if (!confirm('Apply dual-language text: "' + combined + '" ?')) return;
+          if (lastSelection) {
+            input.value = input.value.slice(0, lastSelection.s) + combined + input.value.slice(lastSelection.en);
+          } else {
+            input.value = combined;
+          }
+          updateLiveDual();
+          toast('Field updated.', 'success');
+          panel.classList.add('hidden');
+        });
+      });
+    }
+  };
+
+  /* ==========================================================================
+   * 5. VECTOR / OCR TEXT-BASED PDF ENGINE (pdfMake + HindSiliguri TTF)
+   *    Supports Cash Receipt (80G), Expense Voucher, Form 10BD, Receipts &
+   *    Payments, Income & Expenditure, Balance Sheet, and All 8 Reports
+   * ========================================================================== */
+  const VectorPDF = {
+    fontLoaded: false,
+    async ensureFont() {
+      if (this.fontLoaded && window.pdfMake?.vfs?.['HindSiliguri-Regular.ttf']) return true;
+      if (!window.pdfMake) { toast('pdfMake library not loaded.', 'error'); return false; }
+      window.pdfMake.vfs = window.pdfMake.vfs || {};
+      const toB64 = buf => {
+        let bin = ''; const bytes = new Uint8Array(buf); const chunk = 0x8000;
+        for (let i = 0; i < bytes.length; i += chunk) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+        return btoa(bin);
+      };
+      try {
+        showLoader(true);
+        const [reg, bold] = await Promise.all([
+          fetch('https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/hindsiliguri/HindSiliguri-Regular.ttf').then(r => r.arrayBuffer()),
+          fetch('https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/hindsiliguri/HindSiliguri-Bold.ttf').then(r => r.arrayBuffer())
+        ]);
+        window.pdfMake.vfs['HindSiliguri-Regular.ttf'] = toB64(reg);
+        window.pdfMake.vfs['HindSiliguri-Bold.ttf'] = toB64(bold);
+        window.pdfMake.fonts = {
+          HindSiliguri: {
+            normal: 'HindSiliguri-Regular.ttf',
+            bold: 'HindSiliguri-Bold.ttf',
+            italics: 'HindSiliguri-Regular.ttf',
+            bolditalics: 'HindSiliguri-Bold.ttf'
+          }
+        };
+        this.fontLoaded = true;
+        return true;
+      } catch (e) {
+        toast('Could not load Bengali vector font; using default PDF font.', 'error');
+        return false;
+      } finally {
+        showLoader(false);
+      }
+    },
+
+    downloadBlob(blob, fileName) {
+      const clean = String(fileName || 'MSC_Document.pdf').replace(/[^a-zA-Z0-9\u0980-\u09FF_\-.]/g, '_');
+      if (window.Android && typeof window.Android.downloadFile === 'function') {
+        const r = new FileReader();
+        r.onloadend = () => window.Android.downloadFile(r.result, clean);
+        r.readAsDataURL(blob);
+        return;
+      }
+      const url = URL.createObjectURL(new Blob([blob], { type: 'application/pdf' }));
+      const a = document.createElement('a');
+      a.href = url; a.download = clean;
+      document.body.appendChild(a); a.click();
+      setTimeout(() => { a.remove(); URL.revokeObjectURL(url); }, 4000);
+    },
+
+    async buildAndDownload(docDef, fileName) {
+      const hasBn = await this.ensureFont();
+      if (hasBn) docDef.defaultStyle = Object.assign({ font: 'HindSiliguri', fontSize: 10 }, docDef.defaultStyle || {});
+      pdfMake.createPdf(docDef).getBlob(blob => {
+        this.downloadBlob(blob, fileName);
+        toast('Vector OCR Text PDF downloaded: ' + fileName, 'success');
+      });
+    },
+
+    clubHeader(club, docTitle, subTitle) {
+      return [
+        { text: club.ClubName || 'MODERN SPORTING CLUB', fontSize: 16, bold: true, color: '#1e3a5f', alignment: 'center' },
+        { text: club.ClubNameBn || 'মডার্ন স্পোর্টিং ক্লাব', fontSize: 12, bold: true, color: '#334155', alignment: 'center', margin: [0, 1, 0, 2] },
+        { text: club.ClubAddress || 'Dhaltitha, Basirhat, North 24 Parganas, West Bengal', fontSize: 9, color: '#475569', alignment: 'center' },
+        {
+          text: `Reg No: ${club.RegistrationNo || '-'}  |  PAN: ${club.PAN || '-'}  |  12AB: ${club.Reg12AB || '-'}  |  80G: ${club.Reg80G || '-'}`,
+          fontSize: 8.5, bold: true, color: '#0f172a', alignment: 'center', margin: [0, 3, 0, 6]
+        },
+        { canvas: [{ type: 'line', x1: 0, y1: 0, x2: 515, y2: 0, lineWidth: 1.5, lineColor: '#1e3a5f' }], margin: [0, 0, 0, 8] },
+        { text: docTitle, fontSize: 13, bold: true, color: '#0f172a', alignment: 'center', margin: [0, 0, 0, 2] },
+        subTitle ? { text: subTitle, fontSize: 9.5, color: '#475569', alignment: 'center', margin: [0, 0, 0, 10] } : { text: '', margin: [0, 0, 0, 6] }
+      ];
+    },
+
+    // 1. A4-Half (595.28 x 420.94 pt) 80G / Cash / Membership / Corpus Receipt Vector PDF (Strict Single-Page Fit)
+    async generateReceipt(rec, modName) {
+      const [sRes, sigs] = await Promise.all([
+        callBackend('apiGetSettings'),
+        MemberLogBridge.getSignatureImages()
+      ]);
+      const club = sRes.success ? sRes.data : {};
+      const party = rec.DonorName || rec.MemberName || rec.SourceName || '-';
+      const addr = rec.DonorAddress || rec.MemberAddress || '-';
+      const phone = rec.DonorPhone || rec.MemberPhone || '-';
+      const pan = rec.DonorPAN || '-';
+      const rcptNo = rec.ReceiptNo || (modName === 'Membership' ? rec.ReferenceNumber : '') || rec.TransactionID;
+      const amt = Number(rec.Amount || 0);
+      const is80G = String(rec.DonationType || '').includes('80G') || modName === 'Donations';
+      const title = modName === 'Membership' ? 'MEMBERSHIP FEE RECEIPT / সদস্য ফি রসিদ'
+                  : (modName === 'CorpusFund' ? 'CORPUS FUND DONATION RECEIPT / কর্পাস অনুদান রসিদ'
+                  : 'DONATION / CASH RECEIPT (SECTION 80G) / অনুদান রসিদ');
+
+      const sigBlock = (role, label) => {
+        const s = sigs[role] || {};
+        const stack = [];
+        if (s.dataUrl) stack.push({ image: s.dataUrl, fit: [82, 24], alignment: 'center', margin: [0, 0, 0, 1] });
+        else stack.push({ text: '\n', fontSize: 10 });
+        stack.push({ text: '_____________________', alignment: 'center', fontSize: 7.5, margin: [0, 0, 0, 1] });
+        stack.push({ text: label, alignment: 'center', fontSize: 8, bold: true });
+        if (s.name) stack.push({ text: s.name, alignment: 'center', fontSize: 7, color: '#334155' });
+        return { stack };
+      };
+
+      const docDef = {
+        pageSize: { width: 595.28, height: 420.94 }, // Exact A4 Half
+        pageMargins: [22, 12, 22, 12],
+        content: [
+          { text: club.ClubName || 'MODERN SPORTING CLUB', fontSize: 13.5, bold: true, color: '#1e3a5f', alignment: 'center', margin: [0, 0, 0, 0] },
+          { text: club.ClubNameBn || 'মডার্ন স্পোর্টিং ক্লাব', fontSize: 10, bold: true, color: '#334155', alignment: 'center', margin: [0, 0, 0, 1] },
+          { text: club.ClubAddress || 'Dhaltitha, Basirhat, North 24 Parganas, West Bengal', fontSize: 8, color: '#475569', alignment: 'center' },
+          {
+            text: `Reg No: ${club.RegistrationNo || '-'}  |  PAN: ${club.PAN || '-'}  |  12AB: ${club.Reg12AB || '-'}  |  80G: ${club.Reg80G || '-'}`,
+            fontSize: 7.5, bold: true, color: '#0f172a', alignment: 'center', margin: [0, 2, 0, 4]
+          },
+          { canvas: [{ type: 'line', x1: 0, y1: 0, x2: 551, y2: 0, lineWidth: 1.2, lineColor: '#1e3a5f' }], margin: [0, 0, 0, 4] },
+          { text: `${title}  (FY: ${rec.FinancialYear || '-'})`, fontSize: 10.5, bold: true, color: '#0f172a', alignment: 'center', margin: [0, 0, 0, 4] },
+          {
+            columns: [
+              { text: `Receipt No: ${rcptNo}`, bold: true, fontSize: 8.5 },
+              { text: `Txn ID: ${rec.TransactionID}`, alignment: 'center', fontSize: 8 },
+              { text: `Date: ${rec.Date}`, bold: true, alignment: 'right', fontSize: 8.5 }
+            ],
+            margin: [0, 0, 0, 4]
+          },
+          {
+            table: {
+              widths: [130, '*'],
+              body: [
+                [{ text: 'Received from / দাতার নাম', bold: true, fillColor: '#f1f5f9' }, { text: party, bold: true }],
+                [{ text: 'Address / ঠিকানা', bold: true, fillColor: '#f1f5f9' }, { text: addr }],
+                [{ text: 'Mobile & PAN (10BD / 80G)', bold: true, fillColor: '#f1f5f9' }, { text: `Mobile: ${phone}   |   PAN: ${pan}` }],
+                [{ text: 'Category / Type & Mode', bold: true, fillColor: '#f1f5f9' }, { text: `${rec.DonationType || rec.MembershipType || modName} | ${rec.PaymentMethod || 'Cash'} | Ref: ${rec.ReferenceNumber || '-'}` }],
+                [{ text: 'Amount (Figures)', bold: true, fillColor: '#dcfce7' }, { text: fmtPlainMoney(amt), bold: true, fontSize: 10.5, color: '#166534', fillColor: '#dcfce7' }],
+                [{ text: 'In Words (EN / বাংলা)', bold: true, fillColor: '#f1f5f9' }, { text: `${numberToEnglishWords(amt)}  |  ${numberToBengaliWords(amt)}`, fontSize: 8 }],
+                [{ text: 'Description / বিবরণ', bold: true, fillColor: '#f1f5f9' }, { text: rec.Description || '-', fontSize: 8 }]
+              ]
+            },
+            layout: {
+              hLineWidth: () => 0.5,
+              vLineWidth: () => 0,
+              hLineColor: () => '#cbd5e1',
+              paddingLeft: () => 4,
+              paddingRight: () => 4,
+              paddingTop: () => 2,
+              paddingBottom: () => 2
+            },
+            fontSize: 8.5
+          },
+          is80G
+            ? { text: `Note: Eligible under Section 80G of Income Tax Act, 1961 (URN: ${club.Reg80G || 'Pending'}).`, fontSize: 7, color: '#475569', margin: [0, 3, 0, 4] }
+            : { text: '', margin: [0, 4, 0, 0] },
+          {
+            unbreakable: true,
+            columns: [
+              sigBlock('PRESIDENT', 'President'),
+              sigBlock('SECRETARY', 'Secretary'),
+              sigBlock('TREASURER', 'Treasurer')
+            ],
+            margin: [0, 2, 0, 0]
+          }
+        ]
+      };
+      await this.buildAndDownload(docDef, `Receipt_A4Half_${rcptNo}_${rec.Date}.pdf`);
+    },
+
+    // 2. Payment / Expense Voucher Vector PDF
+    async generateVoucher(rec) {
+      const sRes = await callBackend('apiGetSettings');
+      const club = sRes.success ? sRes.data : {};
+      const vNo = rec.VoucherNo || rec.TransactionID;
+      const amt = Number(rec.Amount || 0);
+      const docDef = {
+        pageSize: 'A5',
+        pageOrientation: 'landscape',
+        pageMargins: [28, 22, 28, 24],
+        content: [
+          ...this.clubHeader(club, 'PAYMENT / EXPENSE VOUCHER / ব্যয় ভাউচার', `Financial Year: ${rec.FinancialYear || '-'}`),
+          {
+            columns: [
+              { text: `Voucher No: ${vNo}`, bold: true, fontSize: 10 },
+              { text: `Bill / Invoice No: ${rec.BillNo || '-'}`, alignment: 'center', fontSize: 9.5 },
+              { text: `Date: ${rec.Date}`, bold: true, alignment: 'right', fontSize: 10 }
+            ],
+            margin: [0, 0, 0, 8]
+          },
+          {
+            table: {
+              widths: [145, '*'],
+              body: [
+                [{ text: 'Paid To (Payee) / প্রাপকের নাম', bold: true, fillColor: '#fef2f2' }, { text: rec.PayeeName || '-', bold: true }],
+                [{ text: 'Expense Head / ব্যয়ের খাত', bold: true, fillColor: '#f1f5f9' }, { text: rec.Category || '-' }],
+                [{ text: 'Particulars / বিবরণ', bold: true, fillColor: '#f1f5f9' }, { text: rec.Description || '-' }],
+                [{ text: 'Payment Mode & Ref / UTR', bold: true, fillColor: '#f1f5f9' }, { text: `${rec.PaymentMethod || 'Cash'}  |  Ref: ${rec.ReferenceNumber || '-'}` }],
+                [{ text: 'Amount Paid (Figures)', bold: true, fillColor: '#fee2e2' }, { text: fmtPlainMoney(amt), bold: true, fontSize: 12, color: '#991b1b', fillColor: '#fee2e2' }],
+                [{ text: 'Amount in Words', bold: true, fillColor: '#f1f5f9' }, { text: `${numberToEnglishWords(amt)}\n${numberToBengaliWords(amt)}` }],
+                [{ text: 'Approved By / অনুমোদনকারী', bold: true, fillColor: '#f1f5f9' }, { text: rec.ApprovedBy || '-' }]
+              ]
+            },
+            layout: 'lightHorizontalLines'
+          },
+          {
+            columns: [
+              { text: '___________________\nPrepared By', alignment: 'left', fontSize: 9, margin: [0, 22, 0, 0] },
+              { text: '___________________\nApproved By (Sec/Treas)', alignment: 'center', fontSize: 9, margin: [0, 22, 0, 0] },
+              { text: '___________________\nReceiver Signature', alignment: 'right', fontSize: 9, bold: true, margin: [0, 22, 0, 0] }
+            ]
+          }
+        ]
+      };
+      await this.buildAndDownload(docDef, `Voucher_${vNo}_${rec.Date}.pdf`);
+    },
+
+    // 3. Form 10BD Statement of Donations (80G Statutory Filing Vector PDF)
+    async generateForm10BD(fy = 'ALL') {
+      const [sRes, dRes] = await Promise.all([
+        callBackend('apiGetSettings'),
+        callBackend('apiGetRecords', 'Donations', { financialYear: fy })
+      ]);
+      if (!dRes.success) return toast(dRes.error, 'error');
+      const club = sRes.success ? sRes.data : {};
+      const rows = (dRes.data || []).filter(r => r.RecordStatus === 'Active');
+      const total = rows.reduce((a, r) => a + Number(r.Amount || 0), 0);
+
+      const body = [
+        [
+          { text: 'Sl', bold: true, fillColor: '#1e3a5f', color: '#fff' },
+          { text: 'Date', bold: true, fillColor: '#1e3a5f', color: '#fff' },
+          { text: 'Receipt No', bold: true, fillColor: '#1e3a5f', color: '#fff' },
+          { text: 'Donor Name', bold: true, fillColor: '#1e3a5f', color: '#fff' },
+          { text: 'Address', bold: true, fillColor: '#1e3a5f', color: '#fff' },
+          { text: 'PAN / ID', bold: true, fillColor: '#1e3a5f', color: '#fff' },
+          { text: 'Type', bold: true, fillColor: '#1e3a5f', color: '#fff' },
+          { text: 'Mode', bold: true, fillColor: '#1e3a5f', color: '#fff' },
+          { text: 'Amount (INR)', bold: true, fillColor: '#1e3a5f', color: '#fff', alignment: 'right' }
+        ],
+        ...rows.map((r, i) => [
+          String(i + 1), r.Date || '-', r.ReceiptNo || r.TransactionID,
+          r.DonorName || '-', r.DonorAddress || '-', r.DonorPAN || '-',
+          r.DonationType || 'General', r.PaymentMethod || 'Cash',
+          { text: Number(r.Amount || 0).toFixed(2), alignment: 'right' }
+        ]),
+        [
+          { text: 'TOTAL DONATIONS', colSpan: 8, bold: true, alignment: 'right', fillColor: '#f1f5f9' }, {}, {}, {}, {}, {}, {}, {},
+          { text: total.toFixed(2), bold: true, alignment: 'right', fillColor: '#f1f5f9' }
+        ]
+      ];
+
+      const docDef = {
+        pageSize: 'A4', pageOrientation: 'landscape', pageMargins: [24, 24, 24, 28],
+        content: [
+          ...this.clubHeader(club, 'FORM 10BD – STATEMENT OF DONATIONS (SECTION 80G)', `Financial Year: ${fy} | Generated: ${new Date().toLocaleDateString('en-GB')}`),
+          { table: { headerRows: 1, widths: [22, 58, 72, '*', '*', 70, 62, 56, 68], body }, layout: 'lightHorizontalLines', fontSize: 8.5 },
+          { text: '\nVerification: I hereby declare that the particulars given above are true and correct as per the books of accounts maintained by the Society/Club.', fontSize: 8.5, margin: [0, 12, 0, 18] },
+          { text: 'Authorized Signatory / Treasurer', alignment: 'right', bold: true, fontSize: 9.5 }
+        ]
+      };
+      await this.buildAndDownload(docDef, `Form_10BD_Donations_${fy}.pdf`);
+    },
+
+    // 4. Statutory Financial Pack (Receipts & Payments, Income & Expenditure, Balance Sheet for ITR & 12AB)
+    async generateStatutoryStatement(kind, fy = 'ALL') {
+      const res = await callBackend('apiGetDashboardData', { financialYear: fy });
+      if (!res.success) return toast(res.error, 'error');
+      const d = res.data;
+      const club = d.clubInfo || {};
+      let title = '';
+      let body = [];
+
+      if (kind === 'ReceiptsPayments') {
+        title = 'RECEIPTS & PAYMENTS ACCOUNT (FOR ITR / 12AB AUDIT)';
+        body = [
+          [{ text: 'RECEIPTS / প্রাপ্তি', bold: true, fillColor: '#1e3a5f', color: '#fff' }, { text: 'Amount (INR)', bold: true, alignment: 'right', fillColor: '#1e3a5f', color: '#fff' }],
+          ['Opening Balance (Cash + Bank)', { text: d.openingBalance.toFixed(2), alignment: 'right' }],
+          ['Donations Received', { text: d.totalDonations.toFixed(2), alignment: 'right' }],
+          ['Membership Fees Received', { text: d.totalMembership.toFixed(2), alignment: 'right' }],
+          ['Other Income Received', { text: d.totalOtherIncome.toFixed(2), alignment: 'right' }],
+          ['Corpus Fund Receipts', { text: d.corpusTotal.toFixed(2), alignment: 'right' }],
+          ['Restricted Fund Receipts', { text: d.restrictedTotal.toFixed(2), alignment: 'right' }],
+          [{ text: 'PAYMENTS / প্রদান', bold: true, fillColor: '#7f1d1d', color: '#fff' }, { text: 'Amount (INR)', bold: true, alignment: 'right', fillColor: '#7f1d1d', color: '#fff' }],
+          ['Total Revenue Expenses Paid', { text: d.totalExpenses.toFixed(2), alignment: 'right' }],
+          ['Fixed Assets Purchased', { text: d.fixedAssetsTotal.toFixed(2), alignment: 'right' }],
+          ['Closing Cash Balance', { text: d.cashBalance.toFixed(2), alignment: 'right', bold: true }],
+          ['Closing Bank Balance', { text: d.bankBalance.toFixed(2), alignment: 'right', bold: true }],
+          [{ text: 'TOTAL CLOSING BALANCE (CASH + BANK)', bold: true, fillColor: '#dcfce7' }, { text: d.currentBalance.toFixed(2), alignment: 'right', bold: true, fillColor: '#dcfce7' }]
+        ];
+      } else if (kind === 'IncomeExpenditure') {
+        title = 'INCOME & EXPENDITURE ACCOUNT (FOR ITR-7 / 12AB)';
+        body = [
+          [{ text: 'PARTICULARS', bold: true, fillColor: '#1e3a5f', color: '#fff' }, { text: 'Amount (INR)', bold: true, alignment: 'right', fillColor: '#1e3a5f', color: '#fff' }],
+          ['Donations (Revenue)', { text: d.totalDonations.toFixed(2), alignment: 'right' }],
+          ['Membership Fees', { text: d.totalMembership.toFixed(2), alignment: 'right' }],
+          ['Other Income', { text: d.totalOtherIncome.toFixed(2), alignment: 'right' }],
+          [{ text: 'TOTAL INCOME (A)', bold: true, fillColor: '#f1f5f9' }, { text: d.totalIncome.toFixed(2), alignment: 'right', bold: true, fillColor: '#f1f5f9' }],
+          ['Less: Total Revenue Expenditure (B)', { text: d.totalExpenses.toFixed(2), alignment: 'right' }],
+          [{ text: d.surplusDeficit >= 0 ? 'EXCESS OF INCOME OVER EXPENDITURE (SURPLUS)' : 'EXCESS OF EXPENDITURE OVER INCOME (DEFICIT)', bold: true, fillColor: '#fef9c3' },
+           { text: d.surplusDeficit.toFixed(2), alignment: 'right', bold: true, fillColor: '#fef9c3' }]
+        ];
+      } else {
+        title = 'BALANCE SHEET AS ON 31ST MARCH (FOR ITR-7 / 12AB / 80G)';
+        const totalLiab = d.openingBalance + d.surplusDeficit + d.corpusTotal + d.restrictedTotal;
+        const totalAssets = d.fixedAssetsTotal + d.cashBalance + d.bankBalance;
+        body = [
+          [{ text: 'FUNDS & LIABILITIES', bold: true, fillColor: '#1e3a5f', color: '#fff' }, { text: 'Amount (INR)', bold: true, alignment: 'right', fillColor: '#1e3a5f', color: '#fff' }],
+          ['General Fund (Opening Balance)', { text: d.openingBalance.toFixed(2), alignment: 'right' }],
+          ['Add / Less: Annual Surplus / (Deficit)', { text: d.surplusDeficit.toFixed(2), alignment: 'right' }],
+          ['Corpus Fund (Section 11(1)(d))', { text: d.corpusTotal.toFixed(2), alignment: 'right' }],
+          ['Restricted / Earmarked Funds', { text: d.restrictedTotal.toFixed(2), alignment: 'right' }],
+          [{ text: 'TOTAL FUNDS & LIABILITIES', bold: true, fillColor: '#f1f5f9' }, { text: totalLiab.toFixed(2), alignment: 'right', bold: true, fillColor: '#f1f5f9' }],
+          [{ text: 'PROPERTIES & ASSETS', bold: true, fillColor: '#1e3a5f', color: '#fff' }, { text: 'Amount (INR)', bold: true, alignment: 'right', fillColor: '#1e3a5f', color: '#fff' }],
+          ['Fixed Assets (Schedule)', { text: d.fixedAssetsTotal.toFixed(2), alignment: 'right' }],
+          ['Cash in Hand', { text: d.cashBalance.toFixed(2), alignment: 'right' }],
+          ['Cash at Bank', { text: d.bankBalance.toFixed(2), alignment: 'right' }],
+          [{ text: 'TOTAL ASSETS', bold: true, fillColor: '#dcfce7' }, { text: totalAssets.toFixed(2), alignment: 'right', bold: true, fillColor: '#dcfce7' }]
+        ];
+      }
+
+      const docDef = {
+        pageSize: 'A4', pageOrientation: 'portrait', pageMargins: [34, 28, 34, 34],
+        content: [
+          ...this.clubHeader(club, title, `Financial Year: ${fy}`),
+          { table: { widths: ['*', 120], body }, layout: 'lightHorizontalLines', fontSize: 10 },
+          {
+            columns: [
+              { text: '\n\n______________________\nSecretary', alignment: 'left', fontSize: 9.5 },
+              { text: '\n\n______________________\nTreasurer', alignment: 'center', fontSize: 9.5 },
+              { text: '\n\n______________________\nChartered Accountant / Auditor', alignment: 'right', fontSize: 9.5 }
+            ],
+            margin: [0, 24, 0, 0]
+          }
+        ]
+      };
+      await this.buildAndDownload(docDef, `${kind}_${fy}.pdf`);
+    },
+
+    // 5. Generic Vector OCR PDF for all 8 Reports
+    async generateReportPDF(reportData) {
+      const rows = reportData.rows || [];
+      if (!rows.length) return toast('No report data to export.', 'error');
+      const cols = Object.keys(rows[0]).filter(k => !k.startsWith('_'));
+      const club = reportData.clubInfo || {};
+      const body = [
+        cols.map(c => ({ text: c, bold: true, fillColor: '#1e3a5f', color: '#fff', fontSize: 8.5 })),
+        ...rows.map(r => cols.map(c => ({ text: String(r[c] ?? '-'), fontSize: 8 })))
+      ];
+      const docDef = {
+        pageSize: 'A4', pageOrientation: 'landscape', pageMargins: [20, 22, 20, 26],
+        footer: (cur, tot) => ({ text: `Page ${cur} of ${tot}`, alignment: 'right', fontSize: 8, margin: [0, 0, 20, 0] }),
+        content: [
+          ...this.clubHeader(club, reportData.title, `Records: ${rows.length} | Total Amount: ${fmtPlainMoney(reportData.totalAmount || 0)} | Generated: ${new Date().toLocaleString()}`),
+          { table: { headerRows: 1, widths: cols.map(() => '*'), body }, layout: 'lightHorizontalLines' }
+        ]
+      };
+      await this.buildAndDownload(docDef, `${reportData.title.replace(/\s+/g, '_')}.pdf`);
+    }
+  };
+
+  /* ==========================================================================
+   * 6. MODULE SCHEMAS (ALL 17 MODULES)
+   * ========================================================================== */
+  const PAYMENT_METHODS = ['Cash', 'Bank Transfer', 'UPI', 'Cheque', 'DD', 'Card', 'NEFT/RTGS'];
+
+  const MODULE_DEFS = {
+    Donations: {
+      title: 'Donations Register / অনুদান নিবন্ধন', hasUpload: true, pdfType: 'receipt',
+      columns: ['Date', 'TransactionID', 'DonorName', 'DonationType', 'Category', 'PaymentMethod', 'Amount', 'RecordStatus'],
+      fields: [
+        { name: 'Date', label: 'Date', type: 'date', required: true },
+        { name: 'DonorName', label: 'Donor Name', type: 'text', required: true, bilingual: true },
+        { name: 'DonorAddress', label: 'Donor Address', type: 'textarea', bilingual: true },
+        { name: 'DonorPhone', label: 'Donor Phone', type: 'tel' },
+        { name: 'DonorPAN', label: 'Donor PAN (for 80G)', type: 'text' },
+        { name: 'DonationType', label: 'Donation Type', type: 'select', options: ['General', '80G Eligible', 'Corpus', 'Event Sponsorship'] },
+        { name: 'Category', label: 'Category', type: 'text', bilingual: true },
+        { name: 'Amount', label: 'Amount (INR)', type: 'number', required: true },
+        { name: 'PaymentMethod', label: 'Payment Method', type: 'select', options: PAYMENT_METHODS },
+        { name: 'ReceiptNo', label: 'Receipt Number', type: 'text' },
+        { name: 'ReferenceNumber', label: 'Ref / UTR / Cheque No', type: 'text' },
+        { name: 'Description', label: 'Description', type: 'textarea', required: true, bilingual: true }
+      ]
+    },
+    Membership: {
+      title: 'Membership Register / সদস্য নিবন্ধন', hasUpload: true, pdfType: 'receipt',
+      columns: ['Date', 'MemberID', 'MemberName', 'MembershipType', 'PeriodCovered', 'PaymentMethod', 'Amount', 'RecordStatus'],
+      fields: [
+        { name: 'Date', label: 'Date', type: 'date', required: true },
+        { name: 'MemberID', label: 'Member ID', type: 'text' },
+        { name: 'MemberName', label: 'Member Name', type: 'text', required: true, bilingual: true },
+        { name: 'MemberPhone', label: 'Phone', type: 'tel' },
+        { name: 'MemberAddress', label: 'Address', type: 'textarea', bilingual: true },
+        { name: 'MembershipType', label: 'Membership Type', type: 'select', options: ['Annual', 'Life', 'New Admission', 'Renewal'] },
+        { name: 'PeriodCovered', label: 'Period Covered', type: 'text', bilingual: true },
+        { name: 'Amount', label: 'Fee Amount (INR)', type: 'number', required: true },
+        { name: 'PaymentMethod', label: 'Payment Method', type: 'select', options: PAYMENT_METHODS },
+        { name: 'ReferenceNumber', label: 'Receipt / Ref No', type: 'text' },
+        { name: 'Description', label: 'Description / Remarks', type: 'textarea', required: true, bilingual: true }
+      ]
+    },
+    OtherIncome: {
+      title: 'Other Income Register / অন্যান্য আয়',
+      columns: ['Date', 'TransactionID', 'SourceName', 'Category', 'PaymentMethod', 'Amount', 'RecordStatus'],
+      fields: [
+        { name: 'Date', label: 'Date', type: 'date', required: true },
+        { name: 'SourceName', label: 'Income Source', type: 'text', required: true, bilingual: true },
+        { name: 'Category', label: 'Category', type: 'select', options: ['Bank Interest', 'Hall Rent', 'Scrap Sale', 'Tournament Entry', 'Grant', 'Misc'] },
+        { name: 'Amount', label: 'Amount (INR)', type: 'number', required: true },
+        { name: 'PaymentMethod', label: 'Payment Method', type: 'select', options: PAYMENT_METHODS },
+        { name: 'ReferenceNumber', label: 'Reference No', type: 'text' },
+        { name: 'Description', label: 'Description', type: 'textarea', required: true, bilingual: true },
+        { name: 'Remarks', label: 'Remarks', type: 'textarea', bilingual: true }
+      ]
+    },
+    Expenses: {
+      title: 'Expenses Register / ব্যয় নিবন্ধন', hasUpload: true, pdfType: 'voucher',
+      columns: ['Date', 'VoucherNo', 'PayeeName', 'Category', 'PaymentMethod', 'Amount', 'RecordStatus'],
+      fields: [
+        { name: 'Date', label: 'Date', type: 'date', required: true },
+        { name: 'PayeeName', label: 'Payee Name', type: 'text', required: true, bilingual: true },
+        { name: 'Category', label: 'Expense Head', type: 'select', options: ['Sports Equipment', 'Electricity & Utility', 'Maintenance', 'Event Expense', 'Printing & Stationery', 'Honorarium', 'Audit & Legal', 'Refreshment', 'Other'] },
+        { name: 'VoucherNo', label: 'Voucher No', type: 'text' },
+        { name: 'BillNo', label: 'Bill / Invoice No', type: 'text' },
+        { name: 'Amount', label: 'Amount (INR)', type: 'number', required: true },
+        { name: 'PaymentMethod', label: 'Payment Method', type: 'select', options: PAYMENT_METHODS },
+        { name: 'ReferenceNumber', label: 'Ref / Cheque / UTR', type: 'text' },
+        { name: 'ApprovedBy', label: 'Approved By', type: 'text', bilingual: true },
+        { name: 'Description', label: 'Description', type: 'textarea', required: true, bilingual: true },
+        { name: 'Remarks', label: 'Remarks', type: 'textarea', bilingual: true }
+      ]
+    },
+    Activities: {
+      title: 'Activity Register / কার্যক্রম ও ইভেন্ট', hasUpload: true,
+      columns: ['Date', 'ActivityName', 'Venue', 'Coordinator', 'BudgetAmount', 'Amount', 'RecordStatus'],
+      fields: [
+        { name: 'Date', label: 'Event Date', type: 'date', required: true },
+        { name: 'ActivityName', label: 'Activity / Event Name', type: 'text', required: true, bilingual: true },
+        { name: 'Category', label: 'Type', type: 'select', options: ['Sports Tournament', 'Social Welfare', 'Cultural', 'Health Camp', 'Education', 'Other'] },
+        { name: 'Venue', label: 'Venue', type: 'text', bilingual: true },
+        { name: 'Coordinator', label: 'Coordinator', type: 'text', bilingual: true },
+        { name: 'ParticipantsCount', label: 'Participants Count', type: 'number' },
+        { name: 'BudgetAmount', label: 'Budget Amount', type: 'number' },
+        { name: 'Amount', label: 'Actual Spent (INR)', type: 'number', required: true },
+        { name: 'PaymentMethod', label: 'Payment Method', type: 'select', options: PAYMENT_METHODS },
+        { name: 'Description', label: 'Description', type: 'textarea', required: true, bilingual: true },
+        { name: 'Remarks', label: 'Remarks', type: 'textarea', bilingual: true }
+      ]
+    },
+    CashBook: {
+      title: 'Cash Book / নগদ বই (Auto-Synced + Contra)',
+      columns: ['Date', 'TransactionID', 'TransactionType', 'Category', 'Description', 'Amount', 'SourceModule'],
+      fields: [
+        { name: 'Date', label: 'Date', type: 'date', required: true },
+        { name: 'TransactionType', label: 'Entry Type', type: 'select', options: ['Contra In', 'Contra Out'] },
+        { name: 'Category', label: 'Category', type: 'text', bilingual: true },
+        { name: 'ContraAccount', label: 'Contra Bank Account', type: 'text', bilingual: true },
+        { name: 'Amount', label: 'Amount (INR)', type: 'number', required: true },
+        { name: 'PaymentMethod', label: 'Method', type: 'select', options: ['Cash'] },
+        { name: 'ReferenceNumber', label: 'Voucher / Slip No', type: 'text' },
+        { name: 'Description', label: 'Description', type: 'textarea', required: true, bilingual: true },
+        { name: 'Remarks', label: 'Remarks', type: 'textarea', bilingual: true }
+      ]
+    },
+    BankBook: {
+      title: 'Bank Book / ব্যাংক বই (Auto-Synced + Contra)',
+      columns: ['Date', 'TransactionID', 'TransactionType', 'Category', 'PaymentMethod', 'Amount', 'SourceModule'],
+      fields: [
+        { name: 'Date', label: 'Date', type: 'date', required: true },
+        { name: 'TransactionType', label: 'Entry Type', type: 'select', options: ['Contra In', 'Contra Out'] },
+        { name: 'BankName', label: 'Bank Name', type: 'text', bilingual: true },
+        { name: 'AccountNo', label: 'Account No', type: 'text' },
+        { name: 'ChequeOrUTR', label: 'Cheque / UTR No', type: 'text' },
+        { name: 'ClearedStatus', label: 'Cleared Status', type: 'select', options: ['Cleared', 'Pending'] },
+        { name: 'Amount', label: 'Amount (INR)', type: 'number', required: true },
+        { name: 'PaymentMethod', label: 'Method', type: 'select', options: ['Bank Transfer', 'Cheque', 'UPI', 'NEFT/RTGS'] },
+        { name: 'Description', label: 'Description', type: 'textarea', required: true, bilingual: true },
+        { name: 'Remarks', label: 'Remarks', type: 'textarea', bilingual: true }
+      ]
+    },
+    CorpusFund: {
+      title: 'Corpus Fund Register / কর্পাস তহবিল', pdfType: 'receipt',
+      columns: ['Date', 'TransactionID', 'DonorName', 'DirectionLetterRef', 'PaymentMethod', 'Amount', 'RecordStatus'],
+      fields: [
+        { name: 'Date', label: 'Date', type: 'date', required: true },
+        { name: 'DonorName', label: 'Donor Name', type: 'text', required: true, bilingual: true },
+        { name: 'DonorPAN', label: 'Donor PAN', type: 'text' },
+        { name: 'DirectionLetterRef', label: 'Direction Letter Ref', type: 'text' },
+        { name: 'ReceiptNo', label: 'Receipt No', type: 'text' },
+        { name: 'Amount', label: 'Amount (INR)', type: 'number', required: true },
+        { name: 'PaymentMethod', label: 'Payment Method', type: 'select', options: PAYMENT_METHODS },
+        { name: 'ReferenceNumber', label: 'Ref / UTR No', type: 'text' },
+        { name: 'Description', label: 'Description', type: 'textarea', required: true, bilingual: true },
+        { name: 'Remarks', label: 'Remarks', type: 'textarea', bilingual: true }
+      ]
+    },
+    RestrictedFund: {
+      title: 'Restricted Fund Register / সীমাবদ্ধ তহবিল',
+      columns: ['Date', 'FundName', 'GrantorName', 'Amount', 'UtilizedAmount', 'RecordStatus'],
+      fields: [
+        { name: 'Date', label: 'Date', type: 'date', required: true },
+        { name: 'FundName', label: 'Fund Name', type: 'text', required: true, bilingual: true },
+        { name: 'GrantorName', label: 'Grantor / Donor', type: 'text', bilingual: true },
+        { name: 'Purpose', label: 'Specific Purpose', type: 'text', bilingual: true },
+        { name: 'Amount', label: 'Received Amount (INR)', type: 'number', required: true },
+        { name: 'UtilizedAmount', label: 'Utilized Amount (INR)', type: 'number' },
+        { name: 'PaymentMethod', label: 'Payment Method', type: 'select', options: PAYMENT_METHODS },
+        { name: 'ReferenceNumber', label: 'Reference No', type: 'text' },
+        { name: 'Description', label: 'Description', type: 'textarea', required: true, bilingual: true },
+        { name: 'Remarks', label: 'Remarks', type: 'textarea', bilingual: true }
+      ]
+    },
+    FixedAssets: {
+      title: 'Fixed Assets Register / স্থায়ী সম্পদ',
+      columns: ['Date', 'AssetCode', 'AssetName', 'VendorName', 'DepreciationRate', 'Amount', 'Condition'],
+      fields: [
+        { name: 'Date', label: 'Purchase Date', type: 'date', required: true },
+        { name: 'AssetName', label: 'Asset Name', type: 'text', required: true, bilingual: true },
+        { name: 'AssetCode', label: 'Asset Code', type: 'text' },
+        { name: 'Category', label: 'Asset Category', type: 'select', options: ['Land & Building', 'Furniture', 'Sports Infrastructure', 'Computer & Electronics', 'Equipment'] },
+        { name: 'VendorName', label: 'Vendor Name', type: 'text', bilingual: true },
+        { name: 'Amount', label: 'Purchase Cost (INR)', type: 'number', required: true },
+        { name: 'DepreciationRate', label: 'Depreciation Rate (%)', type: 'number' },
+        { name: 'PaymentMethod', label: 'Payment Method', type: 'select', options: PAYMENT_METHODS },
+        { name: 'Location', label: 'Location', type: 'text', bilingual: true },
+        { name: 'Condition', label: 'Condition', type: 'select', options: ['Good', 'Fair', 'Needs Repair', 'Disposed'] },
+        { name: 'Description', label: 'Description', type: 'textarea', required: true, bilingual: true }
+      ]
+    },
+    BankReconciliation: {
+      title: 'Bank Reconciliation / ব্যাংক সমন্বয়', hasUpload: true,
+      columns: ['Date', 'ReconcileMonth', 'BankName', 'BookBalance', 'BankStatementBalance', 'Difference', 'Status'],
+      fields: [
+        { name: 'Date', label: 'Reconciliation Date', type: 'date', required: true },
+        { name: 'ReconcileMonth', label: 'Month (YYYY-MM)', type: 'text', required: true },
+        { name: 'BankName', label: 'Bank Name', type: 'text', required: true, bilingual: true },
+        { name: 'BookBalance', label: 'Balance as per Bank Book', type: 'number', required: true },
+        { name: 'BankStatementBalance', label: 'Balance as per Bank Statement', type: 'number', required: true },
+        { name: 'UnpresentedCheques', label: 'Less: Unpresented Cheques', type: 'number' },
+        { name: 'DepositsInTransit', label: 'Add: Deposits in Transit', type: 'number' },
+        { name: 'BankCharges', label: 'Bank Charges not in Book', type: 'number' },
+        { name: 'Status', label: 'Status', type: 'select', options: ['Reconciled', 'Pending Adjustment'] },
+        { name: 'Description', label: 'Notes / Description', type: 'textarea', required: true, bilingual: true }
+      ]
+    },
+    Compliance12AB80G: {
+      title: '12AB, 80G & ITR Documentation / ১২এবি, ৮০জি ও আইটিআর', hasUpload: true,
+      columns: ['Date', 'DocumentType', 'DocumentTitle', 'RegistrationNo', 'ExpiryDate', 'Status', 'DocumentURL'],
+      fields: [
+        { name: 'Date', label: 'Record Date', type: 'date', required: true },
+        { name: 'DocumentType', label: 'Document Type', type: 'select', options: ['12AB Certificate', '80G Certificate', 'Form 10BD', 'Form 10BE', 'Audit Report (10B)', 'ITR-7 Acknowledgement', 'Society Renewal', 'PAN / Deed'] },
+        { name: 'DocumentTitle', label: 'Document Title', type: 'text', required: true, bilingual: true },
+        { name: 'RegistrationNo', label: 'Registration / URN No', type: 'text' },
+        { name: 'IssueDate', label: 'Issue Date', type: 'date' },
+        { name: 'ExpiryDate', label: 'Expiry Date', type: 'date' },
+        { name: 'Status', label: 'Status', type: 'select', options: ['Valid', 'Renewal Due', 'Expired', 'Filed'] },
+        { name: 'DocumentURL', label: 'Google Drive File URL', type: 'text' },
+        { name: 'Description', label: 'Description', type: 'textarea', required: true, bilingual: true },
+        { name: 'Remarks', label: 'Remarks', type: 'textarea', bilingual: true }
+      ]
+    }
+  };
+
+  /* ==========================================================================
+   * 7. AUTHENTICATION & NAVIGATION
+   * ========================================================================== */
+  $('#loginForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const res = await callBackend('apiLogin', {
+      username: $('#loginUser').value.trim(),
+      password: $('#loginPass').value
+    });
+    if (!res.success) return toast(res.error || 'Login failed', 'error');
+    State.token = res.data.token;
+    State.user = res.data.user;
+    sessionStorage.setItem('msc_token', State.token);
+    sessionStorage.setItem('msc_user', JSON.stringify(State.user));
+    initAppShell();
+  });
+
+  $('#logoutBtn').addEventListener('click', async () => {
+    await callBackend('apiLogout');
+    sessionStorage.clear();
+    State.token = ''; State.user = null;
+    $('#appShell').classList.add('hidden');
+    $('#loginView').classList.remove('hidden');
+  });
+
+  $('#menuToggleBtn').addEventListener('click', () => $('#sidebar').classList.toggle('open'));
+  $('#modalCloseBtn').addEventListener('click', closeModal);
+
+  document.querySelectorAll('.nav-item').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      $('#sidebar').classList.remove('open');
+      loadModule(btn.dataset.module);
+    });
+  });
+
+  function initAppShell() {
+    $('#loginView').classList.add('hidden');
+    $('#appShell').classList.remove('hidden');
+    $('#userBadge').textContent = `${State.user.FullName} (${State.user.Role})`;
+    document.querySelectorAll('.admin-only').forEach(el => {
+      el.classList.toggle('hidden', State.user.Role !== 'Admin');
+    });
+    MemberLogBridge.load();
+    callBackend('apiGetSettings').then(r => { if (r && r.success && r.data) State.settings = r.data; });
+    loadModule('Dashboard');
+  }
+
+  /* ==========================================================================
+   * 8. MODULE ROUTER & RENDERERS
+   * ========================================================================== */
+  async function loadModule(mod) {
+    State.currentModule = mod;
+    if (mod === 'Dashboard') return renderDashboard();
+    if (mod === 'AnnualSummary') return renderAnnualSummary();
+    if (mod === 'Reports') return renderReportsModule();
+    if (mod === 'Users') return renderUsersModule();
+    if (mod === 'Settings') return renderSettingsModule();
+    if (MODULE_DEFS[mod]) return renderCrudModule(mod);
+  }
+
+  async function renderDashboard(filters = {}) {
+    $('#pageTitle').textContent = 'Dashboard / ড্যাশবোর্ড';
+    const res = await callBackend('apiGetDashboardData', filters);
+    if (!res.success) return toast(res.error, 'error');
+    const d = res.data;
+    State.dashboard = d;
+
+    const fyOptions = getFinancialYearOptions(d.financialYear || 'ALL');
+
+    $('#mainContent').innerHTML = `
+      <div class="card no-print">
+        <div class="filter-bar">
+          <div class="form-group"><label>Financial Year</label><select id="dashFY" class="form-control">${fyOptions}</select></div>
+          <div class="form-group"><label>From Date</label><input id="dashStart" type="date" class="form-control" value="${esc(filters.startDate || '')}" /></div>
+          <div class="form-group"><label>To Date</label><input id="dashEnd" type="date" class="form-control" value="${esc(filters.endDate || '')}" /></div>
+          <button id="dashFilterBtn" class="btn btn-primary">Apply Filter</button>
+        </div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card income"><div class="kpi-label">Total Income / মোট আয়</div><div class="kpi-value">${fmtMoney(d.totalIncome)}</div></div>
+        <div class="kpi-card expense"><div class="kpi-label">Total Expenses / মোট ব্যয়</div><div class="kpi-value">${fmtMoney(d.totalExpenses)}</div></div>
+        <div class="kpi-card balance"><div class="kpi-label">Current Balance / বর্তমান স্থিতি</div><div class="kpi-value">${fmtMoney(d.currentBalance)}</div></div>
+        <div class="kpi-card"><div class="kpi-label">Cash Balance / নগদ স্থিতি</div><div class="kpi-value">${fmtMoney(d.cashBalance)}</div></div>
+        <div class="kpi-card"><div class="kpi-label">Bank Balance / ব্যাংক স্থিতি</div><div class="kpi-value">${fmtMoney(d.bankBalance)}</div></div>
+        <div class="kpi-card income"><div class="kpi-label">Total Donations / মোট অনুদান</div><div class="kpi-value">${fmtMoney(d.totalDonations)}</div></div>
+        <div class="kpi-card income"><div class="kpi-label">Membership Fees / সদস্য ফি</div><div class="kpi-value">${fmtMoney(d.totalMembership)}</div></div>
+        <div class="kpi-card ${d.surplusDeficit >= 0 ? 'income' : 'expense'}"><div class="kpi-label">Surplus / Deficit (উদ্বৃত্ত/ঘাটতি)</div><div class="kpi-value">${fmtMoney(d.surplusDeficit)}</div></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><span class="card-title">Financial Year-wise Summary (1 April – 31 March)</span></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Financial Year</th><th class="text-right">Donations</th><th class="text-right">Membership</th><th class="text-right">Total Income</th><th class="text-right">Total Expenses</th><th class="text-right">Surplus / Deficit</th></tr></thead>
+            <tbody>
+              ${d.fySummary.length ? d.fySummary.map(r => `
+                <tr>
+                  <td><b>${esc(r.financialYear)}</b></td>
+                  <td class="text-right">${fmtMoney(r.donations)}</td>
+                  <td class="text-right">${fmtMoney(r.membership)}</td>
+                  <td class="text-right">${fmtMoney(r.income)}</td>
+                  <td class="text-right">${fmtMoney(r.expenses)}</td>
+                  <td class="text-right" style="font-weight:700;color:${r.surplus >= 0 ? 'var(--success)' : 'var(--danger)'}">${fmtMoney(r.surplus)}</td>
+                </tr>`).join('') : '<tr><td colspan="6" style="text-align:center;color:var(--muted);">No financial records yet.</td></tr>'}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    `;
+
+    $('#dashFilterBtn').addEventListener('click', () => renderDashboard({
+      financialYear: $('#dashFY').value,
+      startDate: $('#dashStart').value,
+      endDate: $('#dashEnd').value
+    }));
+  }
+
+  async function renderCrudModule(mod, filters = {}) {
+    const def = MODULE_DEFS[mod];
+    $('#pageTitle').textContent = def.title;
+    const res = await callBackend('apiGetRecords', mod, filters);
+    if (!res.success) return toast(res.error, 'error');
+    State.records = res.data || [];
+
+    const compliancePackHtml = mod === 'Compliance12AB80G' ? `
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">ITR, 12AB &amp; 80G Statutory Vector OCR PDF Generator</span>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <label for="compFY" style="font-size:12px;font-weight:700;color:#334155;">Select FY:</label>
+            <select id="compFY" class="form-control" style="width:auto;padding:5px 8px;font-size:12.5px;">${getFinancialYearOptions(filters.financialYear || getCurrentFY())}</select>
+          </div>
+        </div>
+        <div class="doc-pack-grid">
+          <div class="doc-pack-card">
+            <h4>Form 10BD (80G Donations)</h4>
+            <p>Complete Donor Register with PAN, Address &amp; Mode for Income Tax Portal.</p>
+            <button id="pdfForm10BD" class="btn btn-purple btn-sm">Download Vector PDF</button>
+          </div>
+          <div class="doc-pack-card">
+            <h4>Receipts &amp; Payments Account</h4>
+            <p>Statutory Opening, Cash/Bank Receipts, Payments &amp; Closing Balances.</p>
+            <button id="pdfRecPay" class="btn btn-primary btn-sm">Download Vector PDF</button>
+          </div>
+          <div class="doc-pack-card">
+            <h4>Income &amp; Expenditure A/c</h4>
+            <p>ITR-7 / 12AB Revenue Income vs Expenses &amp; Surplus/Deficit Statement.</p>
+            <button id="pdfIncExp" class="btn btn-success btn-sm">Download Vector PDF</button>
+          </div>
+          <div class="doc-pack-card">
+            <h4>Balance Sheet (12AB Audit)</h4>
+            <p>Corpus Fund, Restricted Fund, Fixed Assets &amp; Cash/Bank Position.</p>
+            <button id="pdfBalSheet" class="btn btn-warning btn-sm">Download Vector PDF</button>
+          </div>
+        </div>
+      </div>` : '';
+
+    $('#mainContent').innerHTML = `
+      ${compliancePackHtml}
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">${esc(def.title)} (${State.records.length})</span>
+          <button id="addNewBtn" class="btn btn-primary">+ Add New Record</button>
+        </div>
+        <div class="filter-bar">
+          <div class="form-group"><label>Financial Year</label><select id="modFY" class="form-control">${getFinancialYearOptions(filters.financialYear || 'ALL')}</select></div>
+          <div class="form-group" style="min-width:240px;">
+            <label>Search (EN / বাংলা)</label>
+            <input id="modSearch" type="text" class="form-control" data-bilingual="true" value="${esc(filters.search || '')}" placeholder="Search name, ID, description..." />
+          </div>
+          <div class="form-group"><label>From Date</label><input id="modStart" type="date" class="form-control" value="${esc(filters.startDate || '')}" /></div>
+          <div class="form-group"><label>To Date</label><input id="modEnd" type="date" class="form-control" value="${esc(filters.endDate || '')}" /></div>
+          <button id="modFilterBtn" class="btn btn-outline">Filter</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr>${def.columns.map(c => `<th>${esc(c)}</th>`).join('')}<th>Actions</th></tr></thead>
+            <tbody>
+              ${State.records.length ? State.records.map(r => `
+                <tr>
+                  ${def.columns.map(c => {
+                    let v = r[c];
+                    if (['Amount','BudgetAmount','UtilizedAmount','BookBalance','BankStatementBalance','Difference'].includes(c)) return `<td class="text-right"><b>${fmtMoney(v)}</b></td>`;
+                    if (c === 'RecordStatus') return `<td><span class="badge badge-${String(v||'active').toLowerCase()}">${esc(v)}</span></td>`;
+                    if (c === 'DocumentURL' && v) return `<td><a href="${esc(v)}" target="_blank">View File</a></td>`;
+                    return `<td>${esc(v)}</td>`;
+                  }).join('')}
+                  <td>
+                    ${def.pdfType === 'receipt' ? `<button class="btn btn-success btn-sm act-pdf-rcpt" data-id="${esc(r.TransactionID)}" title="Download Vector OCR Receipt PDF">Receipt PDF</button>` : ''}
+                    ${def.pdfType === 'voucher' ? `<button class="btn btn-purple btn-sm act-pdf-vch" data-id="${esc(r.TransactionID)}" title="Download Vector OCR Voucher PDF">Voucher PDF</button>` : ''}
+                    ${r.IsAutoSynced ? '<span style="font-size:11px;color:var(--muted);">Auto-Synced</span>' : `
+                      <button class="btn btn-outline btn-sm act-edit" data-id="${esc(r.TransactionID)}">Edit</button>
+                      <button class="btn btn-warning btn-sm act-rev" data-id="${esc(r.TransactionID)}">Reverse</button>
+                      ${State.user.Role === 'Admin' ? `<button class="btn btn-danger btn-sm act-del" data-id="${esc(r.TransactionID)}">Delete</button>` : ''}
+                    `}
+                  </td>
+                </tr>`).join('') : `<tr><td colspan="${def.columns.length + 1}" style="text-align:center;color:var(--muted);">No records found.</td></tr>`}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    `;
+
+    BilingualEngine.attachAll($('#mainContent'));
+    if (mod === 'Compliance12AB80G') {
+      const getCompFY = () => ($('#compFY') ? $('#compFY').value : 'ALL');
+      $('#pdfForm10BD').addEventListener('click', () => VectorPDF.generateForm10BD(getCompFY()));
+      $('#pdfRecPay').addEventListener('click', () => VectorPDF.generateStatutoryStatement('ReceiptsPayments', getCompFY()));
+      $('#pdfIncExp').addEventListener('click', () => VectorPDF.generateStatutoryStatement('IncomeExpenditure', getCompFY()));
+      $('#pdfBalSheet').addEventListener('click', () => VectorPDF.generateStatutoryStatement('BalanceSheet', getCompFY()));
+    }
+
+    $('#addNewBtn').addEventListener('click', () => openRecordForm(mod, null));
+    $('#modFilterBtn').addEventListener('click', () => renderCrudModule(mod, {
+      financialYear: $('#modFY').value,
+      search: $('#modSearch').value.trim(),
+      startDate: $('#modStart').value,
+      endDate: $('#modEnd').value
+    }));
+    $('#mainContent').querySelectorAll('.act-pdf-rcpt').forEach(b => b.addEventListener('click', () => {
+      const rec = State.records.find(x => x.TransactionID === b.dataset.id);
+      if (rec) VectorPDF.generateReceipt(rec, mod);
+    }));
+    $('#mainContent').querySelectorAll('.act-pdf-vch').forEach(b => b.addEventListener('click', () => {
+      const rec = State.records.find(x => x.TransactionID === b.dataset.id);
+      if (rec) VectorPDF.generateVoucher(rec);
+    }));
+    $('#mainContent').querySelectorAll('.act-edit').forEach(b => b.addEventListener('click', () => {
+      const rec = State.records.find(x => x.TransactionID === b.dataset.id);
+      if (rec) openRecordForm(mod, rec);
+    }));
+    $('#mainContent').querySelectorAll('.act-rev').forEach(b => b.addEventListener('click', () => openAuditActionModal(mod, b.dataset.id, 'Reverse')));
+    $('#mainContent').querySelectorAll('.act-del').forEach(b => b.addEventListener('click', () => openAuditActionModal(mod, b.dataset.id, 'Delete')));
+  }
+
+  function openRecordForm(mod, existing) {
+    const def = MODULE_DEFS[mod];
+    const isFYLocked = FY_LOCKED_MODULES.includes(mod);
+    const fyBounds = isFYLocked ? getFYDateBounds(existing && existing.FinancialYear ? existing.FinancialYear : '') : null;
+    const fieldsHtml = def.fields.map(f => {
+      const initDateVal = isFYLocked ? fyBounds.defaultDate : todayISO();
+      const autoRef = (!existing && AUTO_NUMBER_CONFIG[mod] && AUTO_NUMBER_CONFIG[mod][f.name])
+        ? generateAutoRefNo(mod, f.name, initDateVal)
+        : '';
+      const val = existing
+        ? (existing[f.name] ?? '')
+        : (f.type === 'date' ? (isFYLocked && f.name === 'Date' ? fyBounds.defaultDate : todayISO()) : autoRef);
+      const biAttr = f.bilingual ? 'data-bilingual="true"' : '';
+      const isPhone = f.name === 'DonorPhone' || f.name === 'MemberPhone';
+      const isPan = f.name === 'DonorPAN';
+      let extraAttrs = '';
+      let hintHtml = '';
+      if (isFYLocked && f.name === 'Date') {
+        extraAttrs = `min="${fyBounds.min}" max="${fyBounds.max}"`;
+        hintHtml = `<span class="field-hint ok">FY ${esc(fyBounds.fy)} Locked (${fyBounds.min} to ${fyBounds.max})</span>`;
+      } else if (isPhone) {
+        extraAttrs = 'maxlength="10" inputmode="numeric" pattern="[0-9]{10}" placeholder="10-digit mobile (e.g. 9876543210)" data-validate="mobile"';
+        hintHtml = '<span class="field-hint" data-hint-for="' + f.name + '">10 digits numeric only</span>';
+      } else if (isPan) {
+        extraAttrs = 'maxlength="10" placeholder="ABCDF1234G" pattern="[A-Z]{5}[0-9]{4}[A-Z]{1}" style="text-transform:uppercase;" data-validate="pan"';
+        hintHtml = '<span class="field-hint" data-hint-for="' + f.name + '">Format: ABCDF1234G (5 letters + 4 digits + 1 letter)</span>';
+      } else if (autoRef) {
+        extraAttrs = 'data-auto-ref="1"';
+        hintHtml = `<span class="field-hint ok" data-auto-hint="${f.name}">✓ Auto-Generated (${esc(autoRef)})</span>`;
+      }
+
+      let inputHtml = '';
+      if (f.type === 'select') {
+        inputHtml = `<select name="${f.name}" class="form-control" ${f.required ? 'required' : ''}>${f.options.map(o => `<option value="${esc(o)}" ${val === o ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select>`;
+      } else if (f.type === 'textarea') {
+        inputHtml = `<textarea name="${f.name}" class="form-control" ${biAttr} ${f.required ? 'required' : ''}>${esc(val)}</textarea>`;
+      } else {
+        inputHtml = `<input name="${f.name}" type="${isPhone ? 'tel' : f.type}" step="any" class="form-control" ${biAttr} ${extraAttrs} value="${esc(val)}" ${f.required ? 'required' : ''} />`;
+      }
+      return `<div class="form-group"><label>${esc(f.label)}${f.required ? ' *' : ''}</label>${inputHtml}${hintHtml}</div>`;
+    }).join('');
+
+    const showMemberPicker = (mod === 'Membership' || mod === 'Donations' || mod === 'CorpusFund');
+    const pickerHtml = showMemberPicker ? `
+      <div class="member-picker-box">
+        <label>Auto-Fill from Club Member Log (সদস্য তালিকা – Name, ID, Mobile, PAN, Address)</label>
+        <select id="memberLogPicker" class="form-control">
+          <option value="">-- Loading Member Log... --</option>
+        </select>
+      </div>` : '';
+
+    const uploadHtml = def.hasUpload ? `
+      <div class="form-group" style="margin-top:12px;padding:10px;background:#f8fafc;border:1px dashed #cbd5e1;border-radius:8px;">
+        <label>Upload Bill / Receipt / Photo to Google Drive (Optional)</label>
+        <input id="driveFileInput" type="file" accept="image/*,application/pdf" class="form-control" />
+        <input type="hidden" name="${mod === 'Compliance12AB80G' ? 'DocumentURL' : 'AttachmentURL'}" id="uploadedUrlField" value="${esc(existing ? (existing.AttachmentURL || existing.DocumentURL || '') : '')}" />
+        <small id="uploadStatus" style="color:var(--muted);">${existing && (existing.AttachmentURL || existing.DocumentURL) ? 'Attached: ' + esc(existing.AttachmentURL || existing.DocumentURL) : 'Files are saved directly to your Google Drive folder.'}</small>
+      </div>` : '';
+
+    openModal((existing ? 'Edit ' : 'Add ') + def.title, `
+      <form id="recordForm">
+        ${pickerHtml}
+        <div class="form-grid">${fieldsHtml}</div>
+        ${uploadHtml}
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" id="cancelFormBtn">Cancel</button>
+          <button type="submit" class="btn btn-primary">${existing ? 'Update Record (EN+BN)' : 'Save Record (EN+BN)'}</button>
+        </div>
+      </form>
+    `);
+
+    $('#cancelFormBtn').addEventListener('click', closeModal);
+
+    if (!existing && AUTO_NUMBER_CONFIG[mod]) {
+      const dateInput = $('#recordForm').querySelector('input[name="Date"]');
+      const autoFields = $('#recordForm').querySelectorAll('[data-auto-ref="1"]');
+      autoFields.forEach(af => {
+        af.addEventListener('input', () => { af.dataset.userEdited = '1'; });
+      });
+      if (dateInput && autoFields.length) {
+        dateInput.addEventListener('change', () => {
+          autoFields.forEach(af => {
+            if (af.dataset.userEdited === '1') return;
+            const nextCode = generateAutoRefNo(mod, af.name, dateInput.value);
+            if (nextCode) {
+              af.value = nextCode;
+              const h = $('#recordForm').querySelector(`[data-auto-hint="${af.name}"]`);
+              if (h) h.textContent = `✓ Auto-Generated (${nextCode})`;
+            }
+          });
+        });
+      }
+    }
+
+    // Populate Member Log Picker
+    if (showMemberPicker && $('#memberLogPicker')) {
+      MemberLogBridge.load().then(members => {
+        const sel = $('#memberLogPicker');
+        if (!sel) return;
+        sel.innerHTML = '<option value="">-- Select Member from Member Log (Optional) --</option>' +
+          members.map((m, i) => `<option value="${i}">${esc(m.fullName)} [${esc(m.fullId)}] — ${esc(m.designation)} | Mob: ${esc(m.mobile || '-')} | PAN: ${esc(m.pan || '-')}</option>`).join('');
+        sel.addEventListener('change', () => {
+          const m = members[Number(sel.value)];
+          if (!m) return;
+          const setVal = (name, val) => {
+            const el = $('#recordForm').querySelector(`[name="${name}"]`);
+            if (el && val) { el.value = val; el.dispatchEvent(new Event('input', { bubbles: true })); }
+          };
+          setVal('MemberID', m.fullId);
+          setVal('MemberName', m.fullName);
+          setVal('DonorName', m.fullName);
+          setVal('MemberPhone', m.mobile);
+          setVal('DonorPhone', m.mobile);
+          setVal('DonorPAN', m.pan);
+          setVal('MemberAddress', m.address);
+          setVal('DonorAddress', m.address);
+          toast('Auto-filled details from Member Log!', 'success');
+        });
+      });
+    }
+
+    // Real-time 10-digit Mobile & PAN (ABCDF1234G) Validation
+    $('#recordForm').querySelectorAll('[data-validate="mobile"]').forEach(el => {
+      el.addEventListener('input', () => {
+        el.value = el.value.replace(/\D/g, '').slice(0, 10);
+        const h = $('#recordForm').querySelector(`[data-hint-for="${el.name}"]`);
+        if (h) {
+          if (!el.value) { h.textContent = '10 digits numeric only'; h.className = 'field-hint'; }
+          else if (el.value.length === 10) { h.textContent = '✓ Valid 10-digit Mobile'; h.className = 'field-hint ok'; }
+          else { h.textContent = `${el.value.length}/10 digits entered`; h.className = 'field-hint err'; }
+        }
+      });
+    });
+
+    $('#recordForm').querySelectorAll('[data-validate="pan"]').forEach(el => {
+      el.addEventListener('input', () => {
+        el.value = el.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 10);
+        const h = $('#recordForm').querySelector(`[data-hint-for="${el.name}"]`);
+        const valid = /^[A-Z]{5}[0-9]{4}[A-Z]{1}$/.test(el.value);
+        if (h) {
+          if (!el.value) { h.textContent = 'Format: ABCDF1234G (5 letters + 4 digits + 1 letter)'; h.className = 'field-hint'; }
+          else if (valid) { h.textContent = '✓ Valid PAN Format'; h.className = 'field-hint ok'; }
+          else { h.textContent = 'Invalid PAN — must match ABCDF1234G'; h.className = 'field-hint err'; }
+        }
+      });
+    });
+
+    if (def.hasUpload && $('#driveFileInput')) {
+      $('#driveFileInput').addEventListener('change', async e => {
+        const file = e.target.files[0];
+        if (!file) return;
+        if (file.size > 5 * 1024 * 1024) return toast('Max file size is 5 MB.', 'error');
+        $('#uploadStatus').textContent = 'Uploading to Google Drive...';
+        const base64 = await new Promise((res, rej) => {
+          const r = new FileReader();
+          r.onload = () => res(r.result.split(',')[1]);
+          r.onerror = rej;
+          r.readAsDataURL(file);
+        });
+        const up = await callBackend('apiUploadDocument', {
+          moduleName: mod, fileName: file.name, mimeType: file.type, base64Data: base64
+        });
+        if (up.success) {
+          $('#uploadedUrlField').value = up.data.fileUrl;
+          if ($('input[name="DocumentURL"]')) $('input[name="DocumentURL"]').value = up.data.fileUrl;
+          $('#uploadStatus').innerHTML = `Uploaded: <a href="${esc(up.data.fileUrl)}" target="_blank">${esc(up.data.fileName)}</a>`;
+          toast('File uploaded to Google Drive!', 'success');
+        } else {
+          $('#uploadStatus').textContent = 'Upload failed: ' + up.error;
+          toast(up.error, 'error');
+        }
+      });
+    }
+
+    $('#recordForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      if (isFYLocked && fyBounds) {
+        const dateEl = $('#recordForm').querySelector('input[name="Date"]');
+        if (dateEl && (dateEl.value < fyBounds.min || dateEl.value > fyBounds.max)) {
+          dateEl.focus();
+          return toast(`Date must be within FY ${fyBounds.fy} (${fyBounds.min} to ${fyBounds.max}).`, 'error');
+        }
+      }
+      // Validate Mobile & PAN strictly before saving
+      const mobEl = $('#recordForm').querySelector('[data-validate="mobile"]');
+      if (mobEl && mobEl.value && !/^[0-9]{10}$/.test(mobEl.value)) {
+        mobEl.focus();
+        return toast('Mobile number must be exactly 10 numeric digits.', 'error');
+      }
+      const panEl = $('#recordForm').querySelector('[data-validate="pan"]');
+      if (panEl && panEl.value && !/^[A-Z]{5}[0-9]{4}[A-Z]{1}$/.test(panEl.value)) {
+        panEl.focus();
+        return toast('PAN must be 10 characters in format ABCDF1234G.', 'error');
+      }
+
+      // Auto-format ALL bilingual fields to "ENGLISH (বাংলা)" before saving
+      $('#recordForm').querySelectorAll('[data-bilingual="true"]').forEach(el => {
+        const v = el.value.trim();
+        if (!v) return;
+        if (!/^.+\s*\([\u0980-\u09FF][^)]*\)$/.test(v)) {
+          const partner = el.dataset.dualPartner || (isBengaliText(v) ? localBnToEn(v) : localEnToBn(v));
+          el.value = formatDualText(v, partner);
+        }
+      });
+
+      if (!existing && AUTO_NUMBER_CONFIG[mod]) {
+        const dtVal = ($('#recordForm').querySelector('input[name="Date"]') || {}).value || todayISO();
+        Object.keys(AUTO_NUMBER_CONFIG[mod]).forEach(fn => {
+          const el = $('#recordForm').querySelector(`[name="${fn}"]`);
+          if (el && !el.value.trim()) el.value = generateAutoRefNo(mod, fn, dtVal);
+        });
+      }
+      const fd = new FormData(e.target);
+      const payload = Object.fromEntries(fd.entries());
+      const res = existing
+        ? await callBackend('apiUpdateRecord', mod, existing.TransactionID, payload)
+        : await callBackend('apiSaveRecord', mod, payload);
+      if (res.success) {
+        toast(res.message, 'success');
+        closeModal();
+        renderCrudModule(mod);
+      } else {
+        toast(res.error, 'error');
+      }
+    });
+  }
+
+  function openAuditActionModal(mod, txnId, mode) {
+    openModal(`${mode} Record (${txnId})`, `
+      <p style="margin-bottom:12px;font-size:13.5px;">
+        ${mode === 'Reverse' ? 'This will mark the record as <b>Reversed</b> and post an offsetting negative reversal entry for audit compliance.' : 'This will soft-delete the record and preserve the audit trail.'}
+      </p>
+      <div class="form-group">
+        <label>Reason (Required for Audit Trail)</label>
+        <textarea id="auditReason" class="form-control" data-bilingual="true" required placeholder="Enter reason..."></textarea>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline" onclick="document.getElementById('modalCloseBtn').click()">Cancel</button>
+        <button id="confirmAuditBtn" class="btn btn-danger">Confirm ${mode}</button>
+      </div>
+    `);
+    $('#confirmAuditBtn').addEventListener('click', async () => {
+      const reason = $('#auditReason').value.trim();
+      if (reason.length < 3) return toast('Please enter a valid reason.', 'error');
+      const res = await callBackend('apiSoftDeleteOrReverse', mod, txnId, mode, reason);
+      if (res.success) { toast(res.message, 'success'); closeModal(); renderCrudModule(mod); }
+      else toast(res.error, 'error');
+    });
+  }
+
+  /* ==========================================================================
+   * 9. ANNUAL SUMMARY, REPORTS & VECTOR PDF / CSV EXPORT
+   * ========================================================================== */
+  async function renderAnnualSummary(selectedFY = 'ALL') {
+    $('#pageTitle').textContent = 'Annual Financial Summary / বার্ষিক আর্থিক সারসংক্ষেপ';
+    const res = await callBackend('apiGetDashboardData', { financialYear: selectedFY });
+    if (!res.success) return toast(res.error, 'error');
+    const d = res.data;
+    $('#mainContent').innerHTML = `
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Annual Financial Statement (${esc(d.clubInfo.ClubName || 'MODERN SPORTING CLUB')}) — ${selectedFY === 'ALL' ? 'All Years' : 'FY ' + esc(selectedFY)}</span>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;" class="no-print">
+            <select id="sumFY" class="form-control" style="width:auto;padding:5px 8px;font-size:12.5px;">${getFinancialYearOptions(selectedFY)}</select>
+            <button id="sumRecPayPdf" class="btn btn-primary btn-sm">Receipts &amp; Payments PDF</button>
+            <button id="sumIncExpPdf" class="btn btn-success btn-sm">Income &amp; Expenditure PDF</button>
+            <button id="sumBalPdf" class="btn btn-purple btn-sm">Balance Sheet PDF</button>
+            <button class="btn btn-outline btn-sm" onclick="window.print()">Print</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Financial Head</th><th class="text-right">Amount (INR)</th></tr></thead>
+            <tbody>
+              <tr><td>Opening Balance (Cash + Bank)</td><td class="text-right">${fmtMoney(d.openingBalance)}</td></tr>
+              <tr><td>Total Donations</td><td class="text-right">${fmtMoney(d.totalDonations)}</td></tr>
+              <tr><td>Total Membership Fees</td><td class="text-right">${fmtMoney(d.totalMembership)}</td></tr>
+              <tr><td>Other Income</td><td class="text-right">${fmtMoney(d.totalOtherIncome)}</td></tr>
+              <tr><td><b>Total Revenue Income</b></td><td class="text-right"><b>${fmtMoney(d.totalIncome)}</b></td></tr>
+              <tr><td><b>Less: Total Expenses</b></td><td class="text-right"><b>${fmtMoney(d.totalExpenses)}</b></td></tr>
+              <tr><td><b>Annual Surplus / (Deficit)</b></td><td class="text-right"><b>${fmtMoney(d.surplusDeficit)}</b></td></tr>
+              <tr><td><b>Closing Balance (Opening + Surplus/Deficit)</b></td><td class="text-right"><b>${fmtMoney(d.closingBalance)}</b></td></tr>
+              <tr><td>Corpus Fund Balance</td><td class="text-right">${fmtMoney(d.corpusTotal)}</td></tr>
+              <tr><td>Restricted Fund Balance</td><td class="text-right">${fmtMoney(d.restrictedTotal)}</td></tr>
+              <tr><td>Fixed Assets Value</td><td class="text-right">${fmtMoney(d.fixedAssetsTotal)}</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    `;
+    $('#sumFY').addEventListener('change', () => renderAnnualSummary($('#sumFY').value));
+    $('#sumRecPayPdf').addEventListener('click', () => VectorPDF.generateStatutoryStatement('ReceiptsPayments', selectedFY));
+    $('#sumIncExpPdf').addEventListener('click', () => VectorPDF.generateStatutoryStatement('IncomeExpenditure', selectedFY));
+    $('#sumBalPdf').addEventListener('click', () => VectorPDF.generateStatutoryStatement('BalanceSheet', selectedFY));
+  }
+
+  function renderReportsModule() {
+    $('#pageTitle').textContent = 'Reports & Vector OCR PDF / রিপোর্ট ও পিডিএফ';
+    $('#mainContent').innerHTML = `
+      <div class="card no-print">
+        <div class="filter-bar">
+          <div class="form-group">
+            <label>Report Type</label>
+            <select id="repType" class="form-control">
+              <option value="DailyIncome">Daily Income Report</option>
+              <option value="DailyExpense">Daily Expense Report</option>
+              <option value="Monthly">Monthly Report</option>
+              <option value="AnnualFinancial">Annual Financial Report</option>
+              <option value="Donation">Donation Report (80G / 10BD)</option>
+              <option value="Membership">Membership Report</option>
+              <option value="Activity">Activity Report</option>
+              <option value="CashBank">Cash &amp; Bank Report</option>
+            </select>
+          </div>
+          <div class="form-group"><label>Financial Year</label><select id="repFY" class="form-control">${getFinancialYearOptions('ALL')}</select></div>
+          <div class="form-group"><label>From Date</label><input id="repStart" type="date" class="form-control" /></div>
+          <div class="form-group"><label>To Date</label><input id="repEnd" type="date" class="form-control" /></div>
+          <button id="genRepBtn" class="btn btn-primary">Generate Report</button>
+          <button id="vecPdfRepBtn" class="btn btn-purple">Vector OCR PDF</button>
+          <button id="printRepBtn" class="btn btn-outline">Print</button>
+          <button id="csvRepBtn" class="btn btn-success">Export CSV / Excel</button>
+        </div>
+      </div>
+      <div id="reportOutput" class="card"><p style="color:var(--muted);">Select a report type and click Generate Report.</p></div>
+    `;
+
+    $('#genRepBtn').addEventListener('click', async () => {
+      const res = await callBackend('apiGenerateReport', $('#repType').value, {
+        financialYear: $('#repFY').value,
+        startDate: $('#repStart').value, endDate: $('#repEnd').value
+      });
+      if (!res.success) return toast(res.error, 'error');
+      State.reportData = res.data;
+      const rows = res.data.rows || [];
+      const cols = rows.length ? Object.keys(rows[0]).filter(k => !k.startsWith('_')) : [];
+      $('#reportOutput').innerHTML = `
+        <div style="text-align:center;margin-bottom:14px;">
+          <h2 style="color:var(--primary);">${esc(res.data.clubInfo?.ClubName || 'MODERN SPORTING CLUB')}</h2>
+          <h3>${esc(res.data.title)}</h3>
+          <small>Generated: ${new Date().toLocaleString()} | Records: ${rows.length} | Total: ${fmtMoney(res.data.totalAmount || 0)}</small>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr>${cols.map(c => `<th>${esc(c)}</th>`).join('')}</tr></thead>
+            <tbody>${rows.length ? rows.map(r => `<tr>${cols.map(c => `<td>${esc(r[c])}</td>`).join('')}</tr>`).join('') : '<tr><td>No records found for selected period.</td></tr>'}</tbody>
+          </table>
+        </div>
+      `;
+    });
+    $('#vecPdfRepBtn').addEventListener('click', () => {
+      if (!State.reportData) return toast('Generate a report first.', 'error');
+      VectorPDF.generateReportPDF(State.reportData);
+    });
+    $('#printRepBtn').addEventListener('click', () => window.print());
+    $('#csvRepBtn').addEventListener('click', () => {
+      if (!State.reportData || !State.reportData.rows.length) return toast('Generate a report first.', 'error');
+      const rows = State.reportData.rows;
+      const cols = Object.keys(rows[0]).filter(k => !k.startsWith('_'));
+      const csv = [cols.join(','), ...rows.map(r => cols.map(c => `"${String(r[c] ?? '').replace(/"/g, '""')}"`).join(','))].join('\n');
+      const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `${State.reportData.title.replace(/\s+/g, '_')}.csv`;
+      a.click();
+    });
+  }
+
+  /* ==========================================================================
+   * 10. USER MANAGEMENT & APPLICATION SETTINGS
+   * ========================================================================== */
+  async function renderUsersModule() {
+    $('#pageTitle').textContent = 'User Management / ইউজার ব্যবস্থাপনা';
+    const res = await callBackend('apiGetUsers');
+    if (!res.success) return toast(res.error, 'error');
+    const users = res.data || [];
+    $('#mainContent').innerHTML = `
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">System Users (${users.length})</span>
+          <button id="addUserBtn" class="btn btn-primary">+ Add User</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>UserID</th><th>Username</th><th>Full Name</th><th>Email</th><th>Role</th><th>Status</th><th>Last Login</th></tr></thead>
+            <tbody>${users.map(u => `<tr><td>${esc(u.UserID)}</td><td><b>${esc(u.Username)}</b></td><td>${esc(u.FullName)}</td><td>${esc(u.Email)}</td><td>${esc(u.Role)}</td><td>${esc(u.Status)}</td><td>${esc(u.LastLogin)}</td></tr>`).join('')}</tbody>
+          </table>
+        </div>
+      </div>
+    `;
+    $('#addUserBtn').addEventListener('click', () => {
+      openModal('Add New User', `
+        <form id="userForm">
+          <div class="form-grid">
+            <div class="form-group"><label>Username *</label><input name="Username" class="form-control" required /></div>
+            <div class="form-group"><label>Full Name *</label><input name="FullName" class="form-control" data-bilingual="true" required /></div>
+            <div class="form-group"><label>Email</label><input name="Email" type="email" class="form-control" /></div>
+            <div class="form-group"><label>Role *</label><select name="Role" class="form-control"><option value="Treasurer">Treasurer</option><option value="Admin">Admin</option></select></div>
+            <div class="form-group"><label>Password (min 6 chars) *</label><input name="Password" type="password" class="form-control" required minlength="6" /></div>
+          </div>
+          <div class="modal-footer"><button type="submit" class="btn btn-primary">Save User</button></div>
+        </form>
+      `);
+      $('#userForm').addEventListener('submit', async e => {
+        e.preventDefault();
+        const r = await callBackend('apiSaveUser', Object.fromEntries(new FormData(e.target).entries()));
+        if (r.success) { toast(r.message, 'success'); closeModal(); renderUsersModule(); }
+        else toast(r.error, 'error');
+      });
+    });
+  }
+
+  async function renderSettingsModule() {
+    $('#pageTitle').textContent = 'Application Settings / অ্যাপ্লিকেশন সেটিংস';
+    const res = await callBackend('apiGetSettings');
+    if (!res.success) return toast(res.error, 'error');
+    const s = res.data || {};
+    State.settings = s;
+    $('#mainContent').innerHTML = `
+      <div class="card">
+        <div class="card-header"><span class="card-title">Club &amp; Accounting Settings</span></div>
+        <form id="settingsForm">
+          <div class="form-grid">
+            <div class="form-group"><label>Club Name (English)</label><input name="ClubName" class="form-control" value="${esc(s.ClubName)}" /></div>
+            <div class="form-group"><label>Club Name (Bengali)</label><input name="ClubNameBn" class="form-control" data-bilingual="true" value="${esc(s.ClubNameBn)}" /></div>
+            <div class="form-group"><label>Club Address</label><input name="ClubAddress" class="form-control" data-bilingual="true" value="${esc(s.ClubAddress)}" /></div>
+            <div class="form-group"><label>Registration No</label><input name="RegistrationNo" class="form-control" value="${esc(s.RegistrationNo)}" /></div>
+            <div class="form-group"><label>PAN</label><input name="PAN" class="form-control" value="${esc(s.PAN)}" /></div>
+            <div class="form-group"><label>12AB Registration</label><input name="Reg12AB" class="form-control" value="${esc(s.Reg12AB)}" /></div>
+            <div class="form-group"><label>80G Registration</label><input name="Reg80G" class="form-control" value="${esc(s.Reg80G)}" /></div>
+            <div class="form-group"><label>Opening Cash Balance (INR)</label><input name="OpeningCashBalance" type="number" step="any" class="form-control" value="${esc(s.OpeningCashBalance)}" /></div>
+            <div class="form-group"><label>Opening Bank Balance (INR)</label><input name="OpeningBankBalance" type="number" step="any" class="form-control" value="${esc(s.OpeningBankBalance)}" /></div>
+            <div class="form-group"><label>Primary Bank Name</label><input name="PrimaryBankName" class="form-control" data-bilingual="true" value="${esc(s.PrimaryBankName)}" /></div>
+            <div class="form-group">
+              <label>Default Financial Year (for Add New Date Lock)</label>
+              <select name="DefaultFinancialYear" class="form-control">
+                <option value="">-- Current Financial Year (${esc(getCurrentFY())}) --</option>
+                ${getFinancialYearOptions(s.DefaultFinancialYear || '').replace(/<option value="ALL"[^>]*>.*?<\/option>/, '')}
+              </select>
+            </div>
+          </div>
+          ${s.DriveRootFolderUrl ? `<p style="margin-top:12px;font-size:13px;"><b>Google Drive Folder:</b> <a href="${esc(s.DriveRootFolderUrl)}" target="_blank">Open Database Folder</a> | <b>Google Sheet:</b> <a href="${esc(s.SpreadsheetUrl)}" target="_blank">Open Sheet</a></p>` : ''}
+          ${State.user.Role === 'Admin' ? '<div style="margin-top:16px;"><button type="submit" class="btn btn-primary">Save Settings</button></div>' : ''}
+        </form>
+      </div>
+    `;
+    BilingualEngine.attachAll($('#mainContent'));
+    $('#settingsForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      const payload = Object.fromEntries(new FormData(e.target).entries());
+      const r = await callBackend('apiSaveSettings', payload);
+      if (r.success) { State.settings = Object.assign({}, State.settings, payload); toast(r.message, 'success'); }
+      else toast(r.error, 'error');
+    });
+  }
+
+  /* ==========================================================================
+   * 11. SESSION RESTORE ON PAGE LOAD
+   * ========================================================================== */
+  (async function boot() {
+    if (State.token && State.user) {
+      const check = await callBackend('apiVerifySession');
+      if (check.success) {
+        State.user = check.data;
+        initAppShell();
+        return;
+      }
+    }
+    sessionStorage.clear();
+  })();
+})();
+</script>
+</body>
+</html>

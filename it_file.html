@@ -10,6 +10,9 @@
   <!-- Vector / OCR Selectable Text PDF Libraries -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/pdfmake.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/vfs_fonts.js"></script>
+  <!-- Cropper.js for Attachment Image Crop & Rotate -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.js"></script>
   <style>
     :root {
       --primary: #1e3a5f;
@@ -202,7 +205,6 @@
     }
     .phonetic-chip:hover { background: #fef08a; }
 
-    
     /* Live Dual-Language (EN + BN) Auto-Save Bar */
     .dual-live-bar {
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px;
@@ -218,6 +220,65 @@
       background: #f0fdf4; border: 1px solid #86efac; border-radius: 8px; padding: 10px; margin-bottom: 14px;
     }
     .member-picker-box label { font-size: 12px; font-weight: 700; color: #166534; display: block; margin-bottom: 5px; }
+
+    /* Database Historical Suggestion Dropdown */
+    .db-sug-box {
+      position: absolute; left: 0; right: 0; top: 100%; margin-top: 2px;
+      background: #ffffff; border: 1.5px solid #93c5fd; border-radius: 8px;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.16); max-height: 210px;
+      overflow-y: auto; z-index: 75;
+    }
+    .db-sug-header {
+      padding: 5px 10px; font-size: 10.5px; font-weight: 700; color: #1e40af;
+      background: #eff6ff; border-bottom: 1px solid #dbeafe;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .db-sug-item {
+      padding: 7px 10px; font-size: 12.5px; color: #0f172a; cursor: pointer;
+      border-bottom: 1px solid #f1f5f9; display: flex; justify-content: space-between;
+      align-items: center; gap: 8px;
+    }
+    .db-sug-item:last-child { border-bottom: none; }
+    .db-sug-item:hover { background: #f0fdf4; }
+    .db-sug-text { font-weight: 600; word-break: break-word; flex: 1; }
+    .db-sug-badge {
+      font-size: 9.5px; font-weight: 700; padding: 2px 6px; border-radius: 99px;
+      background: #dcfce7; color: #166534; white-space: nowrap; flex-shrink: 0;
+    }
+
+    /* Attachment Camera + Crop & Rotate UI */
+    .att-actions-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 4px; }
+    .att-preview-wrap { margin-top: 8px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .att-preview-thumb { max-height: 76px; max-width: 140px; border-radius: 6px; border: 1px solid #cbd5e1; object-fit: contain; background: #fff; padding: 2px; }
+    .studio-backdrop {
+      position: fixed; inset: 0; background: rgba(2, 6, 23, 0.88);
+      display: flex; align-items: center; justify-content: center; padding: 14px; z-index: 95;
+    }
+    .studio-modal {
+      background: #ffffff; width: 100%; max-width: 680px; border-radius: 12px;
+      padding: 16px; box-shadow: 0 24px 60px rgba(0,0,0,0.45); display: flex; flex-direction: column; gap: 12px;
+    }
+    .studio-stage {
+      width: 100%; height: 340px; max-height: 55vh; background: #0f172a; border-radius: 8px;
+      overflow: hidden; display: flex; align-items: center; justify-content: center; position: relative;
+    }
+    .studio-stage video, .studio-stage img { max-width: 100%; max-height: 100%; display: block; }
+    .studio-toolbar {
+      display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between;
+      background: #f8fafc; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border);
+    }
+    .studio-btn-group { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+
+    /* Report Signature Footer (HTML & Print) */
+    .report-sig-footer {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px;
+      margin-top: 28px; padding-top: 14px; text-align: center; page-break-inside: avoid;
+    }
+    .report-sig-box { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; }
+    .report-sig-img { height: 42px; max-width: 140px; object-fit: contain; margin-bottom: 4px; }
+    .report-sig-spacer { height: 42px; }
+    .report-sig-line { width: 82%; max-width: 190px; border-top: 1.5px solid #334155; padding-top: 4px; font-size: 12px; font-weight: 700; color: #0f172a; }
+    .report-sig-name { font-size: 11px; color: #475569; font-weight: 600; }
 
     /* Modal */
     .modal-backdrop {
@@ -344,9 +405,63 @@
     </div>
   </div>
 
+  <!-- LIVE CAMERA CAPTURE MODAL -->
+  <div id="cameraCaptureModal" class="studio-backdrop hidden">
+    <div class="studio-modal">
+      <div class="modal-header" style="margin-bottom:0;padding-bottom:8px;">
+        <h3 style="color:var(--primary);font-size:15.5px;">📷 Capture Attachment Photo</h3>
+        <button type="button" id="camCloseBtn" class="btn btn-outline btn-sm">✕</button>
+      </div>
+      <div class="studio-stage">
+        <video id="cameraVideoEl" autoplay playsinline></video>
+      </div>
+      <div class="studio-toolbar">
+        <div class="studio-btn-group">
+          <button type="button" id="camSwitchBtn" class="btn btn-outline btn-sm">🔄 Switch Camera</button>
+          <button type="button" id="camNativeFallbackBtn" class="btn btn-outline btn-sm">📱 Phone Camera App</button>
+        </div>
+        <div class="studio-btn-group">
+          <button type="button" id="camCancelBtn" class="btn btn-outline btn-sm">Cancel</button>
+          <button type="button" id="camSnapBtn" class="btn btn-primary">📸 Capture &amp; Crop</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- IMAGE CROP & ROTATE MODAL -->
+  <div id="cropRotateModal" class="studio-backdrop hidden">
+    <div class="studio-modal">
+      <div class="modal-header" style="margin-bottom:0;padding-bottom:8px;">
+        <h3 style="color:var(--primary);font-size:15.5px;">✂️ Crop &amp; Rotate Attachment</h3>
+        <button type="button" id="cropCloseBtn" class="btn btn-outline btn-sm">✕</button>
+      </div>
+      <div class="studio-stage">
+        <img id="cropTargetImg" src="" alt="Crop Preview" />
+      </div>
+      <div class="studio-toolbar">
+        <div class="studio-btn-group">
+          <button type="button" id="cropRotLeftBtn" class="btn btn-outline btn-sm" title="Rotate Left 90°">↺ -90°</button>
+          <button type="button" id="cropRotRightBtn" class="btn btn-outline btn-sm" title="Rotate Right 90°">↻ +90°</button>
+          <button type="button" id="cropRotFineLeftBtn" class="btn btn-outline btn-sm" title="Tilt Left 5°">↺ -5°</button>
+          <button type="button" id="cropRotFineRightBtn" class="btn btn-outline btn-sm" title="Tilt Right 5°">↻ +5°</button>
+          <button type="button" id="cropResetBtn" class="btn btn-outline btn-sm">Reset</button>
+        </div>
+        <div class="studio-btn-group">
+          <button type="button" id="cropSkipBtn" class="btn btn-outline btn-sm">Skip Crop</button>
+          <button type="button" id="cropConfirmBtn" class="btn btn-success">✓ Crop &amp; Upload</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
 <script>
 (() => {
   'use strict';
+
+  /* ==========================================================================
+   * 0. CORE DOM SELECTOR (BUG FIX: Must be declared before Section 1C listeners)
+   * ========================================================================== */
+  const $ = sel => document.querySelector(sel);
 
   /* ==========================================================================
    * 1. CONFIGURATION & DUAL BACKEND BRIDGE (GAS URL + google.script.run)
@@ -364,7 +479,8 @@
     reportData: null,
     memberLog: [],
     memberLogLoaded: false,
-    signatures: { PRESIDENT: null, TREASURER: null, SECRETARY: null }
+    signatures: { PRESIDENT: null, TREASURER: null, SECRETARY: null, CA: null },
+    dbCache: {}
   };
 
   /* ==========================================================================
@@ -404,9 +520,18 @@
     },
 
     extractSignatures() {
-      const findRole = role => State.memberLog.find(m => m.status === 'Active' && m.designation === role)
-                            || State.memberLog.find(m => m.designation === role);
-      ['PRESIDENT', 'TREASURER', 'SECRETARY'].forEach(role => {
+      const matchDesignation = (m, role) => {
+        const d = String(m.designation || '').toUpperCase().trim();
+        if (role === 'CA') {
+          return d === 'CA' || d === 'CHARTERED ACCOUNTANT' || d === 'CHARTED ACCOUNTANT' ||
+                 d === 'AUDITOR' || d.includes('CHARTERED ACCOUNTANT') || d.includes('CHARTED ACCOUNTANT') ||
+                 /^CA\b/.test(d) || d.includes('AUDITOR');
+        }
+        return d === role;
+      };
+      const findRole = role => State.memberLog.find(m => m.status === 'Active' && matchDesignation(m, role))
+                            || State.memberLog.find(m => matchDesignation(m, role));
+      ['PRESIDENT', 'TREASURER', 'SECRETARY', 'CA'].forEach(role => {
         const m = findRole(role);
         State.signatures[role] = m ? { name: m.fullName, url: m.signatureUrl, dataUrl: null } : null;
       });
@@ -452,7 +577,7 @@
     async getSignatureImages() {
       await this.load();
       const out = {};
-      for (const role of ['PRESIDENT', 'TREASURER', 'SECRETARY']) {
+      for (const role of ['PRESIDENT', 'TREASURER', 'SECRETARY', 'CA']) {
         const info = State.signatures[role];
         if (info && info.url && !info.dataUrl) {
           info.dataUrl = await this.urlToDataUrl(info.url);
@@ -462,6 +587,185 @@
       return out;
     }
   };
+
+  /* ==========================================================================
+   * 1C. ATTACHMENT CAMERA + CROP & ROTATE STUDIO
+   * ========================================================================== */
+  const AttachmentStudio = {
+    stream: null,
+    facingMode: 'environment',
+    cropper: null,
+    currentFileName: 'attachment.jpg',
+    onCompleteCallback: null,
+
+    async openCamera(onComplete) {
+      this.onCompleteCallback = onComplete;
+      const modal = $('#cameraCaptureModal');
+      const video = $('#cameraVideoEl');
+      if (!modal || !video) return;
+      modal.classList.remove('hidden');
+      try {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          throw new Error('Camera API not supported in this browser');
+        }
+        if (this.stream) {
+          this.stream.getTracks().forEach(t => t.stop());
+          this.stream = null;
+        }
+        this.stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: this.facingMode }, width: { ideal: 1920 }, height: { ideal: 1080 } },
+          audio: false
+        });
+        video.srcObject = this.stream;
+      } catch (err) {
+        console.warn('Direct camera fallback to native input:', err);
+        this.closeCamera();
+        const nativeInp = $('#nativeCameraInput');
+        if (nativeInp) nativeInp.click();
+        else toast('Camera access unavailable: ' + err.message, 'error');
+      }
+    },
+
+    closeCamera() {
+      if (this.stream) {
+        this.stream.getTracks().forEach(t => t.stop());
+        this.stream = null;
+      }
+      const video = $('#cameraVideoEl');
+      if (video) video.srcObject = null;
+      const modal = $('#cameraCaptureModal');
+      if (modal) modal.classList.add('hidden');
+    },
+
+    async switchCamera() {
+      this.facingMode = this.facingMode === 'environment' ? 'user' : 'environment';
+      await this.openCamera(this.onCompleteCallback);
+    },
+
+    snapPhoto() {
+      const video = $('#cameraVideoEl');
+      if (!video || !video.videoWidth) return toast('Camera is still initializing...', 'error');
+      const c = document.createElement('canvas');
+      c.width = video.videoWidth;
+      c.height = video.videoHeight;
+      c.getContext('2d').drawImage(video, 0, 0);
+      const dataUrl = c.toDataURL('image/jpeg', 0.94);
+      const cb = this.onCompleteCallback;
+      this.closeCamera();
+      this.openCropper(dataUrl, `camera_${Date.now()}.jpg`, cb);
+    },
+
+    openCropper(imageSrc, fileName, onComplete) {
+      this.currentFileName = (fileName || 'photo.jpg').replace(/\.[^.]+$/, '') + '.jpg';
+      this.onCompleteCallback = onComplete;
+      const modal = $('#cropRotateModal');
+      const imgEl = $('#cropTargetImg');
+      if (!modal || !imgEl) return;
+
+      if (this.cropper) {
+        this.cropper.destroy();
+        this.cropper = null;
+      }
+      modal.classList.remove('hidden');
+
+      imgEl.onload = () => {
+        if (typeof Cropper === 'undefined') {
+          toast('Cropper library offline — uploading original image.', 'info');
+          this.closeCropper();
+          if (typeof onComplete === 'function') {
+            onComplete(imageSrc.split(',')[1], this.currentFileName, 'image/jpeg', imageSrc);
+          }
+          return;
+        }
+        setTimeout(() => {
+          if (this.cropper) this.cropper.destroy();
+          this.cropper = new Cropper(imgEl, {
+            viewMode: 1,
+            dragMode: 'move',
+            autoCropArea: 0.9,
+            responsive: true,
+            background: true,
+            movable: true,
+            zoomable: true,
+            rotatable: true,
+            cropBoxMovable: true,
+            cropBoxResizable: true
+          });
+        }, 60);
+      };
+      imgEl.src = imageSrc;
+    },
+
+    closeCropper() {
+      if (this.cropper) {
+        this.cropper.destroy();
+        this.cropper = null;
+      }
+      const imgEl = $('#cropTargetImg');
+      if (imgEl) {
+        imgEl.onload = null;
+        imgEl.src = '';
+      }
+      const modal = $('#cropRotateModal');
+      if (modal) modal.classList.add('hidden');
+    },
+
+    rotate(deg) {
+      if (this.cropper) this.cropper.rotate(deg);
+    },
+
+    reset() {
+      if (this.cropper) this.cropper.reset();
+    },
+
+    skipCrop() {
+      const imgEl = $('#cropTargetImg');
+      const src = imgEl ? imgEl.src : '';
+      const cb = this.onCompleteCallback;
+      const fname = this.currentFileName;
+      this.closeCropper();
+      if (src && src.startsWith('data:image') && typeof cb === 'function') {
+        cb(src.split(',')[1], fname, 'image/jpeg', src);
+      }
+    },
+
+    confirmCrop() {
+      if (!this.cropper) return this.skipCrop();
+      const canvas = this.cropper.getCroppedCanvas({
+        maxWidth: 1800,
+        maxHeight: 1800,
+        fillColor: '#ffffff'
+      });
+      if (!canvas) return this.skipCrop();
+      const dataUrl = canvas.toDataURL('image/jpeg', 0.88);
+      const cb = this.onCompleteCallback;
+      const fname = this.currentFileName;
+      this.closeCropper();
+      if (typeof cb === 'function') {
+        cb(dataUrl.split(',')[1], fname, 'image/jpeg', dataUrl);
+      }
+    }
+  };
+
+  // Wire global Camera & Crop/Rotate Studio buttons once
+  $('#camCloseBtn').addEventListener('click', () => AttachmentStudio.closeCamera());
+  $('#camCancelBtn').addEventListener('click', () => AttachmentStudio.closeCamera());
+  $('#camSwitchBtn').addEventListener('click', () => AttachmentStudio.switchCamera());
+  $('#camSnapBtn').addEventListener('click', () => AttachmentStudio.snapPhoto());
+  $('#camNativeFallbackBtn').addEventListener('click', () => {
+    AttachmentStudio.closeCamera();
+    const nativeInp = $('#nativeCameraInput');
+    if (nativeInp) nativeInp.click();
+  });
+
+  $('#cropCloseBtn').addEventListener('click', () => AttachmentStudio.closeCropper());
+  $('#cropRotLeftBtn').addEventListener('click', () => AttachmentStudio.rotate(-90));
+  $('#cropRotRightBtn').addEventListener('click', () => AttachmentStudio.rotate(90));
+  $('#cropRotFineLeftBtn').addEventListener('click', () => AttachmentStudio.rotate(-5));
+  $('#cropRotFineRightBtn').addEventListener('click', () => AttachmentStudio.rotate(5));
+  $('#cropResetBtn').addEventListener('click', () => AttachmentStudio.reset());
+  $('#cropSkipBtn').addEventListener('click', () => AttachmentStudio.skipCrop());
+  $('#cropConfirmBtn').addEventListener('click', () => AttachmentStudio.confirmCrop());
 
   async function callBackend(action, ...args) {
     showLoader(true);
@@ -492,11 +796,144 @@
   /* ==========================================================================
    * 2. UI UTILITIES (TOAST, LOADER, ESCAPE, CURRENCY, WORDS)
    * ========================================================================== */
-  const $ = sel => document.querySelector(sel);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
   const fmtMoney = n => '₹' + Number(n || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const fmtPlainMoney = n => 'Rs. ' + Number(n || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const todayISO = () => new Date().toISOString().slice(0, 10);
+
+  function formatDisplayDate(val) {
+    if (val === null || val === undefined || val === '') return '-';
+    const s = String(val).trim();
+    // YYYY-MM-DD
+    const ymd = s.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (ymd) return `${ymd[3]}/${ymd[2]}/${ymd[1]}`;
+    // ISO timestamp (e.g. 2026-11-30T12:49:05.260Z) -> IST DD/MM/YYYY
+    if (/^\d{4}-\d{2}-\d{2}T/.test(s)) {
+      const d = new Date(s);
+      if (!isNaN(d.getTime())) {
+        const ist = new Date(d.getTime() + 5.5 * 3600 * 1000);
+        const dd = String(ist.getUTCDate()).padStart(2, '0');
+        const mm = String(ist.getUTCMonth() + 1).padStart(2, '0');
+        const yyyy = ist.getUTCFullYear();
+        return `${dd}/${mm}/${yyyy}`;
+      }
+    }
+    return s;
+  }
+
+  const REPORT_EXCLUDED_COLS = new Set([
+    'UpdatedDate', 'CreatedDate', 'CreatedBy', 'AttachmentURL', 'DocumentURL',
+    'RecordStatus', 'IsAutoSynced', 'SourceModule', '_rowIndex'
+  ]);
+
+  const REPORT_COLUMN_SCHEMAS = {
+    Membership: [
+      { key: 'Date', label: 'Date', width: 54, isDate: true },
+      { key: 'ReferenceNumber', label: 'Receipt No', width: 68 },
+      { key: 'MemberID', label: 'Member ID', width: 64 },
+      { key: 'MemberName', label: 'Member Name', width: '*' },
+      { key: 'MemberPhone', label: 'Mobile', width: 60 },
+      { key: 'MembershipType', label: 'Type', width: 52 },
+      { key: 'PeriodCovered', label: 'Period', width: 58 },
+      { key: 'Description', label: 'Description', width: '*' },
+      { key: 'PaymentMethod', label: 'Mode', width: 46 },
+      { key: 'Amount', label: 'Amount (INR)', width: 64, isAmount: true }
+    ],
+    Donation: [
+      { key: 'Date', label: 'Date', width: 54, isDate: true },
+      { key: 'ReceiptNo', label: 'Receipt No', width: 68 },
+      { key: 'DonorName', label: 'Donor Name', width: '*' },
+      { key: 'DonorPhone', label: 'Mobile', width: 60 },
+      { key: 'DonorPAN', label: 'PAN', width: 64 },
+      { key: 'DonationType', label: 'Type', width: 58 },
+      { key: 'Description', label: 'Description', width: '*' },
+      { key: 'PaymentMethod', label: 'Mode', width: 48 },
+      { key: 'Amount', label: 'Amount (INR)', width: 64, isAmount: true }
+    ],
+    DailyIncome: [
+      { key: 'Date', label: 'Date', width: 56, isDate: true },
+      { key: 'TransactionID', label: 'Txn ID', width: 82 },
+      { key: 'Head', label: 'Head', width: 66 },
+      { key: 'Category', label: 'Category', width: 72 },
+      { key: 'Party', label: 'Donor / Member', width: '*' },
+      { key: 'Description', label: 'Description', width: '*' },
+      { key: 'PaymentMethod', label: 'Mode', width: 52 },
+      { key: 'Amount', label: 'Amount (INR)', width: 68, isAmount: true }
+    ],
+    DailyExpense: [
+      { key: 'Date', label: 'Date', width: 56, isDate: true },
+      { key: 'VoucherNo', label: 'Voucher No', width: 70 },
+      { key: 'Category', label: 'Expense Head', width: 85 },
+      { key: 'Payee', label: 'Payee Name', width: '*' },
+      { key: 'Description', label: 'Description', width: '*' },
+      { key: 'PaymentMethod', label: 'Mode', width: 52 },
+      { key: 'Amount', label: 'Amount (INR)', width: 68, isAmount: true }
+    ],
+    Monthly: [
+      { key: 'Date', label: 'Date', width: 56, isDate: true },
+      { key: 'TransactionID', label: 'Txn ID', width: 82 },
+      { key: 'Type', label: 'Type', width: 52 },
+      { key: 'Module', label: 'Register', width: 68 },
+      { key: 'Category', label: 'Category', width: 78 },
+      { key: 'Description', label: 'Description', width: '*' },
+      { key: 'PaymentMethod', label: 'Mode', width: 52 },
+      { key: 'Amount', label: 'Amount (INR)', width: 68, isAmount: true }
+    ],
+    AnnualFinancial: [
+      { key: 'financialYear', label: 'Financial Year', width: 90 },
+      { key: 'donations', label: 'Donations', width: '*', isAmount: true },
+      { key: 'membership', label: 'Membership', width: '*', isAmount: true },
+      { key: 'income', label: 'Total Income', width: '*', isAmount: true },
+      { key: 'expenses', label: 'Total Expenses', width: '*', isAmount: true },
+      { key: 'surplus', label: 'Surplus / Deficit', width: '*', isAmount: true }
+    ],
+    Activity: [
+      { key: 'Date', label: 'Event Date', width: 56, isDate: true },
+      { key: 'ActivityName', label: 'Activity Name', width: '*' },
+      { key: 'Venue', label: 'Venue', width: 85 },
+      { key: 'Coordinator', label: 'Coordinator', width: 85 },
+      { key: 'BudgetAmount', label: 'Budget', width: 64, isAmount: true },
+      { key: 'Description', label: 'Description', width: '*' },
+      { key: 'Amount', label: 'Actual Spent', width: 68, isAmount: true }
+    ],
+    CashBank: [
+      { key: 'Date', label: 'Date', width: 56, isDate: true },
+      { key: 'Book', label: 'Book', width: 42 },
+      { key: 'TransactionType', label: 'Flow', width: 54 },
+      { key: 'Category', label: 'Category', width: 95 },
+      { key: 'Description', label: 'Description', width: '*' },
+      { key: 'PaymentMethod', label: 'Mode', width: 56 },
+      { key: 'ReferenceNumber', label: 'Ref / Receipt', width: 72 },
+      { key: 'Amount', label: 'Amount (INR)', width: 68, isAmount: true }
+    ]
+  };
+
+  function getReportColumnSchema(reportType, rows) {
+    if (REPORT_COLUMN_SCHEMAS[reportType]) return REPORT_COLUMN_SCHEMAS[reportType];
+    if (!rows || !rows.length) return [];
+    const keys = Object.keys(rows[0]).filter(k =>
+      !k.startsWith('_') && !REPORT_EXCLUDED_COLS.has(k) &&
+      rows.some(r => String(r[k] ?? '').trim() !== '')
+    );
+    return keys.map(k => ({
+      key: k,
+      label: k,
+      width: k === 'Description' ? '*' : 'auto',
+      isDate: /date$/i.test(k),
+      isAmount: ['Amount', 'BudgetAmount', 'UtilizedAmount', 'income', 'expenses', 'donations', 'membership', 'surplus'].includes(k)
+    }));
+  }
+
+  function formatReportCellValue(col, rawVal) {
+    if (rawVal === null || rawVal === undefined || String(rawVal).trim() === '') return '-';
+    if (col.isDate || /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(String(rawVal))) {
+      return formatDisplayDate(rawVal);
+    }
+    if (col.isAmount) {
+      return Number(rawVal || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+    return String(rawVal);
+  }
 
   function getCurrentFY() {
     const now = new Date();
@@ -517,7 +954,6 @@
       `<option value="${esc(fy)}" ${selectedFY === fy ? 'selected' : ''}>${fy === 'ALL' ? 'All Financial Years' : 'FY ' + esc(fy)}</option>`
     ).join('');
   }
-
 
   const FY_LOCKED_MODULES = [
     'Donations', 'Membership', 'OtherIncome', 'Expenses', 'Activities',
@@ -812,13 +1248,46 @@
     }
   };
 
-  
+  function isAlreadyDual(str) {
+    const s = String(str || '').trim();
+    if (!s) return false;
+    // Matches "12MONTH (12 মাস)", "RABI DAS (রবি দাস)", "রবি দাস (RABI DAS)", or any "A (B)" where one side is Bengali
+    if (/^.+?\s*\([^()]*[\u0980-\u09FF][^()]*\)$/.test(s)) return true;
+    if (/^.+?[\u0980-\u09FF].*?\s*\([^()]+\)$/.test(s)) return true;
+    // Also matches "TEXT (TEXT)" where both sides are identical
+    const samePair = s.match(/^(.+?)\s*\(([^()]+)\)$/);
+    if (samePair && samePair[1].trim().toLowerCase() === samePair[2].trim().toLowerCase()) return true;
+    return false;
+  }
+
+  function cleanDuplicateDual(str) {
+    let s = String(str || '').trim();
+    // Collapse accidental repeated suffix like "12MONTH (12 মাস) (12MONTH (12 মাস))" or "A (B) (B)"
+    const dupFull = s.match(/^(.+?\s*\([^()]+\))\s*\(\1\)$/i);
+    if (dupFull) s = dupFull[1].trim();
+    const samePair = s.match(/^(.+?)\s*\(([^()]+)\)$/);
+    if (samePair && samePair[1].trim().toLowerCase() === samePair[2].trim().toLowerCase()) {
+      s = samePair[1].trim();
+    }
+    return s;
+  }
+
+  function extractBaseForTranslation(str) {
+    const s = cleanDuplicateDual(str);
+    const m = s.match(/^(.+?)\s*\(([^()]+)\)$/);
+    if (m && (isBengaliText(m[1]) !== isBengaliText(m[2]))) {
+      return m[1].trim();
+    }
+    return s;
+  }
+
   function formatDualText(rawInput, partnerText) {
-    const raw = String(rawInput || '').trim();
+    const raw = cleanDuplicateDual(rawInput);
     if (!raw) return '';
-    // Already formatted as "English (বাংলা)"
-    if (/^.+\s*\([\u0980-\u09FF][^)]*\)$/.test(raw)) return raw;
-    const partner = String(partnerText || '').trim();
+    if (isAlreadyDual(raw)) return raw;
+    // Pure numbers/symbols without letters should never be doubled
+    if (!/[a-zA-Z\u0980-\u09FF]/.test(raw)) return raw;
+    const partner = cleanDuplicateDual(partnerText);
     if (!partner || partner.toLowerCase() === raw.toLowerCase()) return raw;
     if (isBengaliText(raw)) {
       return `${partner.toUpperCase()} (${raw})`;
@@ -1057,9 +1526,10 @@
             input.dataset.dualPartner = '';
             return;
           }
-          if (/^.+\s*\([\u0980-\u09FF][^)]*\)$/.test(val)) {
+          if (isAlreadyDual(val)) {
+            const cleaned = cleanDuplicateDual(val);
             dualBar.classList.remove('hidden');
-            dualBar.querySelector('[data-role="dualPreview"]').textContent = 'Saved Format: ' + val;
+            dualBar.querySelector('[data-role="dualPreview"]').textContent = 'Saved Format (Single): ' + cleaned;
             input.dataset.dualPartner = '';
             return;
           }
@@ -1150,7 +1620,8 @@
 
         panel.querySelector('[data-role="run"]').addEventListener('click', async () => {
           const s = input.selectionStart, en = input.selectionEnd;
-          const textToTrans = s !== en ? input.value.slice(s, en) : input.value;
+          const rawSel = s !== en ? input.value.slice(s, en) : input.value;
+          const textToTrans = s !== en ? rawSel : extractBaseForTranslation(rawSel);
           lastSelection = s !== en ? { s, en } : null;
           panel.querySelector('[data-role="orig"]').textContent = textToTrans;
           if (!textToTrans.trim()) return toast('Enter text first.', 'error');
@@ -1195,7 +1666,13 @@
         panel.querySelector('[data-role="copy"]').addEventListener('click', () => {
           const val = panel.querySelector('[data-role="transEdit"]').value;
           if (!val) return;
-          navigator.clipboard.writeText(val).then(() => toast('Copied translated text', 'success'));
+          const temp = document.createElement('textarea');
+          temp.value = val;
+          document.body.appendChild(temp);
+          temp.select();
+          document.execCommand('copy');
+          temp.remove();
+          toast('Copied translated text', 'success');
         });
 
         panel.querySelector('[data-role="apply"]').addEventListener('click', () => {
@@ -1203,14 +1680,13 @@
           if (!val) return toast('Nothing to apply.', 'error');
           const orig = panel.querySelector('[data-role="orig"]').textContent.trim();
           const combined = formatDualText(orig, val);
-          if (!confirm('Apply dual-language text: "' + combined + '" ?')) return;
           if (lastSelection) {
             input.value = input.value.slice(0, lastSelection.s) + combined + input.value.slice(lastSelection.en);
           } else {
             input.value = combined;
           }
           updateLiveDual();
-          toast('Field updated.', 'success');
+          toast('Field updated: ' + combined, 'success');
           panel.classList.add('hidden');
         });
       });
@@ -1283,18 +1759,18 @@
       });
     },
 
-    clubHeader(club, docTitle, subTitle) {
+    clubHeader(club, docTitle, subTitle, lineW = 515) {
       return [
-        { text: club.ClubName || 'MODERN SPORTING CLUB', fontSize: 16, bold: true, color: '#1e3a5f', alignment: 'center' },
-        { text: club.ClubNameBn || 'মডার্ন স্পোর্টিং ক্লাব', fontSize: 12, bold: true, color: '#334155', alignment: 'center', margin: [0, 1, 0, 2] },
-        { text: club.ClubAddress || 'Dhaltitha, Basirhat, North 24 Parganas, West Bengal', fontSize: 9, color: '#475569', alignment: 'center' },
+        { text: club.ClubName || 'MODERN SPORTING CLUB', fontSize: 15, bold: true, color: '#1e3a5f', alignment: 'center' },
+        { text: club.ClubNameBn || 'মডার্ন স্পোর্টিং ক্লাব', fontSize: 11, bold: true, color: '#334155', alignment: 'center', margin: [0, 1, 0, 2] },
+        { text: club.ClubAddress || 'Dhaltitha, Basirhat, North 24 Parganas, West Bengal', fontSize: 8.5, color: '#475569', alignment: 'center' },
         {
           text: `Reg No: ${club.RegistrationNo || '-'}  |  PAN: ${club.PAN || '-'}  |  12AB: ${club.Reg12AB || '-'}  |  80G: ${club.Reg80G || '-'}`,
-          fontSize: 8.5, bold: true, color: '#0f172a', alignment: 'center', margin: [0, 3, 0, 6]
+          fontSize: 8, bold: true, color: '#0f172a', alignment: 'center', margin: [0, 2, 0, 5]
         },
-        { canvas: [{ type: 'line', x1: 0, y1: 0, x2: 515, y2: 0, lineWidth: 1.5, lineColor: '#1e3a5f' }], margin: [0, 0, 0, 8] },
-        { text: docTitle, fontSize: 13, bold: true, color: '#0f172a', alignment: 'center', margin: [0, 0, 0, 2] },
-        subTitle ? { text: subTitle, fontSize: 9.5, color: '#475569', alignment: 'center', margin: [0, 0, 0, 10] } : { text: '', margin: [0, 0, 0, 6] }
+        { canvas: [{ type: 'line', x1: 0, y1: 0, x2: lineW, y2: 0, lineWidth: 1.4, lineColor: '#1e3a5f' }], margin: [0, 0, 0, 6] },
+        { text: docTitle, fontSize: 12, bold: true, color: '#0f172a', alignment: 'center', margin: [0, 0, 0, 2] },
+        subTitle ? { text: subTitle, fontSize: 9, color: '#475569', alignment: 'center', margin: [0, 0, 0, 8] } : { text: '', margin: [0, 0, 0, 6] }
       ];
     },
 
@@ -1540,16 +2016,28 @@
         ];
       }
 
+      const sigs = await MemberLogBridge.getSignatureImages();
+      const statSigCol = (role, label) => {
+        const s = sigs[role] || {};
+        const stack = [];
+        if (s.dataUrl) stack.push({ image: s.dataUrl, fit: [95, 28], alignment: 'center', margin: [0, 0, 0, 2] });
+        else stack.push({ text: '\n\n', fontSize: 9.5 });
+        stack.push({ text: '______________________', alignment: 'center', fontSize: 9 });
+        stack.push({ text: label, alignment: 'center', fontSize: 9.5, bold: true });
+        if (s.name) stack.push({ text: s.name, alignment: 'center', fontSize: 8, color: '#475569' });
+        return { stack };
+      };
       const docDef = {
         pageSize: 'A4', pageOrientation: 'portrait', pageMargins: [34, 28, 34, 34],
         content: [
           ...this.clubHeader(club, title, `Financial Year: ${fy}`),
           { table: { widths: ['*', 120], body }, layout: 'lightHorizontalLines', fontSize: 10 },
           {
+            unbreakable: true,
             columns: [
-              { text: '\n\n______________________\nSecretary', alignment: 'left', fontSize: 9.5 },
-              { text: '\n\n______________________\nTreasurer', alignment: 'center', fontSize: 9.5 },
-              { text: '\n\n______________________\nChartered Accountant / Auditor', alignment: 'right', fontSize: 9.5 }
+              statSigCol('SECRETARY', 'Secretary'),
+              statSigCol('TREASURER', 'Treasurer'),
+              statSigCol('CA', 'CA (Chartered Accountant)')
             ],
             margin: [0, 24, 0, 0]
           }
@@ -1558,22 +2046,101 @@
       await this.buildAndDownload(docDef, `${kind}_${fy}.pdf`);
     },
 
-    // 5. Generic Vector OCR PDF for all 8 Reports
+    // 5. Structured Vector OCR PDF for all 8 Reports (Clean Columns + Secretary, Treasurer & CA Signatures)
     async generateReportPDF(reportData) {
       const rows = reportData.rows || [];
       if (!rows.length) return toast('No report data to export.', 'error');
-      const cols = Object.keys(rows[0]).filter(k => !k.startsWith('_'));
+      const sigs = await MemberLogBridge.getSignatureImages();
+      const schema = getReportColumnSchema(reportData.reportType, rows);
       const club = reportData.clubInfo || {};
-      const body = [
-        cols.map(c => ({ text: c, bold: true, fillColor: '#1e3a5f', color: '#fff', fontSize: 8.5 })),
-        ...rows.map(r => cols.map(c => ({ text: String(r[c] ?? '-'), fontSize: 8 })))
+      const headerRow = [
+        { text: 'Sl', bold: true, fillColor: '#1e3a5f', color: '#fff', fontSize: 8, alignment: 'center' },
+        ...schema.map(c => ({
+          text: c.label, bold: true, fillColor: '#1e3a5f', color: '#fff', fontSize: 8,
+          alignment: c.isAmount ? 'right' : (c.isDate ? 'center' : 'left')
+        }))
       ];
+      const dataRows = rows.map((r, idx) => {
+        const bg = idx % 2 === 1 ? '#f8fafc' : null;
+        return [
+          { text: String(idx + 1), fontSize: 7.5, alignment: 'center', fillColor: bg },
+          ...schema.map(c => ({
+            text: formatReportCellValue(c, r[c.key]),
+            fontSize: 7.5,
+            alignment: c.isAmount ? 'right' : (c.isDate ? 'center' : 'left'),
+            bold: c.isAmount,
+            fillColor: bg
+          }))
+        ];
+      });
+      const totalColIdx = schema.findIndex(c => c.key === 'Amount');
+      const body = [headerRow, ...dataRows];
+      if (totalColIdx !== -1) {
+        const totalRow = new Array(schema.length + 1).fill(null).map(() => ({ text: '', fillColor: '#e2e8f0' }));
+        totalRow[0] = { text: 'GRAND TOTAL', colSpan: totalColIdx + 1, bold: true, alignment: 'right', fontSize: 8.5, fillColor: '#e2e8f0', color: '#0f172a' };
+        for (let k = 1; k <= totalColIdx; k++) totalRow[k] = {};
+        totalRow[totalColIdx + 1] = {
+          text: Number(reportData.totalAmount || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
+          bold: true, alignment: 'right', fontSize: 8.5, fillColor: '#e2e8f0', color: '#166534'
+        };
+        body.push(totalRow);
+      }
+
+      const widths = [22, ...schema.map(c => c.width || '*')];
       const docDef = {
-        pageSize: 'A4', pageOrientation: 'landscape', pageMargins: [20, 22, 20, 26],
-        footer: (cur, tot) => ({ text: `Page ${cur} of ${tot}`, alignment: 'right', fontSize: 8, margin: [0, 0, 20, 0] }),
+        pageSize: 'A4',
+        pageOrientation: 'landscape',
+        pageMargins: [18, 18, 18, 24],
+        footer: (cur, tot) => ({
+          columns: [
+            { text: `${club.ClubName || 'MODERN SPORTING CLUB'} — ${reportData.title}`, alignment: 'left', fontSize: 7.5, color: '#64748b', margin: [18, 0, 0, 0] },
+            { text: `Page ${cur} of ${tot}`, alignment: 'right', fontSize: 7.5, bold: true, color: '#334155', margin: [0, 0, 18, 0] }
+          ]
+        }),
         content: [
-          ...this.clubHeader(club, reportData.title, `Records: ${rows.length} | Total Amount: ${fmtPlainMoney(reportData.totalAmount || 0)} | Generated: ${new Date().toLocaleString()}`),
-          { table: { headerRows: 1, widths: cols.map(() => '*'), body }, layout: 'lightHorizontalLines' }
+          ...this.clubHeader(
+            club,
+            reportData.title,
+            `Records: ${rows.length}  |  Total Amount: ${fmtPlainMoney(reportData.totalAmount || 0)}  |  Generated: ${formatDisplayDate(todayISO())}`,
+            805
+          ),
+          {
+            table: {
+              headerRows: 1,
+              dontBreakRows: true,
+              keepWithHeaderRows: 1,
+              widths: widths,
+              body: body
+            },
+            layout: {
+              hLineWidth: () => 0.5,
+              vLineWidth: () => 0.5,
+              hLineColor: () => '#cbd5e1',
+              vLineColor: () => '#cbd5e1',
+              paddingLeft: () => 4,
+              paddingRight: () => 4,
+              paddingTop: () => 3,
+              paddingBottom: () => 3
+            }
+          },
+          {
+            unbreakable: true,
+            margin: [0, 22, 0, 0],
+            columns: [
+              { role: 'SECRETARY', label: 'Secretary' },
+              { role: 'TREASURER', label: 'Treasurer' },
+              { role: 'CA', label: 'CA (Chartered Accountant)' }
+            ].map(item => {
+              const s = sigs[item.role] || {};
+              const stack = [];
+              if (s.dataUrl) stack.push({ image: s.dataUrl, fit: [100, 30], alignment: 'center', margin: [0, 0, 0, 2] });
+              else stack.push({ text: '\n\n', fontSize: 9 });
+              stack.push({ text: '_________________________', alignment: 'center', fontSize: 8.5 });
+              stack.push({ text: item.label, alignment: 'center', fontSize: 9, bold: true });
+              if (s.name) stack.push({ text: s.name, alignment: 'center', fontSize: 8, color: '#475569' });
+              return { stack };
+            })
+          }
         ]
       };
       await this.buildAndDownload(docDef, `${reportData.title.replace(/\s+/g, '_')}.pdf`);
@@ -1784,6 +2351,147 @@
   };
 
   /* ==========================================================================
+   * 6B. DATABASE FIELD SUGGESTION ENGINE (All Fields Including Remarks)
+   * ========================================================================== */
+  const DatabaseSuggestions = {
+    fetchedAll: {},
+    mergeRecords(mod, list) {
+      if (!Array.isArray(list)) return;
+      if (!State.dbCache[mod]) State.dbCache[mod] = [];
+      const map = new Map();
+      State.dbCache[mod].forEach(r => { if (r && r.TransactionID) map.set(r.TransactionID, r); });
+      list.forEach(r => {
+        if (!r || r.RecordStatus === 'Deleted') return;
+        const key = r.TransactionID || JSON.stringify(r);
+        map.set(key, r);
+      });
+      State.dbCache[mod] = Array.from(map.values());
+    },
+    async ensureFullHistory(mod) {
+      if (this.fetchedAll[mod]) return;
+      this.fetchedAll[mod] = true;
+      try {
+        if (window.google && google.script && google.script.run) {
+          const r = await new Promise(resolve => {
+            google.script.run.withSuccessHandler(resolve).withFailureHandler(() => resolve(null))
+              .apiGetRecords(State.token, mod, { financialYear: 'ALL' });
+          });
+          if (r && r.success && Array.isArray(r.data)) this.mergeRecords(mod, r.data);
+          return;
+        }
+        const res = await fetch(GAS_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'apiGetRecords', token: State.token, args: [mod, { financialYear: 'ALL' }] })
+        });
+        const j = await res.json();
+        if (j && j.success && Array.isArray(j.data)) this.mergeRecords(mod, j.data);
+      } catch {}
+    },
+    getValues(mod, fieldName, query = '') {
+      const q = String(query || '').trim().toLowerCase();
+      const seen = new Set();
+      const results = [];
+      const addVal = (raw) => {
+        const v = cleanDuplicateDual(raw);
+        if (!v || v === '-' || v.length < 1) return;
+        const low = v.toLowerCase();
+        if (seen.has(low)) return;
+        if (q && !low.includes(q)) return;
+        seen.add(low);
+        results.push(v);
+      };
+
+      // 1. Primary: records from the same module for this exact field
+      const modRows = (State.dbCache[mod] && State.dbCache[mod].length) ? State.dbCache[mod] : (State.records || []);
+      modRows.forEach(r => { if (!r.IsAutoSynced) addVal(r[fieldName]); });
+
+      // 2. Cross-module fallback for shared fields (Remarks, Description, DonorName/MemberName, Address, Phone, PAN)
+      const sharedGroups = {
+        DonorName: ['DonorName', 'MemberName'],
+        MemberName: ['MemberName', 'DonorName'],
+        DonorAddress: ['DonorAddress', 'MemberAddress'],
+        MemberAddress: ['MemberAddress', 'DonorAddress'],
+        DonorPhone: ['DonorPhone', 'MemberPhone'],
+        MemberPhone: ['MemberPhone', 'DonorPhone'],
+        Remarks: ['Remarks'],
+        Description: ['Description']
+      };
+      const relatedKeys = sharedGroups[fieldName] || [fieldName];
+      Object.values(State.dbCache).forEach(arr => {
+        (arr || []).forEach(r => {
+          if (r && !r.IsAutoSynced) {
+            relatedKeys.forEach(k => addVal(r[k]));
+          }
+        });
+      });
+
+      return results.slice(0, 12);
+    },
+    attachToForm(formEl, mod) {
+      if (!formEl) return;
+      this.ensureFullHistory(mod);
+      const skipNames = new Set([
+        'Date', 'IssueDate', 'ExpiryDate', 'Amount', 'BudgetAmount', 'UtilizedAmount',
+        'DepreciationRate', 'BookBalance', 'BankStatementBalance', 'UnpresentedCheques',
+        'DepositsInTransit', 'BankCharges', 'ParticipantsCount'
+      ]);
+
+      formEl.querySelectorAll('input, textarea').forEach(el => {
+        const fname = el.name;
+        if (!fname || skipNames.has(fname)) return;
+        if (el.type === 'hidden' || el.type === 'file' || el.type === 'date' || el.type === 'number') return;
+        // Skip auto-generated receipt/voucher fields in Add mode so sequence stays clean
+        if (el.dataset.autoRef === '1') return;
+
+        const group = el.closest('.form-group');
+        if (!group) return;
+
+        const drop = document.createElement('div');
+        drop.className = 'db-sug-box hidden';
+        group.appendChild(drop);
+
+        const renderDrop = () => {
+          const matches = this.getValues(mod, fname, el.value);
+          // Hide if empty or if exact single match equals current input
+          if (!matches.length || (matches.length === 1 && matches[0].toLowerCase() === el.value.trim().toLowerCase())) {
+            drop.classList.add('hidden');
+            return;
+          }
+          drop.innerHTML = `
+            <div class="db-sug-header">
+              <span>পূর্বের সেভ করা তথ্য (নতুন এন্ট্রি হিসেবে বসবে)</span>
+              <span>${matches.length}</span>
+            </div>
+            ${matches.map((m, idx) => `
+              <div class="db-sug-item" data-idx="${idx}">
+                <span class="db-sug-text">${esc(m)}</span>
+                <span class="db-sug-badge">Saved DB</span>
+              </div>
+            `).join('')}
+          `;
+          drop.classList.remove('hidden');
+          drop.querySelectorAll('.db-sug-item').forEach(itemEl => {
+            itemEl.addEventListener('mousedown', ev => {
+              ev.preventDefault();
+              const chosen = matches[Number(itemEl.dataset.idx)];
+              el.value = chosen;
+              el.dispatchEvent(new Event('input', { bubbles: true }));
+              drop.classList.add('hidden');
+            });
+          });
+        };
+
+        el.addEventListener('focus', renderDrop);
+        el.addEventListener('input', renderDrop);
+        el.addEventListener('blur', () => {
+          setTimeout(() => drop.classList.add('hidden'), 160);
+        });
+      });
+    }
+  };
+
+  /* ==========================================================================
    * 7. AUTHENTICATION & NAVIGATION
    * ========================================================================== */
   $('#loginForm').addEventListener('submit', async e => {
@@ -1909,6 +2617,7 @@
     const res = await callBackend('apiGetRecords', mod, filters);
     if (!res.success) return toast(res.error, 'error');
     State.records = res.data || [];
+    DatabaseSuggestions.mergeRecords(mod, State.records);
 
     const compliancePackHtml = mod === 'Compliance12AB80G' ? `
       <div class="card">
@@ -1971,6 +2680,7 @@
                     if (['Amount','BudgetAmount','UtilizedAmount','BookBalance','BankStatementBalance','Difference'].includes(c)) return `<td class="text-right"><b>${fmtMoney(v)}</b></td>`;
                     if (c === 'RecordStatus') return `<td><span class="badge badge-${String(v||'active').toLowerCase()}">${esc(v)}</span></td>`;
                     if (c === 'DocumentURL' && v) return `<td><a href="${esc(v)}" target="_blank">View File</a></td>`;
+                    if (c === 'Date' || c === 'IssueDate' || c === 'ExpiryDate') return `<td>${esc(formatDisplayDate(v))}</td>`;
                     return `<td>${esc(v)}</td>`;
                   }).join('')}
                   <td>
@@ -2073,11 +2783,19 @@
       </div>` : '';
 
     const uploadHtml = def.hasUpload ? `
-      <div class="form-group" style="margin-top:12px;padding:10px;background:#f8fafc;border:1px dashed #cbd5e1;border-radius:8px;">
-        <label>Upload Bill / Receipt / Photo to Google Drive (Optional)</label>
-        <input id="driveFileInput" type="file" accept="image/*,application/pdf" class="form-control" />
+      <div class="form-group" style="margin-top:12px;padding:12px;background:#f8fafc;border:1.5px dashed #93c5fd;border-radius:8px;">
+        <label>Attachment: Upload File or Capture Photo with Camera (Auto Crop &amp; Rotate)</label>
+        <div class="att-actions-row">
+          <input id="driveFileInput" type="file" accept="image/*,application/pdf" class="form-control" style="flex:1;min-width:200px;" />
+          <input id="nativeCameraInput" type="file" accept="image/*" capture="environment" class="hidden" />
+          <button type="button" id="openCameraBtn" class="btn btn-primary btn-sm" style="white-space:nowrap;">📷 Take Photo (Camera)</button>
+        </div>
         <input type="hidden" name="${mod === 'Compliance12AB80G' ? 'DocumentURL' : 'AttachmentURL'}" id="uploadedUrlField" value="${esc(existing ? (existing.AttachmentURL || existing.DocumentURL || '') : '')}" />
-        <small id="uploadStatus" style="color:var(--muted);">${existing && (existing.AttachmentURL || existing.DocumentURL) ? 'Attached: ' + esc(existing.AttachmentURL || existing.DocumentURL) : 'Files are saved directly to your Google Drive folder.'}</small>
+        <div id="attPreviewWrap" class="att-preview-wrap hidden">
+          <img id="attPreviewImg" class="att-preview-thumb" src="" alt="Attachment Preview" />
+          <button type="button" id="reCropAttBtn" class="btn btn-outline btn-sm">✂️ Crop / Rotate Again</button>
+        </div>
+        <small id="uploadStatus" style="color:var(--muted);margin-top:4px;">${existing && (existing.AttachmentURL || existing.DocumentURL) ? 'Attached: <a href="' + esc(existing.AttachmentURL || existing.DocumentURL) + '" target="_blank">View Existing File</a>' : 'Select an image/PDF or capture via Camera — images open in Crop & Rotate before upload.'}</small>
       </div>` : '';
 
     openModal((existing ? 'Edit ' : 'Add ') + def.title, `
@@ -2093,6 +2811,7 @@
     `);
 
     $('#cancelFormBtn').addEventListener('click', closeModal);
+    DatabaseSuggestions.attachToForm($('#recordForm'), mod);
 
     if (!existing && AUTO_NUMBER_CONFIG[mod]) {
       const dateInput = $('#recordForm').querySelector('input[name="Date"]');
@@ -2169,30 +2888,64 @@
     });
 
     if (def.hasUpload && $('#driveFileInput')) {
-      $('#driveFileInput').addEventListener('change', async e => {
-        const file = e.target.files[0];
-        if (!file) return;
-        if (file.size > 5 * 1024 * 1024) return toast('Max file size is 5 MB.', 'error');
+      let lastLocalImageDataUrl = '';
+      let lastLocalImageName = 'attachment.jpg';
+
+      const uploadBase64ToDrive = async (base64Data, fileName, mimeType, previewDataUrl = '') => {
+        if (previewDataUrl) {
+          lastLocalImageDataUrl = previewDataUrl;
+          lastLocalImageName = fileName;
+          $('#attPreviewImg').src = previewDataUrl;
+          $('#attPreviewWrap').classList.remove('hidden');
+        }
         $('#uploadStatus').textContent = 'Uploading to Google Drive...';
-        const base64 = await new Promise((res, rej) => {
-          const r = new FileReader();
-          r.onload = () => res(r.result.split(',')[1]);
-          r.onerror = rej;
-          r.readAsDataURL(file);
-        });
         const up = await callBackend('apiUploadDocument', {
-          moduleName: mod, fileName: file.name, mimeType: file.type, base64Data: base64
+          moduleName: mod, fileName, mimeType, base64Data
         });
         if (up.success) {
           $('#uploadedUrlField').value = up.data.fileUrl;
           if ($('input[name="DocumentURL"]')) $('input[name="DocumentURL"]').value = up.data.fileUrl;
-          $('#uploadStatus').innerHTML = `Uploaded: <a href="${esc(up.data.fileUrl)}" target="_blank">${esc(up.data.fileName)}</a>`;
+          $('#uploadStatus').innerHTML = `✓ Uploaded: <a href="${esc(up.data.fileUrl)}" target="_blank">${esc(up.data.fileName)}</a>`;
           toast('File uploaded to Google Drive!', 'success');
         } else {
           $('#uploadStatus').textContent = 'Upload failed: ' + up.error;
           toast(up.error, 'error');
         }
-      });
+      };
+
+      const handleChosenFile = async (file) => {
+        if (!file) return;
+        if (file.size > 15 * 1024 * 1024) return toast('Max file size is 15 MB.', 'error');
+        const dataUrl = await new Promise((res, rej) => {
+          const r = new FileReader();
+          r.onload = () => res(r.result);
+          r.onerror = rej;
+          r.readAsDataURL(file);
+        });
+        if (file.type && file.type.startsWith('image/')) {
+          AttachmentStudio.openCropper(dataUrl, file.name, uploadBase64ToDrive);
+        } else {
+          $('#attPreviewWrap').classList.add('hidden');
+          await uploadBase64ToDrive(dataUrl.split(',')[1], file.name, file.type || 'application/pdf');
+        }
+      };
+
+      $('#driveFileInput').addEventListener('change', e => handleChosenFile(e.target.files[0]));
+      if ($('#nativeCameraInput')) {
+        $('#nativeCameraInput').addEventListener('change', e => handleChosenFile(e.target.files[0]));
+      }
+      if ($('#openCameraBtn')) {
+        $('#openCameraBtn').addEventListener('click', () => {
+          AttachmentStudio.openCamera(uploadBase64ToDrive);
+        });
+      }
+      if ($('#reCropAttBtn')) {
+        $('#reCropAttBtn').addEventListener('click', () => {
+          if (lastLocalImageDataUrl) {
+            AttachmentStudio.openCropper(lastLocalImageDataUrl, lastLocalImageName, uploadBase64ToDrive);
+          }
+        });
+      }
     }
 
     $('#recordForm').addEventListener('submit', async e => {
@@ -2216,11 +2969,13 @@
         return toast('PAN must be 10 characters in format ABCDF1234G.', 'error');
       }
 
-      // Auto-format ALL bilingual fields to "ENGLISH (বাংলা)" before saving
+      // Auto-format ALL bilingual fields to "ENGLISH (বাংলা)" ONCE before saving (never double-wrap)
       $('#recordForm').querySelectorAll('[data-bilingual="true"]').forEach(el => {
-        const v = el.value.trim();
-        if (!v) return;
-        if (!/^.+\s*\([\u0980-\u09FF][^)]*\)$/.test(v)) {
+        const v = cleanDuplicateDual(el.value);
+        if (!v) { el.value = ''; return; }
+        if (isAlreadyDual(v)) {
+          el.value = v;
+        } else {
           const partner = el.dataset.dualPartner || (isBengaliText(v) ? localBnToEn(v) : localEnToBn(v));
           el.value = formatDualText(v, partner);
         }
@@ -2239,6 +2994,7 @@
         ? await callBackend('apiUpdateRecord', mod, existing.TransactionID, payload)
         : await callBackend('apiSaveRecord', mod, payload);
       if (res.success) {
+        if (res.data) DatabaseSuggestions.mergeRecords(mod, [res.data]);
         toast(res.message, 'success');
         closeModal();
         renderCrudModule(mod);
@@ -2348,25 +3104,56 @@
     `;
 
     $('#genRepBtn').addEventListener('click', async () => {
-      const res = await callBackend('apiGenerateReport', $('#repType').value, {
+      const repType = $('#repType').value;
+      const res = await callBackend('apiGenerateReport', repType, {
         financialYear: $('#repFY').value,
         startDate: $('#repStart').value, endDate: $('#repEnd').value
       });
       if (!res.success) return toast(res.error, 'error');
-      State.reportData = res.data;
-      const rows = res.data.rows || [];
-      const cols = rows.length ? Object.keys(rows[0]).filter(k => !k.startsWith('_')) : [];
+      const rows = (res.data.rows || []).slice().sort((a, b) => {
+        const dCmp = String(a.Date || '').localeCompare(String(b.Date || ''));
+        if (dCmp !== 0) return dCmp;
+        return String(a.ReceiptNo || a.ReferenceNumber || a.VoucherNo || '').localeCompare(
+          String(b.ReceiptNo || b.ReferenceNumber || b.VoucherNo || ''), undefined, { numeric: true }
+        );
+      });
+      State.reportData = Object.assign({}, res.data, { reportType: repType, rows });
+      const schema = getReportColumnSchema(repType, rows);
+      const totalAmt = rows.reduce((acc, r) => acc + Number(r.Amount || 0), 0);
+      if (!State.reportData.totalAmount && totalAmt) State.reportData.totalAmount = totalAmt;
+
+      const sigs = await MemberLogBridge.getSignatureImages();
+      const renderHtmlSigBox = (role, label) => {
+        const s = sigs[role] || {};
+        const imgSrc = s.dataUrl || s.url || '';
+        const imgHtml = imgSrc
+          ? `<img src="${esc(imgSrc)}" class="report-sig-img" alt="${esc(label)}" onerror="this.style.display='none'" />`
+          : `<div class="report-sig-spacer"></div>`;
+        return `
+          <div class="report-sig-box">
+            ${imgHtml}
+            <div class="report-sig-line">${esc(label)}</div>
+            ${s.name ? `<div class="report-sig-name">${esc(s.name)}</div>` : ''}
+          </div>
+        `;
+      };
+
       $('#reportOutput').innerHTML = `
         <div style="text-align:center;margin-bottom:14px;">
           <h2 style="color:var(--primary);">${esc(res.data.clubInfo?.ClubName || 'MODERN SPORTING CLUB')}</h2>
           <h3>${esc(res.data.title)}</h3>
-          <small>Generated: ${new Date().toLocaleString()} | Records: ${rows.length} | Total: ${fmtMoney(res.data.totalAmount || 0)}</small>
+          <small>Generated: ${formatDisplayDate(todayISO())} | Records: ${rows.length} | Total: ${fmtMoney(State.reportData.totalAmount || 0)}</small>
         </div>
         <div class="table-wrap">
           <table>
-            <thead><tr>${cols.map(c => `<th>${esc(c)}</th>`).join('')}</tr></thead>
-            <tbody>${rows.length ? rows.map(r => `<tr>${cols.map(c => `<td>${esc(r[c])}</td>`).join('')}</tr>`).join('') : '<tr><td>No records found for selected period.</td></tr>'}</tbody>
+            <thead><tr><th>Sl</th>${schema.map(c => `<th class="${c.isAmount ? 'text-right' : ''}">${esc(c.label)}</th>`).join('')}</tr></thead>
+            <tbody>${rows.length ? rows.map((r, i) => `<tr><td>${i + 1}</td>${schema.map(c => `<td class="${c.isAmount ? 'text-right' : ''}">${c.isAmount ? '<b>' + esc(formatReportCellValue(c, r[c.key])) + '</b>' : esc(formatReportCellValue(c, r[c.key]))}</td>`).join('')}</tr>`).join('') : `<tr><td colspan="${schema.length + 1}" style="text-align:center;color:var(--muted);">No records found for selected period.</td></tr>`}</tbody>
           </table>
+        </div>
+        <div class="report-sig-footer">
+          ${renderHtmlSigBox('SECRETARY', 'Secretary')}
+          ${renderHtmlSigBox('TREASURER', 'Treasurer')}
+          ${renderHtmlSigBox('CA', 'CA (Chartered Accountant)')}
         </div>
       `;
     });
@@ -2378,8 +3165,13 @@
     $('#csvRepBtn').addEventListener('click', () => {
       if (!State.reportData || !State.reportData.rows.length) return toast('Generate a report first.', 'error');
       const rows = State.reportData.rows;
-      const cols = Object.keys(rows[0]).filter(k => !k.startsWith('_'));
-      const csv = [cols.join(','), ...rows.map(r => cols.map(c => `"${String(r[c] ?? '').replace(/"/g, '""')}"`).join(','))].join('\n');
+      const schema = getReportColumnSchema(State.reportData.reportType, rows);
+      const headerLine = ['Sl', ...schema.map(c => `"${c.label.replace(/"/g, '""')}"`)].join(',');
+      const dataLines = rows.map((r, i) => [
+        i + 1,
+        ...schema.map(c => `"${String(formatReportCellValue(c, r[c.key])).replace(/"/g, '""')}"`)
+      ].join(','));
+      const csv = [headerLine, ...dataLines].join('\n');
       const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);

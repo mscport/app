@@ -77,10 +77,21 @@
       z-index: 40; transition: transform 0.2s ease; overflow-y: auto;
     }
     .sidebar-header {
-      padding: 18px 16px; border-bottom: 1px solid rgba(255,255,255,0.08);
+      padding: 16px 14px; border-bottom: 1px solid rgba(255,255,255,0.08);
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 8px;
     }
+    .sidebar-header-text { min-width: 0; }
     .sidebar-header h2 { font-size: 15px; color: #fff; letter-spacing: 0.3px; }
     .sidebar-header span { font-size: 11.5px; color: #94a3b8; }
+    .sidebar-close-btn {
+      background: rgba(255,255,255,0.1); color: #f8fafc; border: 1px solid rgba(255,255,255,0.18);
+      width: 30px; height: 30px; border-radius: 7px; font-size: 20px; line-height: 1;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+      flex-shrink: 0; transition: background 0.15s, color 0.15s, border-color 0.15s;
+    }
+    .sidebar-close-btn:hover { background: #dc2626; border-color: #dc2626; color: #fff; }
+    #appShell.sidebar-collapsed .sidebar { transform: translateX(-100%); }
+    #appShell.sidebar-collapsed .main-area { margin-left: 0; }
     .nav-section { padding: 10px 14px 4px; font-size: 10.5px; text-transform: uppercase; color: #64748b; letter-spacing: 0.8px; }
     .nav-item {
       display: flex; align-items: center; gap: 10px; width: 100%;
@@ -92,6 +103,7 @@
 
     .main-area {
       flex: 1; margin-left: var(--sidebar-w); display: flex; flex-direction: column; min-width: 0;
+      transition: margin-left 0.2s ease;
     }
     .topbar {
       background: var(--surface); border-bottom: 1px solid var(--border);
@@ -99,7 +111,13 @@
       position: sticky; top: 0; z-index: 30; gap: 12px;
     }
     .topbar-left { display: flex; align-items: center; gap: 12px; }
-    .menu-toggle { display: none; background: none; border: 1px solid var(--border); padding: 6px 10px; border-radius: 6px; cursor: pointer; font-size: 16px; }
+    .menu-toggle {
+      display: inline-flex; align-items: center; justify-content: center;
+      background: #f8fafc; color: var(--primary); border: 1px solid #cbd5e1;
+      width: 36px; height: 36px; border-radius: 7px; cursor: pointer; font-size: 18px; line-height: 1;
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+    }
+    .menu-toggle:hover { background: #e0f2fe; border-color: var(--accent); color: #0369a1; }
     .topbar-title { font-size: 17px; font-weight: 700; color: var(--primary); }
     .topbar-right { display: flex; align-items: center; gap: 10px; font-size: 13px; }
     .user-badge { background: #e0f2fe; color: #0369a1; padding: 4px 10px; border-radius: 99px; font-weight: 600; font-size: 12px; }
@@ -313,6 +331,113 @@
     .toast.error { background: var(--danger); }
     .toast.info { background: var(--primary); }
 
+    /* Excel-Style Column Sort & Filter + Live Totals */
+    .xl-summary-bar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 10px; padding: 10px 14px; margin-bottom: 12px;
+      background: linear-gradient(90deg, #eff6ff 0%, #f8fafc 100%);
+      border: 1px solid #bfdbfe; border-radius: 8px; font-size: 12.5px;
+    }
+    .xl-summary-metrics { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
+    .xl-metric { display: inline-flex; align-items: center; gap: 5px; color: #334155; }
+    .xl-metric strong { color: var(--primary); font-size: 13.5px; }
+    .xl-metric.xl-active-total strong { color: #15803d; }
+    .xl-summary-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .xl-active-pill {
+      display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 99px;
+      background: #dbeafe; color: #1d4ed8; font-size: 11px; font-weight: 700;
+    }
+    .xl-reset-btn {
+      padding: 5px 10px; font-size: 12px; font-weight: 600; border-radius: 6px;
+      border: 1px solid #cbd5e1; background: #fff; color: #475569; cursor: pointer; font-family: inherit;
+      transition: all 0.15s;
+    }
+    .xl-reset-btn.has-active {
+      background: #fef2f2; border-color: #fca5a5; color: #b91c1c;
+    }
+    .xl-reset-btn.has-active:hover { background: #dc2626; border-color: #dc2626; color: #fff; }
+    .xl-reset-btn:disabled { opacity: 0.55; cursor: default; }
+
+    .xl-th-inner { display: inline-flex; align-items: center; gap: 6px; width: 100%; justify-content: space-between; }
+    .xl-th-inner.xl-th-right { justify-content: flex-end; }
+    .xl-th-label { overflow: hidden; text-overflow: ellipsis; }
+    .xl-filter-btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-width: 20px; height: 20px; padding: 0 4px; border-radius: 4px;
+      border: 1px solid #cbd5e1; background: #fff; color: #475569;
+      font-size: 10px; line-height: 1; cursor: pointer; flex-shrink: 0;
+      transition: all 0.15s;
+    }
+    .xl-filter-btn:hover { background: #e0f2fe; border-color: var(--accent); color: #0369a1; }
+    .xl-filter-btn.xl-sorted { background: #fef3c7; border-color: #f59e0b; color: #92400e; font-weight: 700; }
+    .xl-filter-btn.xl-filtered { background: #0ea5e9; border-color: #0284c7; color: #fff; font-weight: 700; }
+    .xl-filter-btn.xl-sorted.xl-filtered { background: #1d4ed8; border-color: #1e40af; color: #fff; }
+
+    tfoot .xl-total-row td {
+      background: #f1f5f9; font-weight: 700; color: var(--primary);
+      border-top: 2px solid #94a3b8; border-bottom: 1px solid #cbd5e1;
+    }
+    tfoot .xl-active-row td {
+      background: #f0fdf4; font-weight: 700; color: #166534;
+      border-bottom: 2px solid #86efac;
+    }
+
+    .xl-popup {
+      position: fixed; z-index: 88; width: 276px; max-width: calc(100vw - 16px);
+      background: #ffffff; border: 1.5px solid #94a3b8; border-radius: 10px;
+      box-shadow: 0 14px 36px rgba(15, 23, 42, 0.24); padding: 10px;
+      display: flex; flex-direction: column; gap: 8px; font-size: 12.5px; color: var(--text);
+    }
+    .xl-popup-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      padding-bottom: 6px; border-bottom: 1px solid var(--border);
+    }
+    .xl-popup-title { font-weight: 700; color: var(--primary); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .xl-popup-close {
+      background: none; border: 1px solid var(--border); border-radius: 5px;
+      width: 24px; height: 24px; cursor: pointer; font-size: 14px; color: #475569;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .xl-popup-close:hover { background: #fee2e2; color: #b91c1c; border-color: #fca5a5; }
+    .xl-sort-group { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .xl-sort-btn {
+      padding: 6px 8px; border-radius: 6px; border: 1px solid #cbd5e1; background: #f8fafc;
+      font-size: 11.5px; font-weight: 600; color: #334155; cursor: pointer; font-family: inherit;
+      text-align: center; transition: all 0.15s;
+    }
+    .xl-sort-btn:hover { background: #e0f2fe; border-color: var(--accent); color: #0369a1; }
+    .xl-sort-btn.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .xl-popup-search {
+      width: 100%; padding: 6px 8px; border: 1px solid #cbd5e1; border-radius: 6px;
+      font-size: 12.5px; font-family: inherit;
+    }
+    .xl-popup-search:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 2px rgba(14,165,233,0.18); }
+    .xl-select-all-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      padding: 4px 6px; background: #f8fafc; border-radius: 5px; border: 1px solid #e2e8f0;
+      font-weight: 600; font-size: 12px;
+    }
+    .xl-select-all-row label { display: flex; align-items: center; gap: 6px; cursor: pointer; flex: 1; }
+    .xl-val-list {
+      max-height: 205px; overflow-y: auto; border: 1px solid #e2e8f0; border-radius: 6px;
+      padding: 4px; display: flex; flex-direction: column; gap: 2px; background: #fff;
+    }
+    .xl-val-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      padding: 4px 6px; border-radius: 4px; cursor: pointer; font-size: 12px;
+    }
+    .xl-val-item:hover { background: #f1f5f9; }
+    .xl-val-item-left { display: flex; align-items: center; gap: 6px; min-width: 0; flex: 1; }
+    .xl-val-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .xl-val-count {
+      font-size: 10.5px; font-weight: 700; color: #64748b; background: #f1f5f9;
+      padding: 1px 6px; border-radius: 99px; flex-shrink: 0;
+    }
+    .xl-popup-foot {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      padding-top: 6px; border-top: 1px solid var(--border);
+    }
+
     @media (max-width: 900px) {
       .sidebar { transform: translateX(-100%); }
       .sidebar.open { transform: translateX(0); }
@@ -358,8 +483,11 @@
   <div id="appShell" class="hidden">
     <aside id="sidebar" class="sidebar">
       <div class="sidebar-header">
-        <h2>MODERN SPORTING CLUB</h2>
-        <span>Accounting System (EN ↔ বাংলা)</span>
+        <div class="sidebar-header-text">
+          <h2>MODERN SPORTING CLUB</h2>
+          <span>Accounting System (EN ↔ বাংলা)</span>
+        </div>
+        <button id="sidebarCloseBtn" class="sidebar-close-btn" type="button" title="Close Sidebar / সাইডবার বন্ধ করুন" aria-label="Close Sidebar">×</button>
       </div>
       <div class="nav-section">Overview</div>
       <button class="nav-item active" data-module="Dashboard">1. Dashboard</button>
@@ -388,7 +516,7 @@
     <div class="main-area">
       <header class="topbar">
         <div class="topbar-left">
-          <button id="menuToggleBtn" class="menu-toggle" aria-label="Toggle Menu">☰</button>
+          <button id="menuToggleBtn" class="menu-toggle" type="button" title="Expand / Toggle Sidebar (সাইডবার খুলুন/বন্ধ করুন)" aria-label="Toggle Sidebar">☰</button>
           <span id="pageTitle" class="topbar-title">Dashboard</span>
         </div>
         <div class="topbar-right">
@@ -2990,7 +3118,34 @@
     $('#loginView').classList.remove('hidden');
   });
 
-  $('#menuToggleBtn').addEventListener('click', () => $('#sidebar').classList.toggle('open'));
+  function isMobileViewport() { return window.innerWidth <= 900; }
+
+  function closeSidebar() {
+    if (isMobileViewport()) {
+      $('#sidebar').classList.remove('open');
+    } else {
+      $('#appShell').classList.add('sidebar-collapsed');
+      try { localStorage.setItem('msc_sidebar_collapsed', '1'); } catch {}
+    }
+  }
+
+  function toggleSidebar() {
+    if (isMobileViewport()) {
+      $('#sidebar').classList.toggle('open');
+    } else {
+      const collapsed = $('#appShell').classList.toggle('sidebar-collapsed');
+      try { localStorage.setItem('msc_sidebar_collapsed', collapsed ? '1' : '0'); } catch {}
+    }
+  }
+
+  try {
+    if (!isMobileViewport() && localStorage.getItem('msc_sidebar_collapsed') === '1') {
+      $('#appShell').classList.add('sidebar-collapsed');
+    }
+  } catch {}
+
+  $('#menuToggleBtn').addEventListener('click', toggleSidebar);
+  if ($('#sidebarCloseBtn')) $('#sidebarCloseBtn').addEventListener('click', closeSidebar);
   $('#modalCloseBtn').addEventListener('click', closeModal);
 
   document.querySelectorAll('.nav-item').forEach(btn => {
@@ -2998,6 +3153,7 @@
       document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
       $('#sidebar').classList.remove('open');
+      if (typeof ExcelTableEngine !== 'undefined') ExcelTableEngine.closePopup();
       loadModule(btn.dataset.module);
     });
   });
@@ -3085,7 +3241,310 @@
     }));
   }
 
+  /* ==========================================================================
+   * 8B. EXCEL-STYLE COLUMN SORT & FILTER ENGINE (Persistent localStorage + Live Totals)
+   * ========================================================================== */
+  const ExcelTableEngine = {
+    STORAGE_KEY: 'msc_excel_table_state_v1',
+    MONEY_COLS: new Set(['Amount', 'BudgetAmount', 'UtilizedAmount', 'BookBalance', 'BankStatementBalance', 'Difference']),
+    NUMERIC_COLS: new Set(['Amount', 'BudgetAmount', 'UtilizedAmount', 'BookBalance', 'BankStatementBalance', 'Difference', 'DepreciationRate', 'ParticipantsCount']),
+    DATE_COLS: new Set(['Date', 'IssueDate', 'ExpiryDate']),
+    popupEl: null,
+    outsideHandler: null,
+    escHandler: null,
+
+    loadAllState() {
+      try {
+        const raw = localStorage.getItem(this.STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : {};
+        return (parsed && typeof parsed === 'object') ? parsed : {};
+      } catch {
+        return {};
+      }
+    },
+
+    saveAllState(all) {
+      try { localStorage.setItem(this.STORAGE_KEY, JSON.stringify(all)); } catch {}
+    },
+
+    getState(mod) {
+      const all = this.loadAllState();
+      const s = all[mod];
+      if (!s || typeof s !== 'object') return { sort: null, filters: {} };
+      return {
+        sort: (s.sort && s.sort.col && (s.sort.dir === 'asc' || s.sort.dir === 'desc')) ? s.sort : null,
+        filters: (s.filters && typeof s.filters === 'object') ? s.filters : {}
+      };
+    },
+
+    setState(mod, next) {
+      const all = this.loadAllState();
+      all[mod] = {
+        sort: next.sort || null,
+        filters: next.filters || {}
+      };
+      this.saveAllState(all);
+    },
+
+    resetModule(mod) {
+      const all = this.loadAllState();
+      delete all[mod];
+      this.saveAllState(all);
+      this.closePopup();
+    },
+
+    hasActiveState(mod) {
+      const st = this.getState(mod);
+      return Boolean(st.sort) || Object.keys(st.filters || {}).length > 0;
+    },
+
+    getDisplayValue(rec, col) {
+      const raw = rec ? rec[col] : '';
+      if (raw === null || raw === undefined || String(raw).trim() === '') return '(Blanks)';
+      if (this.DATE_COLS.has(col)) return formatDisplayDate(raw);
+      if (this.MONEY_COLS.has(col)) return fmtMoney(raw);
+      return String(raw).trim();
+    },
+
+    getSortKey(rec, col) {
+      const raw = rec ? rec[col] : '';
+      if (this.NUMERIC_COLS.has(col)) {
+        const n = Number(raw);
+        return isNaN(n) ? 0 : n;
+      }
+      if (this.DATE_COLS.has(col)) {
+        const s = String(raw || '').trim();
+        if (!s) return 0;
+        const ymd = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+        if (ymd) return Date.UTC(Number(ymd[1]), Number(ymd[2]) - 1, Number(ymd[3]));
+        const dmy = s.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+        if (dmy) return Date.UTC(Number(dmy[3]), Number(dmy[2]) - 1, Number(dmy[1]));
+        const t = Date.parse(s);
+        return isNaN(t) ? 0 : t;
+      }
+      return String(raw == null ? '' : raw).trim().toLowerCase();
+    },
+
+    compareRows(a, b, col, dir) {
+      const mult = dir === 'desc' ? -1 : 1;
+      const ka = this.getSortKey(a, col);
+      const kb = this.getSortKey(b, col);
+      if (typeof ka === 'number' && typeof kb === 'number') {
+        if (ka === kb) return 0;
+        return (ka - kb) * mult;
+      }
+      return String(ka).localeCompare(String(kb), undefined, { numeric: true, sensitivity: 'base' }) * mult;
+    },
+
+    apply(mod, records, excludeFilterCol = null) {
+      const st = this.getState(mod);
+      const activeFilters = st.filters || {};
+      let list = (records || []).filter(rec => {
+        for (const [col, allowedArr] of Object.entries(activeFilters)) {
+          if (excludeFilterCol && col === excludeFilterCol) continue;
+          if (!Array.isArray(allowedArr)) continue;
+          const disp = this.getDisplayValue(rec, col);
+          if (!allowedArr.includes(disp)) return false;
+        }
+        return true;
+      });
+      if (st.sort && st.sort.col && !excludeFilterCol) {
+        list = list.slice().sort((a, b) => this.compareRows(a, b, st.sort.col, st.sort.dir));
+      }
+      return list;
+    },
+
+    closePopup() {
+      if (this.popupEl) { this.popupEl.remove(); this.popupEl = null; }
+      if (this.outsideHandler) { document.removeEventListener('mousedown', this.outsideHandler); this.outsideHandler = null; }
+      if (this.escHandler) { document.removeEventListener('keydown', this.escHandler); this.escHandler = null; }
+    },
+
+    openPopup(mod, col, anchorBtn, onUpdate) {
+      this.closePopup();
+      const st = this.getState(mod);
+      const baseRows = this.apply(mod, State.records, col);
+      const countMap = new Map();
+      baseRows.forEach(r => {
+        const dv = this.getDisplayValue(r, col);
+        countMap.set(dv, (countMap.get(dv) || 0) + 1);
+      });
+      const existingFilter = Array.isArray(st.filters[col]) ? st.filters[col] : null;
+      if (existingFilter) {
+        existingFilter.forEach(v => { if (!countMap.has(v)) countMap.set(v, 0); });
+      }
+
+      // Sort unique values naturally (Blanks last)
+      const uniqueVals = Array.from(countMap.keys()).sort((a, b) => {
+        if (a === '(Blanks)') return 1;
+        if (b === '(Blanks)') return -1;
+        if (this.MONEY_COLS.has(col) || this.NUMERIC_COLS.has(col)) {
+          const na = Number(String(a).replace(/[^0-9.-]/g, ''));
+          const nb = Number(String(b).replace(/[^0-9.-]/g, ''));
+          if (!isNaN(na) && !isNaN(nb)) return na - nb;
+        }
+        if (this.DATE_COLS.has(col)) {
+          const toTs = s => {
+            const m = String(s).match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+            return m ? Date.UTC(Number(m[3]), Number(m[2]) - 1, Number(m[1])) : (Date.parse(s) || 0);
+          };
+          return toTs(a) - toTs(b);
+        }
+        return a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' });
+      });
+
+      const selectedSet = new Set(existingFilter ? existingFilter : uniqueVals);
+      const isSortAsc = st.sort && st.sort.col === col && st.sort.dir === 'asc';
+      const isSortDesc = st.sort && st.sort.col === col && st.sort.dir === 'desc';
+
+      const popup = document.createElement('div');
+      popup.id = 'excelFilterPopup';
+      popup.className = 'xl-popup';
+      popup.innerHTML = `
+        <div class="xl-popup-head">
+          <span class="xl-popup-title">Filter &amp; Sort: ${esc(col)}</span>
+          <button type="button" class="xl-popup-close" data-xl="close" aria-label="Close">×</button>
+        </div>
+        <div class="xl-sort-group">
+          <button type="button" class="xl-sort-btn ${isSortAsc ? 'active' : ''}" data-xl="sort-asc">↑ Ascending</button>
+          <button type="button" class="xl-sort-btn ${isSortDesc ? 'active' : ''}" data-xl="sort-desc">↓ Descending</button>
+        </div>
+        <input type="text" class="xl-popup-search" data-xl="search" placeholder="Search values... / খুঁজুন..." autocomplete="off" />
+        <div class="xl-select-all-row">
+          <label><input type="checkbox" data-xl="select-all" /> <span>Select All</span></label>
+          <span class="xl-val-count" data-xl="match-count">${uniqueVals.length}</span>
+        </div>
+        <div class="xl-val-list" data-xl="list"></div>
+        <div class="xl-popup-foot">
+          <button type="button" class="btn btn-outline btn-sm" data-xl="clear">Clear</button>
+          <div style="display:flex;gap:6px;">
+            <button type="button" class="btn btn-outline btn-sm" data-xl="cancel">Cancel</button>
+            <button type="button" class="btn btn-primary btn-sm" data-xl="apply">Apply</button>
+          </div>
+        </div>
+      `;
+      document.body.appendChild(popup);
+      this.popupEl = popup;
+
+      // Smart viewport-safe positioning
+      const rect = anchorBtn.getBoundingClientRect();
+      const popW = Math.min(276, window.innerWidth - 16);
+      let left = rect.left;
+      if (left + popW > window.innerWidth - 8) left = window.innerWidth - popW - 8;
+      if (left < 8) left = 8;
+      popup.style.left = left + 'px';
+      popup.style.top = (rect.bottom + 4) + 'px';
+      const popRect = popup.getBoundingClientRect();
+      if (popRect.bottom > window.innerHeight - 8) {
+        const aboveTop = rect.top - popRect.height - 4;
+        popup.style.top = Math.max(8, aboveTop) + 'px';
+      }
+
+      const listEl = popup.querySelector('[data-xl="list"]');
+      const searchEl = popup.querySelector('[data-xl="search"]');
+      const selAllEl = popup.querySelector('[data-xl="select-all"]');
+      const matchCountEl = popup.querySelector('[data-xl="match-count"]');
+
+      const renderList = () => {
+        const q = searchEl.value.trim().toLowerCase();
+        const visible = q ? uniqueVals.filter(v => v.toLowerCase().includes(q)) : uniqueVals;
+        matchCountEl.textContent = visible.length;
+        if (!visible.length) {
+          listEl.innerHTML = '<div style="padding:10px;text-align:center;color:var(--muted);font-size:12px;">No matching values</div>';
+          selAllEl.checked = false;
+          selAllEl.indeterminate = false;
+          return;
+        }
+        listEl.innerHTML = visible.map((v, idx) => `
+          <label class="xl-val-item" title="${esc(v)}">
+            <span class="xl-val-item-left">
+              <input type="checkbox" data-val-idx="${idx}" ${selectedSet.has(v) ? 'checked' : ''} />
+              <span class="xl-val-text">${esc(v)}</span>
+            </span>
+            <span class="xl-val-count">${countMap.get(v) || 0}</span>
+          </label>
+        `).join('');
+
+        const syncSelectAll = () => {
+          const checkedCount = visible.filter(v => selectedSet.has(v)).length;
+          selAllEl.checked = checkedCount === visible.length && visible.length > 0;
+          selAllEl.indeterminate = checkedCount > 0 && checkedCount < visible.length;
+        };
+        syncSelectAll();
+
+        listEl.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+          cb.addEventListener('change', () => {
+            const val = visible[Number(cb.dataset.valIdx)];
+            if (cb.checked) selectedSet.add(val);
+            else selectedSet.delete(val);
+            syncSelectAll();
+          });
+        });
+      };
+
+      selAllEl.addEventListener('change', () => {
+        const q = searchEl.value.trim().toLowerCase();
+        const visible = q ? uniqueVals.filter(v => v.toLowerCase().includes(q)) : uniqueVals;
+        visible.forEach(v => {
+          if (selAllEl.checked) selectedSet.add(v);
+          else selectedSet.delete(v);
+        });
+        renderList();
+      });
+
+      searchEl.addEventListener('input', renderList);
+      renderList();
+      setTimeout(() => searchEl.focus(), 20);
+
+      const applySort = dir => {
+        const cur = this.getState(mod);
+        cur.sort = { col, dir };
+        this.setState(mod, cur);
+        this.closePopup();
+        if (typeof onUpdate === 'function') onUpdate();
+      };
+
+      popup.querySelector('[data-xl="sort-asc"]').addEventListener('click', () => applySort('asc'));
+      popup.querySelector('[data-xl="sort-desc"]').addEventListener('click', () => applySort('desc'));
+      popup.querySelector('[data-xl="close"]').addEventListener('click', () => this.closePopup());
+      popup.querySelector('[data-xl="cancel"]').addEventListener('click', () => this.closePopup());
+
+      popup.querySelector('[data-xl="clear"]').addEventListener('click', () => {
+        const cur = this.getState(mod);
+        delete cur.filters[col];
+        if (cur.sort && cur.sort.col === col) cur.sort = null;
+        this.setState(mod, cur);
+        this.closePopup();
+        if (typeof onUpdate === 'function') onUpdate();
+      });
+
+      popup.querySelector('[data-xl="apply"]').addEventListener('click', () => {
+        const cur = this.getState(mod);
+        if (selectedSet.size === uniqueVals.length) {
+          delete cur.filters[col];
+        } else {
+          cur.filters[col] = Array.from(selectedSet);
+        }
+        this.setState(mod, cur);
+        this.closePopup();
+        if (typeof onUpdate === 'function') onUpdate();
+      });
+
+      this.outsideHandler = ev => {
+        if (this.popupEl && !this.popupEl.contains(ev.target) && !anchorBtn.contains(ev.target)) {
+          this.closePopup();
+        }
+      };
+      this.escHandler = ev => { if (ev.key === 'Escape') this.closePopup(); };
+      setTimeout(() => {
+        document.addEventListener('mousedown', this.outsideHandler);
+        document.addEventListener('keydown', this.escHandler);
+      }, 0);
+    }
+  };
+
   async function renderCrudModule(mod, filters = {}) {
+    ExcelTableEngine.closePopup();
     const def = MODULE_DEFS[mod];
     $('#pageTitle').textContent = def.title;
     const res = await callBackend('apiGetRecords', mod, filters);
@@ -3130,7 +3589,7 @@
       ${compliancePackHtml}
       <div class="card">
         <div class="card-header">
-          <span class="card-title">${esc(def.title)} (${State.records.length})</span>
+          <span class="card-title" id="crudCardTitle">${esc(def.title)} (${State.records.length})</span>
           <button id="addNewBtn" class="btn btn-primary">+ Add New Record</button>
         </div>
         <div class="filter-bar">
@@ -3143,35 +3602,165 @@
           <div class="form-group"><label>To Date</label><input id="modEnd" type="date" class="form-control" value="${esc(filters.endDate || '')}" /></div>
           <button id="modFilterBtn" class="btn btn-outline">Filter</button>
         </div>
+        <div id="xlSummaryBar" class="xl-summary-bar"></div>
         <div class="table-wrap">
           <table>
-            <thead><tr>${def.columns.map(c => `<th>${esc(c)}</th>`).join('')}<th>Actions</th></tr></thead>
-            <tbody>
-              ${State.records.length ? State.records.map(r => `
-                <tr>
-                  ${def.columns.map(c => {
-                    let v = r[c];
-                    if (['Amount','BudgetAmount','UtilizedAmount','BookBalance','BankStatementBalance','Difference'].includes(c)) return `<td class="text-right"><b>${fmtMoney(v)}</b></td>`;
-                    if (c === 'RecordStatus') return `<td><span class="badge badge-${String(v||'active').toLowerCase()}">${esc(v)}</span></td>`;
-                    if (c === 'DocumentURL' && v) return `<td><a href="${esc(v)}" target="_blank">View File</a></td>`;
-                    if (c === 'Date' || c === 'IssueDate' || c === 'ExpiryDate') return `<td>${esc(formatDisplayDate(v))}</td>`;
-                    return `<td>${esc(v)}</td>`;
-                  }).join('')}
-                  <td>
-                    ${def.pdfType === 'receipt' ? `<button class="btn btn-success btn-sm act-pdf-rcpt" data-id="${esc(r.TransactionID)}" title="Download Vector OCR Receipt PDF">Receipt PDF</button>` : ''}
-                    ${def.pdfType === 'voucher' ? `<button class="btn btn-purple btn-sm act-pdf-vch" data-id="${esc(r.TransactionID)}" title="Download Vector OCR Voucher PDF">Voucher PDF</button>` : ''}
-                    ${r.IsAutoSynced ? '<span style="font-size:11px;color:var(--muted);">Auto-Synced</span>' : `
-                      <button class="btn btn-outline btn-sm act-edit" data-id="${esc(r.TransactionID)}">Edit</button>
-                      <button class="btn btn-warning btn-sm act-rev" data-id="${esc(r.TransactionID)}">Reverse</button>
-                      ${State.user.Role === 'Admin' ? `<button class="btn btn-danger btn-sm act-del" data-id="${esc(r.TransactionID)}">Delete</button>` : ''}
-                    `}
-                  </td>
-                </tr>`).join('') : `<tr><td colspan="${def.columns.length + 1}" style="text-align:center;color:var(--muted);">No records found.</td></tr>`}
-            </tbody>
+            <thead id="crudTableHead"></thead>
+            <tbody id="crudTableBody"></tbody>
+            <tfoot id="crudTableFoot"></tfoot>
           </table>
         </div>
       </div>
     `;
+
+    const moneyColsInMod = def.columns.filter(c => ExcelTableEngine.MONEY_COLS.has(c));
+    const hasStatusCol = def.columns.includes('RecordStatus') || State.records.some(r => r && r.RecordStatus);
+
+    const renderExcelTable = () => {
+      const st = ExcelTableEngine.getState(mod);
+      const rows = ExcelTableEngine.apply(mod, State.records);
+      const totalLoaded = State.records.length;
+      const shownCount = rows.length;
+      const activeRows = hasStatusCol
+        ? rows.filter(r => String(r.RecordStatus || 'Active').toLowerCase() === 'active')
+        : rows;
+      const activeCount = activeRows.length;
+
+      const sumCol = (list, col) => list.reduce((acc, r) => acc + (Number(r[col]) || 0), 0);
+
+      // Update Card Title count
+      const titleEl = $('#crudCardTitle');
+      if (titleEl) {
+        titleEl.textContent = shownCount === totalLoaded
+          ? `${def.title} (${totalLoaded})`
+          : `${def.title} (${shownCount} / ${totalLoaded})`;
+      }
+
+      // Render Summary Bar (Live Total Calculation + Active Only Total + Reset Sort/Filter)
+      const isActiveState = ExcelTableEngine.hasActiveState(mod);
+      const filterKeys = Object.keys(st.filters || {});
+      const pills = [];
+      if (st.sort) pills.push(`<span class="xl-active-pill">Sort: ${esc(st.sort.col)} ${st.sort.dir === 'asc' ? '↑' : '↓'}</span>`);
+      filterKeys.forEach(fk => {
+        const cnt = Array.isArray(st.filters[fk]) ? st.filters[fk].length : 0;
+        pills.push(`<span class="xl-active-pill">Filter: ${esc(fk)} (${cnt})</span>`);
+      });
+
+      const metricsHtml = [
+        `<span class="xl-metric">Records: <strong>${shownCount}</strong>${shownCount !== totalLoaded ? ` / ${totalLoaded}` : ''}</span>`,
+        ...moneyColsInMod.map(mc => {
+          const allSum = sumCol(rows, mc);
+          const actSum = sumCol(activeRows, mc);
+          const label = mc === 'Amount' ? 'Total Amount' : mc;
+          let html = `<span class="xl-metric">${esc(label)}: <strong>${fmtMoney(allSum)}</strong></span>`;
+          if (hasStatusCol && mc === 'Amount') {
+            html += `<span class="xl-metric xl-active-total">Active Only (${activeCount}): <strong>${fmtMoney(actSum)}</strong></span>`;
+          }
+          return html;
+        })
+      ].join('');
+
+      $('#xlSummaryBar').innerHTML = `
+        <div class="xl-summary-metrics">${metricsHtml}</div>
+        <div class="xl-summary-controls">
+          ${pills.join('')}
+          <button type="button" id="xlResetBtn" class="xl-reset-btn ${isActiveState ? 'has-active' : ''}" ${isActiveState ? '' : 'disabled'}>↺ Reset Sort / Filter</button>
+        </div>
+      `;
+
+      $('#xlResetBtn').addEventListener('click', () => {
+        ExcelTableEngine.resetModule(mod);
+        renderExcelTable();
+        toast('Sort & Filter reset for ' + mod, 'info');
+      });
+
+      // Render <thead> with Excel-style ▼ button on EVERY column
+      $('#crudTableHead').innerHTML = `
+        <tr>
+          ${def.columns.map(c => {
+            const isMoney = ExcelTableEngine.MONEY_COLS.has(c);
+            const isSorted = st.sort && st.sort.col === c;
+            const isFiltered = Array.isArray(st.filters[c]);
+            const cls = [isSorted ? 'xl-sorted' : '', isFiltered ? 'xl-filtered' : ''].filter(Boolean).join(' ');
+            const arrow = isSorted ? (st.sort.dir === 'asc' ? '▲' : '▼') : '▼';
+            return `<th class="${isMoney ? 'text-right' : ''}">
+              <div class="xl-th-inner ${isMoney ? 'xl-th-right' : ''}">
+                <span class="xl-th-label">${esc(c)}</span>
+                <button type="button" class="xl-filter-btn ${cls}" data-xl-col="${esc(c)}" title="Sort &amp; Filter ${esc(c)}">${arrow}</button>
+              </div>
+            </th>`;
+          }).join('')}
+          <th>Actions</th>
+        </tr>
+      `;
+
+      $('#crudTableHead').querySelectorAll('.xl-filter-btn').forEach(btn => {
+        btn.addEventListener('click', ev => {
+          ev.stopPropagation();
+          ExcelTableEngine.openPopup(mod, btn.dataset.xlCol, btn, renderExcelTable);
+        });
+      });
+
+      // Render <tbody>
+      $('#crudTableBody').innerHTML = rows.length ? rows.map(r => `
+        <tr>
+          ${def.columns.map(c => {
+            let v = r[c];
+            if (ExcelTableEngine.MONEY_COLS.has(c)) return `<td class="text-right"><b>${fmtMoney(v)}</b></td>`;
+            if (c === 'RecordStatus') return `<td><span class="badge badge-${String(v || 'active').toLowerCase()}">${esc(v)}</span></td>`;
+            if (c === 'DocumentURL' && v) return `<td><a href="${esc(v)}" target="_blank">View File</a></td>`;
+            if (ExcelTableEngine.DATE_COLS.has(c)) return `<td>${esc(formatDisplayDate(v))}</td>`;
+            return `<td>${esc(v)}</td>`;
+          }).join('')}
+          <td>
+            ${def.pdfType === 'receipt' ? `<button class="btn btn-success btn-sm act-pdf-rcpt" data-id="${esc(r.TransactionID)}" title="Download Vector OCR Receipt PDF">Receipt PDF</button>` : ''}
+            ${def.pdfType === 'voucher' ? `<button class="btn btn-purple btn-sm act-pdf-vch" data-id="${esc(r.TransactionID)}" title="Download Vector OCR Voucher PDF">Voucher PDF</button>` : ''}
+            ${r.IsAutoSynced ? '<span style="font-size:11px;color:var(--muted);">Auto-Synced</span>' : `
+              <button class="btn btn-outline btn-sm act-edit" data-id="${esc(r.TransactionID)}">Edit</button>
+              <button class="btn btn-warning btn-sm act-rev" data-id="${esc(r.TransactionID)}">Reverse</button>
+              ${State.user.Role === 'Admin' ? `<button class="btn btn-danger btn-sm act-del" data-id="${esc(r.TransactionID)}">Delete</button>` : ''}
+            `}
+          </td>
+        </tr>`).join('') : `<tr><td colspan="${def.columns.length + 1}" style="text-align:center;color:var(--muted);">No records found${isActiveState ? ' matching active column filters' : ''}.</td></tr>`;
+
+      // Render <tfoot> Live Total Row (+ Active Only Total row when applicable)
+      const buildFootRow = (rowClass, labelText, list) => `
+        <tr class="${rowClass}">
+          ${def.columns.map((c, idx) => {
+            if (ExcelTableEngine.MONEY_COLS.has(c)) {
+              return `<td class="text-right">${fmtMoney(sumCol(list, c))}</td>`;
+            }
+            if (idx === 0) return `<td>${esc(labelText)}</td>`;
+            return `<td></td>`;
+          }).join('')}
+          <td></td>
+        </tr>
+      `;
+
+      let footHtml = buildFootRow('xl-total-row', `TOTAL (${shownCount} ${shownCount === 1 ? 'row' : 'rows'})`, rows);
+      if (hasStatusCol && moneyColsInMod.length > 0 && activeCount !== shownCount) {
+        footHtml += buildFootRow('xl-active-row', `ACTIVE ONLY (${activeCount} active)`, activeRows);
+      }
+      $('#crudTableFoot').innerHTML = footHtml;
+
+      // Re-bind row action buttons
+      $('#crudTableBody').querySelectorAll('.act-pdf-rcpt').forEach(b => b.addEventListener('click', () => {
+        const rec = State.records.find(x => x.TransactionID === b.dataset.id);
+        if (rec) VectorPDF.generateReceipt(rec, mod);
+      }));
+      $('#crudTableBody').querySelectorAll('.act-pdf-vch').forEach(b => b.addEventListener('click', () => {
+        const rec = State.records.find(x => x.TransactionID === b.dataset.id);
+        if (rec) VectorPDF.generateVoucher(rec);
+      }));
+      $('#crudTableBody').querySelectorAll('.act-edit').forEach(b => b.addEventListener('click', () => {
+        const rec = State.records.find(x => x.TransactionID === b.dataset.id);
+        if (rec) openRecordForm(mod, rec);
+      }));
+      $('#crudTableBody').querySelectorAll('.act-rev').forEach(b => b.addEventListener('click', () => openAuditActionModal(mod, b.dataset.id, 'Reverse')));
+      $('#crudTableBody').querySelectorAll('.act-del').forEach(b => b.addEventListener('click', () => openAuditActionModal(mod, b.dataset.id, 'Delete')));
+    };
+
+    renderExcelTable();
 
     BilingualEngine.attachAll($('#mainContent'));
     if (mod === 'Compliance12AB80G') {
@@ -3189,20 +3778,6 @@
       startDate: $('#modStart').value,
       endDate: $('#modEnd').value
     }));
-    $('#mainContent').querySelectorAll('.act-pdf-rcpt').forEach(b => b.addEventListener('click', () => {
-      const rec = State.records.find(x => x.TransactionID === b.dataset.id);
-      if (rec) VectorPDF.generateReceipt(rec, mod);
-    }));
-    $('#mainContent').querySelectorAll('.act-pdf-vch').forEach(b => b.addEventListener('click', () => {
-      const rec = State.records.find(x => x.TransactionID === b.dataset.id);
-      if (rec) VectorPDF.generateVoucher(rec);
-    }));
-    $('#mainContent').querySelectorAll('.act-edit').forEach(b => b.addEventListener('click', () => {
-      const rec = State.records.find(x => x.TransactionID === b.dataset.id);
-      if (rec) openRecordForm(mod, rec);
-    }));
-    $('#mainContent').querySelectorAll('.act-rev').forEach(b => b.addEventListener('click', () => openAuditActionModal(mod, b.dataset.id, 'Reverse')));
-    $('#mainContent').querySelectorAll('.act-del').forEach(b => b.addEventListener('click', () => openAuditActionModal(mod, b.dataset.id, 'Delete')));
   }
 
   function openRecordForm(mod, existing) {

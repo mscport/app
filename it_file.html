@@ -245,6 +245,13 @@
       font-size: 9.5px; font-weight: 700; padding: 2px 6px; border-radius: 99px;
       background: #dcfce7; color: #166534; white-space: nowrap; flex-shrink: 0;
     }
+    .db-sug-header.map-hdr { color: #0f766e; background: #f0fdfa; border-top: 1px solid #ccfbf1; border-bottom: 1px solid #ccfbf1; }
+    .db-sug-header.api-hdr { color: #6d28d9; background: #f5f3ff; border-top: 1px solid #ede9fe; border-bottom: 1px solid #ede9fe; }
+    .db-sug-badge.map-badge { background: #ccfbf1; color: #115e59; }
+    .db-sug-badge.phonetic-badge { background: #fef3c7; color: #92400e; }
+    .db-sug-badge.google-badge { background: #dbeafe; color: #1d4ed8; }
+    .db-sug-sub { display: block; font-size: 10.5px; color: #64748b; font-weight: 500; margin-top: 1px; }
+    .db-sug-loading { padding: 6px 10px; font-size: 11.5px; color: #64748b; font-style: italic; }
 
     /* Attachment Camera + Crop & Rotate UI */
     .att-actions-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 4px; }
@@ -1077,7 +1084,156 @@
   /* ==========================================================================
    * 3. ENRICHED COMPLETE EN <-> BN MAPPING & PHONETIC + MULTI-API ENGINE
    * ========================================================================== */
-  const FULL_EN_TO_BN_DICT = {
+  // Fields treated strictly as Proper Person Names (Phonetic Transliteration ONLY — never semantic translation)
+  const NAME_FIELD_NAMES = new Set([
+    'DonorName', 'MemberName', 'PayeeName', 'ApprovedBy',
+    'Coordinator', 'GrantorName', 'VendorName', 'FullName'
+  ]);
+  // Fields enabled for Live Map Location Autocomplete API
+  const ADDRESS_FIELD_NAMES = new Set([
+    'DonorAddress', 'MemberAddress', 'ClubAddress', 'Venue', 'Location'
+  ]);
+  function isNameField(el) {
+    return !!(el && el.name && NAME_FIELD_NAMES.has(el.name));
+  }
+  function isAddressField(el) {
+    return !!(el && el.name && ADDRESS_FIELD_NAMES.has(el.name));
+  }
+
+  // Dedicated Bengali Names, Surnames & Honorifics Map (Prevents English meaning collisions like Dam -> বাঁধ)
+  const BENGALI_NAME_DICT = {
+    // --- Honorifics & Prefixes ---
+    'sri': 'শ্রী', 'sree': 'শ্রী', 'shri': 'শ্রী', 'smt': 'শ্রীমতী', 'srimati': 'শ্রীমতী',
+    'late': 'স্বর্গীয়', 'dr': 'ডাঃ', 'prof': 'অধ্যাপক', 'md': 'মোঃ', 'sk': 'শেখ', 'mohammad': 'মোহাম্মদ', 'mohammed': 'মোহাম্মদ',
+    'kumar': 'কুমার', 'chandra': 'চন্দ্র', 'prasad': 'প্রসাদ', 'narayan': 'নারায়ণ', 'ranjan': 'রঞ্জন', 'bhushan': 'ভূষণ',
+    'lal': 'লাল', 'mohon': 'মোহন', 'mohan': 'মোহন', 'nath': 'নাথ', 'pada': 'পদ', 'devi': 'দেবী', 'rani': 'রানী', 'bala': 'বালা',
+
+    // --- Comprehensive Bengali Surnames (West Bengal, North 24 Parganas, Basirhat & Common Indian) ---
+    'dam': 'দাম', 'mondal': 'মণ্ডল', 'mandal': 'মণ্ডল', 'mandol': 'মণ্ডল', 'mondol': 'মণ্ডল',
+    'ghosh': 'ঘোষ', 'ghose': 'ঘোষ', 'ghoshal': 'ঘোষাল', 'bose': 'বসু', 'basu': 'বসু',
+    'das': 'দাস', 'dass': 'দাস', 'dasgupta': 'দাসগুপ্ত', 'dey': 'দে', 'de': 'দে', 'deb': 'দেব', 'dev': 'দেব',
+    'roy': 'রায়', 'ray': 'রায়', 'roychoudhury': 'রায়চৌধুরী', 'raychoudhury': 'রায়চৌধুরী', 'roychowdhury': 'রায়চৌধুরী',
+    'sen': 'সেন', 'sengupta': 'সেনগুপ্ত', 'senapati': 'সেনাপতি', 'saha': 'সাহা', 'sahu': 'সাহু',
+    'dutta': 'দত্ত', 'datta': 'দত্ত', 'pal': 'পাল', 'paul': 'পাল', 'palit': 'পালিত', 'mitra': 'মিত্র', 'moitra': 'মৈত্র', 'maitra': 'মৈত্র',
+    'mukherjee': 'মুখার্জী', 'mukherji': 'মুখার্জী', 'mukhopadhyay': 'মুখোপাধ্যায়',
+    'banerjee': 'ব্যানার্জী', 'banerji': 'ব্যানার্জী', 'bandyopadhyay': 'বন্দ্যোপাধ্যায়',
+    'chatterjee': 'চ্যাটার্জী', 'chatterji': 'চ্যাটার্জী', 'chattopadhyay': 'চট্টোপাধ্যায়', 'chattaraj': 'চট্টরাজ',
+    'ganguly': 'গাঙ্গুলী', 'ganguli': 'গাঙ্গুলী', 'gangopadhyay': 'গঙ্গোপাধ্যায়',
+    'bhattacharya': 'ভট্টাচার্য', 'bhattacharjee': 'ভট্টাচার্য', 'bhattacharyya': 'ভট্টাচার্য', 'bhatta': 'ভট্ট',
+    'chakraborty': 'চক্রবর্তী', 'chakrabarti': 'চক্রবর্তী', 'chakravorty': 'চক্রবর্তী', 'chakladar': 'চাকলাদার',
+    'majumdar': 'মজুমদার', 'mazumdar': 'মজুমদার', 'majumder': 'মজুমদার', 'mazumder': 'মজুমদার',
+    'biswas': 'বিশ্বাস', 'sarkar': 'সরকার', 'sarker': 'সরকার', 'sarkhel': 'সরখেল',
+    'halder': 'হালদার', 'haldar': 'হালদার', 'howlader': 'হাওলাদার', 'naskar': 'নস্কর',
+    'pramanik': 'প্রামাণিক', 'pramanick': 'প্রামাণিক', 'karmakar': 'কর্মকার', 'karmoker': 'কর্মকার',
+    'kundu': 'কুণ্ডু', 'jana': 'জানা', 'maity': 'মাইতি', 'maiti': 'মাইতি', 'bera': 'বেরা', 'patra': 'পাত্র',
+    'hazra': 'হাজরা', 'majhi': 'মাঝি', 'maji': 'মাজি', 'mazi': 'মাঝি', 'mahato': 'মাহাতো', 'mahata': 'মাহাতো',
+    'bhowmik': 'ভৌমিক', 'bhowmick': 'ভৌমিক', 'bhowmic': 'ভৌমিক', 'guha': 'গুহ', 'gupta': 'গুপ্ত',
+    'kar': 'কর', 'nag': 'নাগ', 'sil': 'শীল', 'shil': 'শীল', 'seal': 'শীল', 'sadhukhan': 'সাধুখাঁ', 'sadhu': 'সাধু',
+    'adhikary': 'অধিকারী', 'adhikari': 'অধিকারী', 'barman': 'বর্মণ', 'burman': 'বর্মণ', 'baidya': 'বৈদ্য', 'vaidya': 'বৈদ্য',
+    'banik': 'বণিক', 'barik': 'বারিক', 'bar': 'বার', 'baral': 'বড়াল', 'bardhan': 'বর্ধন', 'basak': 'বসাক',
+    'bhadra': 'ভদ্র', 'bhaduri': 'ভাদুড়ী', 'bag': 'বাগ', 'bagchi': 'বাগচী', 'bairagi': 'বৈরাগী', 'bakshi': 'বক্সী', 'baksi': 'বক্সী',
+    'ballav': 'বল্লভ', 'bhunia': 'ভূঁইয়া', 'bhuiya': 'ভূঁইয়া', 'brahma': 'ব্রহ্ম', 'byapari': 'ব্যাপারী',
+    'chaki': 'চাকী', 'chanda': 'চন্দ', 'choudhury': 'চৌধুরী', 'chowdhury': 'চৌধুরী', 'choudhuri': 'চৌধুরী',
+    'daw': 'দাঁ', 'debnath': 'দেবনাথ', 'debbarma': 'দেববর্মা', 'debsarma': 'দেবশর্মা', 'dewan': 'দেওয়ান',
+    'dhali': 'ঢালী', 'dhar': 'ধর', 'dinda': 'দিন্দা', 'dolui': 'দলুই', 'gain': 'গায়েন', 'gayen': 'গায়েন',
+    'garai': 'গরাই', 'gorai': 'গরাই', 'ghatak': 'ঘটক', 'ghorai': 'ঘড়াই', 'ghorui': 'ঘরুই', 'giri': 'গিরি',
+    'goswami': 'গোস্বামী', 'guchhait': 'গুছাইত', 'hansda': 'হাঁসদা', 'hembrom': 'হেমব্রম', 'joardar': 'জোয়ারদার',
+    'kayal': 'কয়াল', 'koyal': 'কয়াল', 'khamaru': 'খামারু', 'khamrui': 'খামরুই', 'koley': 'কোলে', 'konar': 'কোনার',
+    'laha': 'লাহা', 'lahiri': 'লাহিড়ী', 'laskar': 'লস্কর', 'lashkar': 'লস্কর', 'mahajan': 'মহাজন', 'mahapatra': 'মহাপাত্র',
+    'makhal': 'মাখাল', 'malakar': 'মালাকার', 'mali': 'মালী', 'mallick': 'মল্লিক', 'malik': 'মালিক', 'mandi': 'মাণ্ডি',
+    'manna': 'মান্না', 'medda': 'মেদ্দা', 'midya': 'মিদ্যা', 'mistri': 'মিস্ত্রী', 'mistry': 'মিস্ত্রী', 'modak': 'মোদক',
+    'mridha': 'মৃধা', 'mudi': 'মুদি', 'munshi': 'মুন্সী', 'murmu': 'মুর্মু', 'nandi': 'নন্দী', 'nandy': 'নন্দী',
+    'nayak': 'নায়েক', 'nayek': 'নায়েক', 'neogi': 'নিয়োগী', 'niyogi': 'নিয়োগী', 'ojha': 'ওঝা', 'oraon': 'ওরাওঁ',
+    'pachal': 'পাঁচাল', 'paik': 'পাইক', 'pain': 'পাইন', 'pakhira': 'পাখিরা', 'panda': 'পণ্ডা', 'panja': 'পাঁজা',
+    'parui': 'পারুই', 'pathak': 'পাঠক', 'poddar': 'পোদ্দার', 'pradhan': 'প্রধান', 'purkait': 'পুরকাইত', 'purohit': 'পুরোহিত',
+    'rakshit': 'রক্ষিত', 'rakhit': 'রক্ষিত', 'rana': 'রানা', 'raptan': 'রপ্তান', 'rudra': 'রুদ্র',
+    'sain': 'সাঁই', 'samaddar': 'সমাদ্দার', 'samanta': 'সামন্ত', 'santra': 'সাঁতরা', 'sanyal': 'সান্যাল',
+    'sardar': 'সর্দার', 'sarder': 'সর্দার', 'saren': 'সোরেন', 'soren': 'সোরেন', 'sasmal': 'শাসমল',
+    'sett': 'শেঠ', 'seth': 'শেঠ', 'shaw': 'সাউ', 'shee': 'শী', 'sheet': 'শীট', 'shome': 'সোম', 'som': 'সোম',
+    'sikdar': 'সিকদার', 'sikder': 'সিকদার', 'singha': 'সিংহ', 'sinha': 'সিনহা', 'singh': 'সিং', 'sur': 'সুর',
+    'swarnakar': 'স্বর্ণকার', 'talukdar': 'তালুকদার', 'tarafdar': 'তরফদার', 'tarafder': 'তরফদার', 'thakur': 'ঠাকুর',
+    'tiwari': 'তিওয়ারী', 'tewari': 'তিওয়ারী', 'tripathi': 'ত্রিপাঠী', 'tudu': 'টুডু', 'upadhyay': 'উপাধ্যায়',
+    'sharma': 'শর্মা', 'sarma': 'শর্মা', 'mishra': 'মিশ্র', 'misra': 'মিশ্র', 'adhya': 'আঢ্য',
+    'khan': 'খান', 'sheikh': 'শেখ', 'shaikh': 'শেখ', 'molla': 'মোল্লা', 'mollah': 'মোল্লা', 'gazi': 'গাজী', 'kazi': 'কাজী',
+    'ali': 'আলী', 'islam': 'ইসলাম', 'rahman': 'রহমান', 'hossain': 'হোসেন', 'hussain': 'হোসেন', 'mir': 'মীর', 'mirza': 'মির্জা',
+    'khatun': 'খাতুন', 'begum': 'বেগম', 'bibi': 'বিবি', 'siddiqui': 'সিদ্দিকী', 'ansari': 'আনসারী', 'ahmed': 'আহমেদ', 'ahamed': 'আহমেদ',
+
+    // --- Comprehensive Bengali Male & Female First Names ---
+    'utpal': 'উৎপল', 'samiran': 'সমীরণ', 'tripurari': 'ত্রিপুরারি', 'champa': 'চম্পা', 'sayan': 'সায়ন',
+    'subhajit': 'শুভজিৎ', 'suvojit': 'শুভজিৎ', 'subham': 'শুভম', 'shuvam': 'শুভম', 'shuvo': 'শুভ', 'subhankar': 'শুভঙ্কর',
+    'souvik': 'সৌভিক', 'soumya': 'সৌম্য', 'saumya': 'সৌম্য', 'sourav': 'সৌরভ', 'saurav': 'সৌরভ',
+    'soumen': 'সৌমেন', 'saumen': 'সৌমেন', 'soumendra': 'সৌমেন্দ্র', 'soumitra': 'সৌমিত্র', 'sujoy': 'সুজয়', 'sujay': 'সুজয়',
+    'sujit': 'সুজিৎ', 'suman': 'সুমন', 'sumanta': 'সুমন্ত', 'sumit': 'সুমিত', 'sunil': 'সুনীল', 'surajit': 'সুরজিৎ',
+    'susanta': 'সুশান্ত', 'sushanta': 'সুশান্ত', 'subrata': 'সুব্রত', 'subir': 'সুবীর', 'subhash': 'সুভাষ', 'subhas': 'সুভাষ',
+    'subhasis': 'শুভাশিস', 'subhro': 'শুভ্র', 'subodh': 'সুবোধ', 'subal': 'সুবল', 'sudip': 'সুদীপ', 'sudipta': 'সুদীপ্ত',
+    'sudarshan': 'সুদর্শন', 'sudhangshu': 'সুধাংশু', 'sudhir': 'সুধীর', 'sukanta': 'সুকান্ত', 'sukumar': 'সুকুমার',
+    'sagar': 'সাগর', 'saikat': 'সৈকত', 'sanjay': 'সঞ্জয়', 'sanjib': 'সঞ্জীব', 'sanjit': 'সঞ্জিৎ', 'sandip': 'সন্দীপ',
+    'sankar': 'শঙ্কর', 'shankar': 'শঙ্কর', 'santanu': 'শান্তনু', 'santosh': 'সন্তোষ', 'sanatan': 'সনাতন', 'santo': 'শান্ত', 'shanto': 'শান্ত',
+    'satyajit': 'সত্যজিৎ', 'satyen': 'সত্যেন', 'samar': 'সমর', 'samaresh': 'সমরেশ', 'sambhu': 'শম্ভু', 'shambhu': 'শম্ভু',
+    'saroj': 'সরোজ', 'sasanka': 'শশাঙ্ক', 'somnath': 'সোমনাথ', 'somdev': 'সোমদেব', 'sovan': 'শোভন', 'shovan': 'শোভন',
+    'shyam': 'শ্যাম', 'shyamal': 'শ্যামল', 'shib': 'শিব', 'shibu': 'শিবু', 'shibaji': 'শিবাজী', 'siddhartha': 'সিদ্ধার্থ',
+    'snehasis': 'স্নেহাশিস', 'srikanta': 'শ্রীকান্ত', 'srimanta': 'শ্রীমন্ত', 'sundar': 'সুন্দর', 'sunirmal': 'সুনির্মল',
+    'supratim': 'সুপ্রতিম', 'suprobhat': 'সুপ্রভাত', 'supriyo': 'সুপ্রিয়', 'suraj': 'সুরজ', 'suresh': 'সুরেশ', 'surya': 'সূর্য',
+    'sushil': 'সুশীল', 'suvendu': 'শুভেন্দু', 'subhendu': 'শুভেন্দু', 'swadesh': 'স্বদেশ', 'swapan': 'স্বপন', 'swarup': 'স্বরূপ',
+    'tapas': 'তাপস', 'tarun': 'তরুণ', 'tapan': 'তপন', 'tanmoy': 'তন্ময়', 'tirtha': 'তীর্থ', 'tirthankar': 'তীর্থঙ্কর',
+    'tridib': 'ত্রিদিব', 'tuhin': 'তুহিন', 'tushar': 'তুষার', 'biswajit': 'বিশ্বজিৎ', 'bikash': 'বিকাশ', 'biplab': 'বিপ্লব',
+    'bapi': 'বাপি', 'bappa': 'বাপ্পা', 'babai': 'বাবাই', 'bablu': 'বাবলু', 'barun': 'বরুণ', 'basudeb': 'বাসুদেব',
+    'baidyanath': 'বৈদ্যনাথ', 'bhabesh': 'ভবেশ', 'bhaskar': 'ভাস্কর', 'bholanath': 'ভোলানাথ', 'bhupen': 'ভূপেন', 'bhupendra': 'ভূপেন্দ্র',
+    'bijoy': 'বিজয়', 'bimal': 'বিমল', 'binoy': 'বিনয়', 'birendra': 'বীরেন্দ্র', 'arindam': 'অরিন্দম', 'arnab': 'অর্ণব',
+    'anirban': 'অনির্বাণ', 'ankit': 'অঙ্কিত', 'ananya': 'অনন্যা', 'anup': 'অনুপ', 'animesh': 'অনিমেষ', 'ananta': 'অনন্ত',
+    'abhishek': 'অভিষেক', 'abhijit': 'অভিজিৎ', 'abhay': 'অভয়', 'abhoy': 'অভয়', 'ajoy': 'অজয়', 'ajit': 'অজিৎ',
+    'akash': 'আকাশ', 'alok': 'অলোক', 'aloke': 'অলোক', 'amal': 'অমল', 'amarendra': 'অমরেন্দ্র', 'amit': 'অমিত', 'amulya': 'অমূল্য',
+    'ananda': 'আনন্দ', 'anil': 'অনিল', 'anjan': 'অঞ্জন', 'arabinda': 'অরবিন্দ', 'arjun': 'অর্জুন', 'arun': 'অরুণ', 'arup': 'অরূপ',
+    'ashim': 'অসীম', 'ashis': 'আশিস', 'asish': 'আশিস', 'ashok': 'অশোক', 'ashutosh': 'আশুতোষ', 'asit': 'অসিত', 'atanu': 'অতনু',
+    'chaitanya': 'চৈতন্য', 'chandan': 'চন্দন', 'chitta': 'চিত্ত', 'debashis': 'দেবাশিস', 'debabrata': 'দেবব্রত', 'debendra': 'দেবেন্দ্র', 'debu': 'দেবু',
+    'deepak': 'দীপক', 'dipak': 'দীপক', 'dipankar': 'দীপঙ্কর', 'dipen': 'দীপেন', 'dilip': 'দিলীপ', 'dinabandhu': 'দীনবন্ধু',
+    'dinesh': 'দীনেশ', 'dulal': 'দুলাল', 'ganesh': 'গণেশ', 'gautam': 'গৌতম', 'gobinda': 'গোবিন্দ', 'gopal': 'গোপাল',
+    'gour': 'গৌর', 'gourab': 'গৌরব', 'gouranga': 'গৌরাঙ্গ', 'haradhan': 'হারাধন', 'hari': 'হরি', 'haripada': 'হরিপদ',
+    'hemanta': 'হেমন্ত', 'himadri': 'হিমাদ্রি', 'indrajit': 'ইন্দ্রজিৎ', 'indranil': 'ইন্দ্রনীল', 'jagadish': 'জগদীশ',
+    'jayanta': 'জয়ন্ত', 'jiban': 'জীবন', 'joy': 'জয়', 'joydeep': 'জয়দীপ', 'kalyan': 'কল্যাণ', 'kamal': 'কমল', 'kanai': 'কানাই',
+    'kartick': 'কার্তিক', 'kaushik': 'কৌশিক', 'keshab': 'কেশব', 'khokon': 'খোকন', 'kiran': 'কিরণ', 'kishore': 'কিশোর',
+    'krishna': 'কৃষ্ণ', 'kunal': 'কুণাল', 'lakshman': 'লক্ষ্মণ', 'madan': 'মদন', 'madhab': 'মাধব', 'manas': 'মানস', 'manik': 'মানিক',
+    'manoj': 'মনোজ', 'manoranjan': 'মনোরঞ্জন', 'milan': 'মিলন', 'mithun': 'মিঠুন', 'mrinal': 'মৃণাল', 'narottam': 'নরোত্তম',
+    'nikhil': 'নিখিল', 'nimai': 'নিমাই', 'nirmal': 'নির্মল', 'nitai': 'নিতাই', 'nitish': 'নিতীশ', 'nityananda': 'নিত্যানন্দ',
+    'pabitra': 'পবিত্র', 'pallab': 'পল্লব', 'pankaj': 'পঙ্কজ', 'paresh': 'পরেশ', 'parimal': 'পরিমল', 'paritosh': 'পরিতোষ',
+    'partha': 'পার্থ', 'pijush': 'পীযূষ', 'piyush': 'পীযূষ', 'prabhat': 'প্রভাত', 'prabir': 'প্রবীর', 'pradip': 'প্রদীপ',
+    'pradyut': 'প্রদ্যুৎ', 'prodyut': 'প্রদ্যুৎ', 'prakash': 'প্রকাশ', 'pranab': 'প্রণব', 'prasenjit': 'প্রসেনজিৎ', 'prosenjit': 'প্রসেনজিৎ',
+    'prasanta': 'প্রশান্ত', 'pratap': 'প্রতাপ', 'pritam': 'প্রীতম', 'rabi': 'রবি', 'rabindra': 'রবীন্দ্র', 'rahul': 'রাহুল',
+    'raja': 'রাজা', 'rajat': 'রজত', 'rajesh': 'রাজেশ', 'rajib': 'রাজীব', 'rakesh': 'রাকেশ', 'ram': 'রাম', 'ramesh': 'রমেশ',
+    'ranajit': 'রণজিৎ', 'ranjit': 'রঞ্জিত', 'ratan': 'রতন', 'rohan': 'রোহন', 'rohit': 'রোহিত', 'rupam': 'রূপম',
+    'uday': 'উদয়', 'ujjwal': 'উজ্জ্বল', 'upendra': 'উপেন্দ্র', 'uttam': 'উত্তম', 'vikram': 'বিক্রম', 'vivek': 'বিবেক',
+    // Muslim First Names (West Bengal)
+    'abdul': 'আব্দুল', 'aminul': 'আমিনুল', 'anwar': 'আনোয়ার', 'ashraful': 'আশরাফুল', 'azizul': 'আজিজুল', 'faruk': 'ফারুক',
+    'habibur': 'হাবিবুর', 'hasan': 'হাসান', 'ibrahim': 'ইব্রাহিম', 'jahangir': 'জাহাঙ্গীর', 'kamrul': 'কামরুল', 'masud': 'মাসুদ',
+    'mizanur': 'মিজানুর', 'monirul': 'মনিরুল', 'mustafa': 'মোস্তফা', 'nazrul': 'নজরুল', 'nurul': 'নুরুল', 'rafiqul': 'রফিকুল',
+    'rashed': 'রাশেদ', 'rejaul': 'রেজাউল', 'saddam': 'সাদ্দাম', 'saiful': 'সাইফুল', 'salim': 'সেলিম', 'selim': 'সেলিম',
+    'shahidul': 'শহিদুল', 'shajahan': 'শাজাহান', 'sirajul': 'সিরাজুল', 'sohel': 'সোহেল', 'tarikul': 'তারিকুল', 'zakir': 'জাকির',
+    // Female First Names
+    'alpana': 'আল্পনা', 'anita': 'অনিতা', 'anjali': 'অঞ্জলি', 'aparajita': 'অপরাজিতা', 'arpita': 'অর্পিতা', 'babita': 'ববিতা',
+    'barnali': 'বর্ণালী', 'bina': 'বীণা', 'bulbul': 'বুলবুল', 'chhanda': 'ছন্দা', 'dipa': 'দীপা', 'dipti': 'দীপ্তি',
+    'gita': 'গীতা', 'jhuma': 'ঝুমা', 'kakali': 'কাকলী', 'keya': 'কেয়া', 'madhumita': 'মধুমিতা', 'madhuri': 'মাধুরী',
+    'malati': 'মালতী', 'mamata': 'মমতা', 'mamoni': 'মামণি', 'manisha': 'মনীষা', 'manju': 'মঞ্জু', 'mita': 'মিতা', 'mitali': 'মিতালী',
+    'monika': 'মনিকা', 'moumita': 'মৌমিতা', 'mousumi': 'মৌসুমী', 'nandini': 'নন্দিনী', 'nandita': 'নন্দিতা', 'nilima': 'নীলিমা',
+    'nipa': 'নিপা', 'padma': 'পদ্মা', 'pamela': 'পামেলা', 'papiya': 'পাপিয়া', 'paramita': 'পারমিতা', 'paromita': 'পারমিতা',
+    'payel': 'পায়েল', 'poulomi': 'পৌলমী', 'pramila': 'প্রমিলা', 'pratima': 'প্রতিমা', 'pritilata': 'প্রীতিলতা', 'priya': 'প্রিয়া',
+    'priyanka': 'প্রিয়াঙ্কা', 'puja': 'পূজা', 'purnima': 'পূর্ণিমা', 'pushpa': 'পুষ্পা', 'radha': 'রাধা', 'rakhi': 'রাখী',
+    'rima': 'রিমা', 'rina': 'রীনা', 'rinki': 'রিঙ্কি', 'rinku': 'রিঙ্কু', 'rita': 'রীতা', 'rituparna': 'ঋতুপর্ণা',
+    'ruma': 'রুমা', 'rumi': 'রুমি', 'rupa': 'রূপা', 'rupali': 'রূপালী', 'sabita': 'সবিতা', 'sadhana': 'সাধনা', 'sampa': 'সম্পা',
+    'sanchita': 'সঞ্চিতা', 'sandhya': 'সন্ধ্যা', 'sangita': 'সঙ্গীতা', 'sarbani': 'শর্বাণী', 'sarmistha': 'শর্মিষ্ঠা', 'sathi': 'সাথী',
+    'sayani': 'সায়নী', 'sayantani': 'সায়ন্তনী', 'seema': 'সীমা', 'shampa': 'শম্পা', 'sharmila': 'শর্মিলা', 'shibani': 'শিবানী',
+    'shilpi': 'শিল্পী', 'shipra': 'শিপ্রা', 'shrabani': 'শ্রাবণী', 'shrabanti': 'শ্রাবন্তী', 'shreya': 'শ্রেয়া', 'shruti': 'শ্রুতি',
+    'shukla': 'শুক্লা', 'shyamali': 'শ্যামলী', 'sikha': 'শিখা', 'sima': 'সীমা', 'smita': 'স্মিতা', 'snigdha': 'স্নিগ্ধা',
+    'sohini': 'সোহিনী', 'soma': 'সোমা', 'sonali': 'সোনালী', 'sonia': 'সোনিয়া', 'srabani': 'শ্রাবণী', 'sreeparna': 'শ্রীপর্ণা',
+    'subhadra': 'সুভদ্রা', 'subhra': 'শুভ্রা', 'sucharita': 'সুচরিতা', 'sucheta': 'সুচেতা', 'suchitra': 'সুচিত্রা', 'sudeshna': 'সুদেষ্ণা',
+    'sujata': 'সুজাতা', 'sukanya': 'সুকন্যা', 'sulagna': 'সুলগ্না', 'sulata': 'সুলতা', 'sulekha': 'সুলেখা', 'sumana': 'সুমনা',
+    'sumi': 'সুমি', 'sumitra': 'সুমিত্রা', 'sunanda': 'সুনন্দা', 'sunita': 'সুনীতা', 'suparna': 'সুপর্ণা', 'supriya': 'সুপ্রিয়া',
+    'supriti': 'সুপ্রীতি', 'suranjana': 'সুরঞ্জনা', 'sushama': 'সুষমা', 'susmita': 'সুস্মিতা', 'sushmita': 'সুস্মিতা',
+    'sutapa': 'সুতপা', 'swapna': 'স্বপ্না', 'swarnali': 'স্বর্ণালী', 'swati': 'স্বাতী', 'tanima': 'তনিমা',
+    'tanushree': 'তনুশ্রী', 'tanushri': 'তনুশ্রী', 'tanusree': 'তনুশ্রী', 'tapasi': 'তপসী', 'tithi': 'তিথি',
+    'tiyasha': 'তিয়াশা', 'tripti': 'তৃপ্তি', 'trisha': 'তৃষা', 'tulika': 'তুলিকা', 'tumpa': 'টুম্পা', 'uma': 'উমা', 'urmi': 'ঊর্মি', 'usha': 'ঊষা'
+  };
+
+  const FULL_EN_TO_BN_DICT = Object.assign({
     // --- A. Accounting, Finance, Tax, ITR, 12AB, 80G & Audit Glossary ---
     'bank reconciliation': 'ব্যাংক সমন্বয়', 'opening balance': 'প্রারম্ভিক স্থিতি', 'closing balance': 'সমাপনী স্থিতি',
     'membership fee': 'সদস্য ফি', 'donation received': 'অনুদান গ্রহণ', 'corpus fund': 'কর্পাস তহবিল',
@@ -1206,7 +1362,7 @@
     'ranjan': 'রঞ্জন', 'ratan': 'রতন', 'rohan': 'রোহন', 'rohit': 'রোহিত', 'rupam': 'রূপম', 'shampa': 'শম্পা',
     'shreya': 'শ্রেয়া', 'soma': 'সোমা', 'sonali': 'সোনালী', 'srabani': 'শ্রাবণী', 'susmita': 'সুস্মিতা', 'swapna': 'স্বপ্না',
     'uday': 'উদয়', 'ujjwal': 'উজ্জ্বল', 'uttam': 'উত্তম', 'utpal': 'উৎপল', 'kumar': 'কুমার', 'prasad': 'প্রসাদ', 'devi': 'দেবী'
-  };
+  }, BENGALI_NAME_DICT);
 
   // Build Complete Reverse Dictionary (BN -> EN)
   const FULL_BN_TO_EN_DICT = {};
@@ -1344,6 +1500,73 @@
     return out;
   }
 
+  // Dedicated Phonetic-Only Transliteration for Proper Names (e.g., "UTPAL DAM" -> "উৎপল দাম")
+  function localNameEnToBn(text) {
+    const clean = String(text || '').trim();
+    if (!clean) return '';
+    return clean.split(/(\s+)/).map(tok => {
+      if (!tok.trim() || isBengaliText(tok) || /^\d/.test(tok)) return tok;
+      const stripped = tok.replace(/^[^a-zA-Z]+|[^a-zA-Z]+$/g, '');
+      if (!stripped) return tok;
+      const low = stripped.toLowerCase();
+      const mapped = BENGALI_NAME_DICT[low] || phoneticEnWordToBn(stripped);
+      return tok.replace(stripped, mapped);
+    }).join('');
+  }
+
+  function isExactMappedName(text) {
+    const words = String(text || '').trim().split(/\s+/).map(w => w.replace(/[^a-zA-Z]/g, '').toLowerCase()).filter(Boolean);
+    return words.length > 0 && words.every(w => Boolean(BENGALI_NAME_DICT[w]));
+  }
+
+  // Google InputTools Pure Phonetic Transliteration API (EN -> BN, multiple candidates)
+  async function fetchGoogleInputToolsCandidates(text) {
+    const clean = String(text || '').trim();
+    if (!clean || isBengaliText(clean)) return [];
+    const results = [];
+    const seen = new Set();
+    const pushUnique = s => {
+      const v = String(s || '').trim();
+      if (v && isBengaliText(v) && !seen.has(v)) { seen.add(v); results.push(v); }
+    };
+    try {
+      // Full phrase request first
+      const r = await fetch(`https://inputtools.google.com/request?text=${encodeURIComponent(clean)}&itc=bn-t-i0-und&num=5&cp=0&cs=1&ie=utf-8&oe=utf-8`);
+      const j = await r.json();
+      if (j && j[0] === 'SUCCESS' && Array.isArray(j[1])) {
+        // Combine multi-token response cleanly if Google splits words
+        if (j[1].length === 1 && Array.isArray(j[1][0]?.[1])) {
+          j[1][0][1].forEach(pushUnique);
+        } else if (j[1].length > 1) {
+          const topCombo = j[1].map(seg => (seg?.[1]?.[0] || seg?.[0] || '')).join(' ').trim();
+          pushUnique(topCombo);
+        }
+      }
+      // For multi-word names, also fetch word-by-word to guarantee accurate surname phonetic variants (e.g., "UTPAL DAM" -> "উৎপল দাম")
+      const words = clean.split(/\s+/).filter(Boolean);
+      if (words.length >= 2 && words.length <= 5) {
+        const perWord = await Promise.all(words.map(async w => {
+          const low = w.replace(/[^a-zA-Z]/g, '').toLowerCase();
+          if (BENGALI_NAME_DICT[low]) return [BENGALI_NAME_DICT[low]];
+          try {
+            const rw = await fetch(`https://inputtools.google.com/request?text=${encodeURIComponent(w)}&itc=bn-t-i0-und&num=3&cp=0&cs=1&ie=utf-8&oe=utf-8`);
+            const jw = await rw.json();
+            if (jw && jw[0] === 'SUCCESS' && Array.isArray(jw[1]?.[0]?.[1])) return jw[1][0][1];
+          } catch {}
+          return [phoneticEnWordToBn(w)];
+        }));
+        const primary = perWord.map(arr => arr[0] || '').join(' ').trim();
+        pushUnique(primary);
+        // Generate up to 2 alternate phonetic spellings from secondary word candidates
+        for (let alt = 1; alt <= 2; alt++) {
+          const combo = perWord.map(arr => arr[alt] || arr[0] || '').join(' ').trim();
+          pushUnique(combo);
+        }
+      }
+    } catch {}
+    return results.slice(0, 5);
+  }
+
   function localEnToBn(text) {
     const clean = text.trim();
     if (!clean) return '';
@@ -1400,7 +1623,7 @@
   /* ==========================================================================
    * 4. MULTI-API SUGGESTION FETCHER (Copied & Enhanced from hisab update2.html)
    * ========================================================================== */
-  async function fetchMultiApiTranslations(text, direction) {
+  async function fetchMultiApiTranslations(text, direction, isName = false) {
     const clean = text.trim();
     const isBn = isBengaliText(clean);
     const dir = direction === 'AUTO' ? (isBn ? 'BN_EN' : 'EN_BN') : direction;
@@ -1419,41 +1642,115 @@
     const customHit = CustomDict.lookup(clean);
     if (customHit) pushSug(customHit, 'Saved Fix', 'tag-custom');
 
-    // 2. Instant Local Enriched Mapping + Phonetic
-    const localRes = dir === 'EN_BN' ? localEnToBn(clean) : localBnToEn(clean);
-    if (localRes) pushSug(localRes, 'Pro EN↔BN', 'tag-local');
+    // 2. Instant Local Enriched Mapping + Phonetic (Strict Name Phonetic for Name fields)
+    const localRes = dir === 'EN_BN' ? (isName ? localNameEnToBn(clean) : localEnToBn(clean)) : localBnToEn(clean);
+    if (localRes) pushSug(localRes, isName ? 'Pro Name Phonetic' : 'Pro EN↔BN', 'tag-local');
 
-    // 3. Parallel External APIs (Google Translate + Google InputTools + Advance GAS Backend)
+    // 3. Parallel External APIs (For Name EN->BN: strictly Phonetic InputTools, skip semantic Google Translate)
     const tasks = [
-      // Google Translate GTX API (from hisab update2.html)
-      fetch(`https://translate.googleapis.com/translate_a/single?client=gtx&sl=${sl}&tl=${tl}&dt=t&q=${encodeURIComponent(clean)}`)
-        .then(r => r.json())
-        .then(j => Array.isArray(j) && Array.isArray(j[0]) ? j[0].map(p => p[0]).join('').trim() : '')
-        .catch(() => ''),
-      // Google InputTools Transliteration API (for EN -> BN)
-      dir === 'EN_BN'
-        ? fetch(`https://inputtools.google.com/request?text=${encodeURIComponent(clean)}&itc=bn-t-i0-und&num=3&cp=0&cs=1&ie=utf-8&oe=utf-8`)
+      (isName && dir === 'EN_BN')
+        ? Promise.resolve('')
+        : fetch(`https://translate.googleapis.com/translate_a/single?client=gtx&sl=${sl}&tl=${tl}&dt=t&q=${encodeURIComponent(clean)}`)
             .then(r => r.json())
-            .then(j => (j && j[0] === 'SUCCESS' && j[1] && j[1][0] && j[1][0][1]) ? j[1][0][1] : [])
-            .catch(() => [])
+            .then(j => Array.isArray(j) && Array.isArray(j[0]) ? j[0].map(p => p[0]).join('').trim() : '')
+            .catch(() => ''),
+      dir === 'EN_BN'
+        ? fetchGoogleInputToolsCandidates(clean)
         : Promise.resolve([]),
-      // Advance Server API (Google Cloud Translate V2 / Apps Script LanguageApp + Server Glossary)
-      callBackend('apiTranslateText', { text: clean, direction: dir })
-        .then(r => (r && r.success && r.data) ? { text: r.data.translatedText, engine: r.data.engine || 'Adv API' } : null)
-        .catch(() => null)
+      (isName && dir === 'EN_BN')
+        ? Promise.resolve(null)
+        : callBackend('apiTranslateText', { text: clean, direction: dir })
+            .then(r => (r && r.success && r.data) ? { text: r.data.translatedText, engine: r.data.engine || 'Adv API' } : null)
+            .catch(() => null)
     ];
 
     const [gtxText, inputToolsArr, advRes] = await Promise.all(tasks);
-    if (gtxText) pushSug(gtxText, 'Google Translate', 'tag-google');
     if (Array.isArray(inputToolsArr)) {
       inputToolsArr.forEach(s => pushSug(s, 'Google Phonetic', 'tag-input'));
     }
+    if (gtxText) pushSug(gtxText, 'Google Translate', 'tag-google');
     if (advRes && advRes.text) {
       pushSug(advRes.text, advRes.engine, 'tag-adv');
     }
 
     return { dir, suggestions };
   }
+
+  /* ==========================================================================
+   * 4B. WORKABLE LIVE MAP LOCATION API ENGINE (Photon OSM + Nominatim + India PIN)
+   * ========================================================================== */
+  const AddressLocationEngine = {
+    cache: new Map(),
+    async search(query) {
+      const q = String(query || '').trim();
+      if (q.length < 3) return [];
+      const cacheKey = q.toLowerCase();
+      if (this.cache.has(cacheKey)) return this.cache.get(cacheKey);
+
+      const results = [];
+      const seen = new Set();
+      const pushPlace = (display, sub, tag) => {
+        const clean = String(display || '').replace(/\s+,/g, ',').replace(/,\s*,+/g, ', ').trim();
+        if (!clean || seen.has(clean.toLowerCase())) return;
+        seen.add(clean.toLowerCase());
+        results.push({ text: clean, sub: sub || '', tag: tag || 'Map API' });
+      };
+
+      // 1. India Post 6-digit PIN Code API (instant exact Indian post office/village/district)
+      const pinMatch = q.match(/\b([1-9][0-9]{5})\b/);
+      if (pinMatch) {
+        try {
+          const pr = await fetch(`https://api.postalpincode.in/pincode/${pinMatch[1]}`);
+          const pj = await pr.json();
+          if (Array.isArray(pj) && pj[0]?.Status === 'Success' && Array.isArray(pj[0].PostOffice)) {
+            pj[0].PostOffice.slice(0, 6).forEach(po => {
+              const line = [po.Name, po.Block && po.Block !== 'NA' ? po.Block : '', po.District, po.State, po.Pincode]
+                .filter(Boolean).join(', ');
+              pushPlace(line, `${po.BranchType || 'Post Office'} • PIN ${po.Pincode}`, 'India PIN');
+            });
+          }
+        } catch {}
+      }
+
+      // 2. Photon by Komoot (OpenStreetMap, full CORS, biased near West Bengal / Basirhat)
+      try {
+        const url = `https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&limit=6&lat=22.657&lon=88.894`;
+        const r = await fetch(url);
+        const j = await r.json();
+        if (j && Array.isArray(j.features)) {
+          j.features.forEach(f => {
+            const p = f.properties || {};
+            const parts = [p.name, p.street, p.locality, p.district, p.city, p.county, p.state, p.postcode]
+              .filter((v, idx, arr) => v && arr.indexOf(v) === idx);
+            if (parts.length) {
+              pushPlace(parts.join(', '), p.country || 'India', 'Map API');
+            }
+          });
+        }
+      } catch {}
+
+      // 3. OpenStreetMap Nominatim Fallback (India-focused rich locality/village/road data)
+      if (results.length < 3) {
+        try {
+          const nomUrl = `https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&countrycodes=in&limit=6&q=${encodeURIComponent(q)}`;
+          const nr = await fetch(nomUrl, { headers: { 'Accept': 'application/json' } });
+          const nj = await nr.json();
+          if (Array.isArray(nj)) {
+            nj.forEach(item => {
+              if (item && item.display_name) {
+                const cleaned = item.display_name.replace(/,\s*India$/i, '').trim();
+                pushPlace(cleaned, item.type ? item.type.replace(/_/g, ' ') : 'OSM Map', 'OSM Map');
+              }
+            });
+          }
+        } catch {}
+      }
+
+      const finalArr = results.slice(0, 6);
+      this.cache.set(cacheKey, finalArr);
+      return finalArr;
+    }
+  };
 
   const BilingualEngine = {
     attachAll(root = document) {
@@ -1518,12 +1815,14 @@
         });
 
         let dualDebounce = null;
+        const isName = isNameField(input);
         const updateLiveDual = () => {
           if (input.id === 'modSearch') return;
           const val = input.value.trim();
           if (!val) {
             dualBar.classList.add('hidden');
             input.dataset.dualPartner = '';
+            input.dataset.dualLocked = '';
             return;
           }
           if (isAlreadyDual(val)) {
@@ -1533,26 +1832,46 @@
             input.dataset.dualPartner = '';
             return;
           }
+          // Preserve user-picked suggestion from dropdown for the same text
+          if (input.dataset.dualLocked === '1' && input.dataset.lockedSource === val && input.dataset.dualPartner) {
+            dualBar.classList.remove('hidden');
+            dualBar.querySelector('[data-role="dualPreview"]').textContent = 'Save Preview (Selected): ' + formatDualText(val, input.dataset.dualPartner);
+            return;
+          }
+          input.dataset.dualLocked = '';
           const isBn = isBengaliText(val);
-          const instant = CustomDict.lookup(val) || (isBn ? localBnToEn(val) : localEnToBn(val));
+          const customSaved = CustomDict.lookup(val);
+          const instant = customSaved || (isBn ? localBnToEn(val) : (isName ? localNameEnToBn(val) : localEnToBn(val)));
           input.dataset.dualPartner = instant;
           dualBar.classList.remove('hidden');
           dualBar.querySelector('[data-role="dualPreview"]').textContent = 'Save Preview: ' + formatDualText(val, instant);
 
           clearTimeout(dualDebounce);
           dualDebounce = setTimeout(async () => {
+            if (input.value.trim() !== val || input.dataset.dualLocked === '1' || CustomDict.lookup(val)) return;
             try {
+              if (isName && !isBn) {
+                // Strictly Phonetic for Names (NEVER semantic Google Translate -> prevents "UTPAL DAM" -> "উৎপল বাঁধ")
+                if (isExactMappedName(val)) return;
+                const cands = await fetchGoogleInputToolsCandidates(val);
+                if (cands.length && input.value.trim() === val && input.dataset.dualLocked !== '1') {
+                  input.dataset.dualPartner = cands[0];
+                  dualBar.querySelector('[data-role="dualPreview"]').textContent = 'Save Preview: ' + formatDualText(val, cands[0]);
+                }
+                return;
+              }
               const sl = isBn ? 'bn' : 'en', tl = isBn ? 'en' : 'bn';
               const r = await fetch(`https://translate.googleapis.com/translate_a/single?client=gtx&sl=${sl}&tl=${tl}&dt=t&q=${encodeURIComponent(val)}`);
               const j = await r.json();
               const gtx = Array.isArray(j) && Array.isArray(j[0]) ? j[0].map(p => p[0]).join('').trim() : '';
-              if (gtx && input.value.trim() === val && !CustomDict.lookup(val)) {
+              if (gtx && input.value.trim() === val && input.dataset.dualLocked !== '1' && !CustomDict.lookup(val)) {
                 input.dataset.dualPartner = gtx;
                 dualBar.querySelector('[data-role="dualPreview"]').textContent = 'Save Preview: ' + formatDualText(val, gtx);
               }
             } catch {}
-          }, 450);
+          }, 420);
         };
+        input._updateLiveDual = updateLiveDual;
         if (input.value.trim()) updateLiveDual();
 
         input.addEventListener('input', () => {
@@ -1633,7 +1952,7 @@
           sugListEl.innerHTML = '';
 
           const dirVal = panel.querySelector('[data-role="dir"]').value;
-          const { dir, suggestions } = await fetchMultiApiTranslations(textToTrans, dirVal);
+          const { dir, suggestions } = await fetchMultiApiTranslations(textToTrans, dirVal, isName);
 
           if (suggestions.length) {
             editBox.value = suggestions[0].text;
@@ -1772,6 +2091,38 @@
         { text: docTitle, fontSize: 12, bold: true, color: '#0f172a', alignment: 'center', margin: [0, 0, 0, 2] },
         subTitle ? { text: subTitle, fontSize: 9, color: '#475569', alignment: 'center', margin: [0, 0, 0, 8] } : { text: '', margin: [0, 0, 0, 6] }
       ];
+    },
+
+    // Reusable 3-Column Signature Block (Secretary, Treasurer, CA) for Every Report Page Footer
+    buildReportPageFooter(club, docTitle, sigs, padX = 18) {
+      return (cur, tot) => ({
+        margin: [padX, 6, padX, 6],
+        stack: [
+          {
+            columns: [
+              { role: 'SECRETARY', label: 'Secretary' },
+              { role: 'TREASURER', label: 'Treasurer' },
+              { role: 'CA', label: 'CA (Chartered Accountant)' }
+            ].map(item => {
+              const s = (sigs && sigs[item.role]) || {};
+              const stack = [];
+              if (s.dataUrl) stack.push({ image: s.dataUrl, fit: [92, 26], alignment: 'center', margin: [0, 0, 0, 1] });
+              else stack.push({ text: ' ', fontSize: 18 });
+              stack.push({ text: '__________________________', alignment: 'center', fontSize: 8 });
+              stack.push({ text: item.label, alignment: 'center', fontSize: 8.5, bold: true, color: '#0f172a' });
+              if (s.name) stack.push({ text: s.name, alignment: 'center', fontSize: 7.5, color: '#475569' });
+              return { stack };
+            })
+          },
+          {
+            margin: [0, 5, 0, 0],
+            columns: [
+              { text: `${club.ClubName || 'MODERN SPORTING CLUB'} — ${docTitle}`, alignment: 'left', fontSize: 7.5, color: '#64748b' },
+              { text: `Page ${cur} of ${tot}`, alignment: 'right', fontSize: 7.5, bold: true, color: '#334155' }
+            ]
+          }
+        ]
+      });
     },
 
     // 1. A4-Half (595.28 x 420.94 pt) 80G / Cash / Membership / Corpus Receipt Vector PDF (Strict Single-Page Fit)
@@ -1914,9 +2265,10 @@
 
     // 3. Form 10BD Statement of Donations (80G Statutory Filing Vector PDF)
     async generateForm10BD(fy = 'ALL') {
-      const [sRes, dRes] = await Promise.all([
+      const [sRes, dRes, sigs] = await Promise.all([
         callBackend('apiGetSettings'),
-        callBackend('apiGetRecords', 'Donations', { financialYear: fy })
+        callBackend('apiGetRecords', 'Donations', { financialYear: fy }),
+        MemberLogBridge.getSignatureImages()
       ]);
       if (!dRes.success) return toast(dRes.error, 'error');
       const club = sRes.success ? sRes.data : {};
@@ -1948,12 +2300,12 @@
       ];
 
       const docDef = {
-        pageSize: 'A4', pageOrientation: 'landscape', pageMargins: [24, 24, 24, 28],
+        pageSize: 'A4', pageOrientation: 'landscape', pageMargins: [24, 24, 24, 96],
+        footer: this.buildReportPageFooter(club, `FORM 10BD – DONATIONS (${fy})`, sigs, 24),
         content: [
-          ...this.clubHeader(club, 'FORM 10BD – STATEMENT OF DONATIONS (SECTION 80G)', `Financial Year: ${fy} | Generated: ${new Date().toLocaleDateString('en-GB')}`),
-          { table: { headerRows: 1, widths: [22, 58, 72, '*', '*', 70, 62, 56, 68], body }, layout: 'lightHorizontalLines', fontSize: 8.5 },
-          { text: '\nVerification: I hereby declare that the particulars given above are true and correct as per the books of accounts maintained by the Society/Club.', fontSize: 8.5, margin: [0, 12, 0, 18] },
-          { text: 'Authorized Signatory / Treasurer', alignment: 'right', bold: true, fontSize: 9.5 }
+          ...this.clubHeader(club, 'FORM 10BD – STATEMENT OF DONATIONS (SECTION 80G)', `Financial Year: ${fy} | Generated: ${new Date().toLocaleDateString('en-GB')}`, 794),
+          { table: { headerRows: 1, dontBreakRows: true, keepWithHeaderRows: 1, widths: [22, 58, 72, '*', '*', 70, 62, 56, 68], body }, layout: 'lightHorizontalLines', fontSize: 8.5 },
+          { text: '\nVerification: I hereby declare that the particulars given above are true and correct as per the books of accounts maintained by the Society/Club.', fontSize: 8.5, margin: [0, 10, 0, 4] }
         ]
       };
       await this.buildAndDownload(docDef, `Form_10BD_Donations_${fy}.pdf`);
@@ -2017,36 +2369,18 @@
       }
 
       const sigs = await MemberLogBridge.getSignatureImages();
-      const statSigCol = (role, label) => {
-        const s = sigs[role] || {};
-        const stack = [];
-        if (s.dataUrl) stack.push({ image: s.dataUrl, fit: [95, 28], alignment: 'center', margin: [0, 0, 0, 2] });
-        else stack.push({ text: '\n\n', fontSize: 9.5 });
-        stack.push({ text: '______________________', alignment: 'center', fontSize: 9 });
-        stack.push({ text: label, alignment: 'center', fontSize: 9.5, bold: true });
-        if (s.name) stack.push({ text: s.name, alignment: 'center', fontSize: 8, color: '#475569' });
-        return { stack };
-      };
       const docDef = {
-        pageSize: 'A4', pageOrientation: 'portrait', pageMargins: [34, 28, 34, 34],
+        pageSize: 'A4', pageOrientation: 'portrait', pageMargins: [34, 28, 34, 98],
+        footer: this.buildReportPageFooter(club, `${title} (${fy})`, sigs, 34),
         content: [
           ...this.clubHeader(club, title, `Financial Year: ${fy}`),
-          { table: { widths: ['*', 120], body }, layout: 'lightHorizontalLines', fontSize: 10 },
-          {
-            unbreakable: true,
-            columns: [
-              statSigCol('SECRETARY', 'Secretary'),
-              statSigCol('TREASURER', 'Treasurer'),
-              statSigCol('CA', 'CA (Chartered Accountant)')
-            ],
-            margin: [0, 24, 0, 0]
-          }
+          { table: { headerRows: 1, dontBreakRows: true, widths: ['*', 120], body }, layout: 'lightHorizontalLines', fontSize: 10 }
         ]
       };
       await this.buildAndDownload(docDef, `${kind}_${fy}.pdf`);
     },
 
-    // 5. Structured Vector OCR PDF for all 8 Reports (Clean Columns + Secretary, Treasurer & CA Signatures)
+    // 5. Structured Vector OCR PDF for all 8 Reports (Clean Columns + Secretary, Treasurer & CA Signatures on EVERY Page)
     async generateReportPDF(reportData) {
       const rows = reportData.rows || [];
       if (!rows.length) return toast('No report data to export.', 'error');
@@ -2090,13 +2424,8 @@
       const docDef = {
         pageSize: 'A4',
         pageOrientation: 'landscape',
-        pageMargins: [18, 18, 18, 24],
-        footer: (cur, tot) => ({
-          columns: [
-            { text: `${club.ClubName || 'MODERN SPORTING CLUB'} — ${reportData.title}`, alignment: 'left', fontSize: 7.5, color: '#64748b', margin: [18, 0, 0, 0] },
-            { text: `Page ${cur} of ${tot}`, alignment: 'right', fontSize: 7.5, bold: true, color: '#334155', margin: [0, 0, 18, 0] }
-          ]
-        }),
+        pageMargins: [18, 18, 18, 96],
+        footer: this.buildReportPageFooter(club, reportData.title, sigs, 18),
         content: [
           ...this.clubHeader(
             club,
@@ -2122,24 +2451,6 @@
               paddingTop: () => 3,
               paddingBottom: () => 3
             }
-          },
-          {
-            unbreakable: true,
-            margin: [0, 22, 0, 0],
-            columns: [
-              { role: 'SECRETARY', label: 'Secretary' },
-              { role: 'TREASURER', label: 'Treasurer' },
-              { role: 'CA', label: 'CA (Chartered Accountant)' }
-            ].map(item => {
-              const s = sigs[item.role] || {};
-              const stack = [];
-              if (s.dataUrl) stack.push({ image: s.dataUrl, fit: [100, 30], alignment: 'center', margin: [0, 0, 0, 2] });
-              else stack.push({ text: '\n\n', fontSize: 9 });
-              stack.push({ text: '_________________________', alignment: 'center', fontSize: 8.5 });
-              stack.push({ text: item.label, alignment: 'center', fontSize: 9, bold: true });
-              if (s.name) stack.push({ text: s.name, alignment: 'center', fontSize: 8, color: '#475569' });
-              return { stack };
-            })
           }
         ]
       };
@@ -2451,41 +2762,204 @@
         drop.className = 'db-sug-box hidden';
         group.appendChild(drop);
 
+        const isAddr = isAddressField(el);
+        const isBi = el.dataset.bilingual === 'true';
+        const isName = isNameField(el);
+        let mapResults = [];
+        let mapLoading = false;
+        let apiSugResults = [];
+        let apiSugLoading = false;
+        let asyncTimer = null;
+        let lastAsyncQuery = '';
+
         const renderDrop = () => {
-          const matches = this.getValues(mod, fname, el.value);
-          // Hide if empty or if exact single match equals current input
-          if (!matches.length || (matches.length === 1 && matches[0].toLowerCase() === el.value.trim().toLowerCase())) {
+          const curVal = el.value.trim();
+          const dbMatches = mod ? this.getValues(mod, fname, el.value) : [];
+          const filteredDb = (dbMatches.length === 1 && dbMatches[0].toLowerCase() === curVal.toLowerCase()) ? [] : dbMatches;
+
+          const showMap = isAddr && curVal.length >= 3 && (mapLoading || mapResults.length > 0);
+          const showApi = isBi && curVal.length >= 2 && !isAlreadyDual(curVal) && (apiSugLoading || apiSugResults.length > 0);
+
+          if (!filteredDb.length && !showMap && !showApi) {
             drop.classList.add('hidden');
             return;
           }
-          drop.innerHTML = `
-            <div class="db-sug-header">
-              <span>পূর্বের সেভ করা তথ্য (নতুন এন্ট্রি হিসেবে বসবে)</span>
-              <span>${matches.length}</span>
-            </div>
-            ${matches.map((m, idx) => `
-              <div class="db-sug-item" data-idx="${idx}">
-                <span class="db-sug-text">${esc(m)}</span>
-                <span class="db-sug-badge">Saved DB</span>
+
+          let html = '';
+
+          // Section 1: Past Reference (Saved DB)
+          if (filteredDb.length) {
+            html += `
+              <div class="db-sug-header">
+                <span>পূর্বের সেভ করা তথ্য (নতুন এন্ট্রি হিসেবে বসবে)</span>
+                <span>${filteredDb.length}</span>
               </div>
-            `).join('')}
-          `;
+              ${filteredDb.map((m, idx) => `
+                <div class="db-sug-item" data-kind="db" data-idx="${idx}">
+                  <span class="db-sug-text">${esc(m)}</span>
+                  <span class="db-sug-badge">Saved DB</span>
+                </div>
+              `).join('')}
+            `;
+          }
+
+          // Section 2: Live Map Location API Suggestions (Address / Venue / Location fields)
+          if (showMap) {
+            html += `
+              <div class="db-sug-header map-hdr">
+                <span>📍 Map Location সাজেশন (OSM + India PIN API)</span>
+                <span>${mapLoading ? '...' : mapResults.length}</span>
+              </div>
+              ${mapLoading && !mapResults.length ? '<div class="db-sug-loading">Searching map locations...</div>' : ''}
+              ${mapResults.map((loc, idx) => `
+                <div class="db-sug-item" data-kind="map" data-idx="${idx}">
+                  <span class="db-sug-text">${esc(loc.text)}${loc.sub ? `<span class="db-sug-sub">${esc(loc.sub)}</span>` : ''}</span>
+                  <span class="db-sug-badge map-badge">${esc(loc.tag)}</span>
+                </div>
+              `).join('')}
+            `;
+          }
+
+          // Section 3: Google Phonetic / Translation API Suggestions (Like Past Reference Dropdown)
+          if (showApi) {
+            html += `
+              <div class="db-sug-header api-hdr">
+                <span>🌐 ${isName ? 'বাংলা উচ্চারণ / Phonetic নাম সাজেশন (Google API)' : 'Google API বাংলা / EN সাজেশন'}</span>
+                <span>${apiSugLoading ? '...' : apiSugResults.length}</span>
+              </div>
+              ${apiSugLoading && !apiSugResults.length ? '<div class="db-sug-loading">Loading Google API suggestions...</div>' : ''}
+              ${apiSugResults.map((sg, idx) => `
+                <div class="db-sug-item" data-kind="api" data-idx="${idx}">
+                  <span class="db-sug-text">${esc(sg.text)}<span class="db-sug-sub">Save as: ${esc(formatDualText(curVal, sg.text))}</span></span>
+                  <span class="db-sug-badge ${sg.badgeClass}">${esc(sg.label)}</span>
+                </div>
+              `).join('')}
+            `;
+          }
+
+          drop.innerHTML = html;
           drop.classList.remove('hidden');
+
           drop.querySelectorAll('.db-sug-item').forEach(itemEl => {
             itemEl.addEventListener('mousedown', ev => {
               ev.preventDefault();
-              const chosen = matches[Number(itemEl.dataset.idx)];
-              el.value = chosen;
-              el.dispatchEvent(new Event('input', { bubbles: true }));
+              const kind = itemEl.dataset.kind;
+              const idx = Number(itemEl.dataset.idx);
+              if (kind === 'db') {
+                el.value = filteredDb[idx];
+                el.dataset.dualLocked = '';
+                el.dispatchEvent(new Event('input', { bubbles: true }));
+              } else if (kind === 'map') {
+                const picked = mapResults[idx];
+                if (picked) {
+                  el.value = picked.text;
+                  el.dataset.dualLocked = '';
+                  el.dispatchEvent(new Event('input', { bubbles: true }));
+                }
+              } else if (kind === 'api') {
+                const sg = apiSugResults[idx];
+                if (sg && curVal) {
+                  el.dataset.dualPartner = sg.text;
+                  el.dataset.dualLocked = '1';
+                  el.dataset.lockedSource = curVal;
+                  CustomDict.save(curVal, sg.text);
+                  if (typeof el._updateLiveDual === 'function') el._updateLiveDual();
+                  toast('Selected: ' + formatDualText(curVal, sg.text), 'success');
+                }
+              }
               drop.classList.add('hidden');
             });
           });
         };
 
-        el.addEventListener('focus', renderDrop);
-        el.addEventListener('input', renderDrop);
+        const triggerAsyncSuggestions = () => {
+          const curVal = el.value.trim();
+          if (curVal === lastAsyncQuery) { renderDrop(); return; }
+          lastAsyncQuery = curVal;
+
+          // Instant local phonetic/mapping suggestion first (zero delay)
+          if (isBi && curVal.length >= 2 && !isAlreadyDual(curVal)) {
+            const isBn = isBengaliText(curVal);
+            const list = [];
+            const seen = new Set();
+            const addSug = (t, label, badgeClass) => {
+              const v = String(t || '').trim();
+              if (!v || seen.has(v.toLowerCase()) || v.toLowerCase() === curVal.toLowerCase()) return;
+              seen.add(v.toLowerCase());
+              list.push({ text: v, label, badgeClass });
+            };
+            const cust = CustomDict.lookup(curVal);
+            if (cust) addSug(cust, 'Saved Fix', '');
+            const loc = isBn ? localBnToEn(curVal) : (isName ? localNameEnToBn(curVal) : localEnToBn(curVal));
+            if (loc) addSug(loc, isName ? 'Pro Phonetic' : 'Pro EN↔BN', 'phonetic-badge');
+            apiSugResults = list;
+            apiSugLoading = true;
+          } else {
+            apiSugResults = [];
+            apiSugLoading = false;
+          }
+
+          if (isAddr && curVal.length >= 3) {
+            mapLoading = true;
+          } else {
+            mapResults = [];
+            mapLoading = false;
+          }
+
+          renderDrop();
+          clearTimeout(asyncTimer);
+          asyncTimer = setTimeout(async () => {
+            if (el.value.trim() !== curVal) return;
+
+            // Fetch Map Location API suggestions for Address fields
+            if (isAddr && curVal.length >= 3) {
+              const places = await AddressLocationEngine.search(curVal);
+              if (el.value.trim() === curVal) {
+                mapResults = places;
+                mapLoading = false;
+                if (document.activeElement === el) renderDrop();
+              }
+            }
+
+            // Fetch Google Phonetic (InputTools) & Translate API suggestions for Bilingual fields
+            if (isBi && curVal.length >= 2 && !isAlreadyDual(curVal)) {
+              const isBn = isBengaliText(curVal);
+              const merged = [...apiSugResults];
+              const seen = new Set(merged.map(x => x.text.toLowerCase()));
+              const addSug = (t, label, badgeClass) => {
+                const v = String(t || '').trim();
+                if (!v || seen.has(v.toLowerCase()) || v.toLowerCase() === curVal.toLowerCase()) return;
+                seen.add(v.toLowerCase());
+                merged.push({ text: v, label, badgeClass });
+              };
+              try {
+                if (!isBn) {
+                  // Always fetch Google InputTools Phonetic candidates (crucial for accurate names like "UTPAL DAM" -> "উৎপল দাম")
+                  const phCands = await fetchGoogleInputToolsCandidates(curVal);
+                  phCands.forEach(c => addSug(c, 'Google Phonetic', 'phonetic-badge'));
+                }
+                if (!isName || isBn) {
+                  // Fetch Google Translate GTX for non-name fields (or BN -> EN)
+                  const sl = isBn ? 'bn' : 'en', tl = isBn ? 'en' : 'bn';
+                  const r = await fetch(`https://translate.googleapis.com/translate_a/single?client=gtx&sl=${sl}&tl=${tl}&dt=t&q=${encodeURIComponent(curVal)}`);
+                  const j = await r.json();
+                  const gtx = Array.isArray(j) && Array.isArray(j[0]) ? j[0].map(p => p[0]).join('').trim() : '';
+                  if (gtx) addSug(gtx, 'Google Translate', 'google-badge');
+                }
+              } catch {}
+              if (el.value.trim() === curVal) {
+                apiSugResults = merged.slice(0, 6);
+                apiSugLoading = false;
+                if (document.activeElement === el) renderDrop();
+              }
+            }
+          }, 300);
+        };
+
+        el.addEventListener('focus', triggerAsyncSuggestions);
+        el.addEventListener('input', triggerAsyncSuggestions);
         el.addEventListener('blur', () => {
-          setTimeout(() => drop.classList.add('hidden'), 160);
+          setTimeout(() => drop.classList.add('hidden'), 180);
         });
       });
     }
@@ -2976,7 +3450,7 @@
         if (isAlreadyDual(v)) {
           el.value = v;
         } else {
-          const partner = el.dataset.dualPartner || (isBengaliText(v) ? localBnToEn(v) : localEnToBn(v));
+          const partner = el.dataset.dualPartner || (isBengaliText(v) ? localBnToEn(v) : (isNameField(el) ? localNameEnToBn(v) : localEnToBn(v)));
           el.value = formatDualText(v, partner);
         }
       });
@@ -3032,9 +3506,26 @@
    * ========================================================================== */
   async function renderAnnualSummary(selectedFY = 'ALL') {
     $('#pageTitle').textContent = 'Annual Financial Summary / বার্ষিক আর্থিক সারসংক্ষেপ';
-    const res = await callBackend('apiGetDashboardData', { financialYear: selectedFY });
+    const [res, sigs] = await Promise.all([
+      callBackend('apiGetDashboardData', { financialYear: selectedFY }),
+      MemberLogBridge.getSignatureImages()
+    ]);
     if (!res.success) return toast(res.error, 'error');
     const d = res.data;
+    const renderHtmlSigBox = (role, label) => {
+      const s = sigs[role] || {};
+      const imgSrc = s.dataUrl || s.url || '';
+      const imgHtml = imgSrc
+        ? `<img src="${esc(imgSrc)}" class="report-sig-img" alt="${esc(label)}" onerror="this.style.display='none'" />`
+        : `<div class="report-sig-spacer"></div>`;
+      return `
+        <div class="report-sig-box">
+          ${imgHtml}
+          <div class="report-sig-line">${esc(label)}</div>
+          ${s.name ? `<div class="report-sig-name">${esc(s.name)}</div>` : ''}
+        </div>
+      `;
+    };
     $('#mainContent').innerHTML = `
       <div class="card">
         <div class="card-header">
@@ -3064,6 +3555,11 @@
               <tr><td>Fixed Assets Value</td><td class="text-right">${fmtMoney(d.fixedAssetsTotal)}</td></tr>
             </tbody>
           </table>
+        </div>
+        <div class="report-sig-footer">
+          ${renderHtmlSigBox('SECRETARY', 'Secretary')}
+          ${renderHtmlSigBox('TREASURER', 'Treasurer')}
+          ${renderHtmlSigBox('CA', 'CA (Chartered Accountant)')}
         </div>
       </div>
     `;
@@ -3215,6 +3711,7 @@
           <div class="modal-footer"><button type="submit" class="btn btn-primary">Save User</button></div>
         </form>
       `);
+      DatabaseSuggestions.attachToForm($('#userForm'), null);
       $('#userForm').addEventListener('submit', async e => {
         e.preventDefault();
         const r = await callBackend('apiSaveUser', Object.fromEntries(new FormData(e.target).entries()));
@@ -3259,6 +3756,7 @@
       </div>
     `;
     BilingualEngine.attachAll($('#mainContent'));
+    DatabaseSuggestions.attachToForm($('#settingsForm'), null);
     $('#settingsForm').addEventListener('submit', async e => {
       e.preventDefault();
       const payload = Object.fromEntries(new FormData(e.target).entries());

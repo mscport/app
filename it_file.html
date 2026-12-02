@@ -305,6 +305,36 @@
     .report-sig-line { width: 82%; max-width: 190px; border-top: 1.5px solid #334155; padding-top: 4px; font-size: 12px; font-weight: 700; color: #0f172a; }
     .report-sig-name { font-size: 11px; color: #475569; font-weight: 600; }
 
+    
+    /* Custom Income & Expense Heads Manager */
+    .head-select-row { display: flex; gap: 6px; align-items: stretch; }
+    .head-select-row > .uc-field-wrap,
+    .head-select-row > select { flex: 1; min-width: 0; }
+    .head-quick-add-btn {
+      padding: 0 10px; border-radius: 6px; border: 1px solid #93c5fd;
+      background: #eff6ff; color: #1d4ed8; font-size: 12px; font-weight: 700;
+      cursor: pointer; white-space: nowrap; flex-shrink: 0; font-family: inherit;
+      transition: background 0.15s, color 0.15s;
+    }
+    .head-quick-add-btn:hover { background: #1d4ed8; color: #fff; border-color: #1d4ed8; }
+    .head-mgr-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 16px; margin-top: 10px; }
+    .head-mgr-box {
+      border: 1px solid var(--border); border-radius: 9px; padding: 14px; background: #f8fafc;
+    }
+    .head-mgr-box h4 { font-size: 14px; color: var(--primary); margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between; }
+    .head-chip-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; max-height: 190px; overflow-y: auto; }
+    .head-chip {
+      display: inline-flex; align-items: center; gap: 6px; padding: 4px 9px; border-radius: 99px;
+      font-size: 12px; font-weight: 600; background: #fff; border: 1px solid #cbd5e1; color: #0f172a;
+    }
+    .head-chip.default-chip { background: #f1f5f9; color: #475569; border-style: dashed; }
+    .head-chip-del {
+      background: #fee2e2; color: #dc2626; border: none; border-radius: 50%;
+      width: 17px; height: 17px; font-size: 11px; font-weight: 700; line-height: 1;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+    }
+    .head-chip-del:hover { background: #dc2626; color: #fff; }
+
     /* Modal */
     .modal-backdrop {
       position: fixed; inset: 0; background: rgba(15,23,42,0.55);
@@ -3422,7 +3452,7 @@
         { name: 'DonorPhone', label: 'Donor Phone', type: 'tel' },
         { name: 'DonorPAN', label: 'Donor PAN (for 80G)', type: 'text' },
         { name: 'DonationType', label: 'Donation Type', type: 'select', options: ['General', '80G Eligible', 'Corpus', 'Event Sponsorship'] },
-        { name: 'Category', label: 'Category', type: 'text', bilingual: true },
+        { name: 'Category', label: 'Income / Donation Head', type: 'select', options: ['General Donation', 'Puja & Festival', 'Sports Tournament', 'Social Welfare', 'Building & Ground', 'Medical Camp'] },
         { name: 'Amount', label: 'Amount (INR)', type: 'number', required: true },
         { name: 'PaymentMethod', label: 'Payment Method', type: 'select', options: PAYMENT_METHODS },
         { name: 'ReceiptNo', label: 'Receipt Number', type: 'text' },
@@ -3453,7 +3483,7 @@
       fields: [
         { name: 'Date', label: 'Date', type: 'date', required: true },
         { name: 'SourceName', label: 'Income Source', type: 'text', required: true, bilingual: true },
-        { name: 'Category', label: 'Category', type: 'select', options: ['Bank Interest', 'Hall Rent', 'Scrap Sale', 'Tournament Entry', 'Grant', 'Misc'] },
+        { name: 'Category', label: 'Income Head', type: 'select', options: ['Bank Interest', 'Hall Rent', 'Scrap Sale', 'Tournament Entry', 'Grant', 'Misc'] },
         { name: 'Amount', label: 'Amount (INR)', type: 'number', required: true },
         { name: 'PaymentMethod', label: 'Payment Method', type: 'select', options: PAYMENT_METHODS },
         { name: 'ReferenceNumber', label: 'Reference No', type: 'text' },
@@ -3610,6 +3640,182 @@
   };
 
   /* ==========================================================================
+   * 6A. CUSTOM INCOME HEAD & EXPENSE HEAD MANAGER (Persistent + Bilingual + Cloud)
+   * ========================================================================== */
+  const CustomHeadsManager = {
+    STORAGE_KEY: 'msc_custom_heads_v1',
+    DEFAULT_INCOME_HEADS: [
+      'Bank Interest', 'Hall Rent', 'Scrap Sale', 'Tournament Entry', 'Grant', 'Misc'
+    ],
+    DEFAULT_EXPENSE_HEADS: [
+      'Sports Equipment', 'Electricity & Utility', 'Maintenance', 'Event Expense',
+      'Printing & Stationery', 'Honorarium', 'Audit & Legal', 'Refreshment', 'Other'
+    ],
+    DEFAULT_DONATION_CATS: [
+      'General Donation', 'Puja & Festival', 'Sports Tournament', 'Social Welfare', 'Building & Ground', 'Medical Camp'
+    ],
+
+    loadLocal() {
+      try {
+        const raw = localStorage.getItem(this.STORAGE_KEY);
+        const p = raw ? JSON.parse(raw) : {};
+        return {
+          income: Array.isArray(p.income) ? p.income : [],
+          expense: Array.isArray(p.expense) ? p.expense : [],
+          donation: Array.isArray(p.donation) ? p.donation : []
+        };
+      } catch {
+        return { income: [], expense: [], donation: [] };
+      }
+    },
+
+    saveLocal(data) {
+      try { localStorage.setItem(this.STORAGE_KEY, JSON.stringify(data)); } catch {}
+    },
+
+    syncFromSettings(settingsObj) {
+      if (!settingsObj) return;
+      const cur = this.loadLocal();
+      const mergeList = (target, rawJson) => {
+        if (!rawJson) return target;
+        try {
+          const arr = typeof rawJson === 'string' ? JSON.parse(rawJson) : rawJson;
+          if (Array.isArray(arr)) {
+            arr.forEach(item => {
+              const v = String(item || '').trim();
+              if (v && !target.some(x => x.toLowerCase() === v.toLowerCase())) target.push(v);
+            });
+          }
+        } catch {}
+        return target;
+      };
+      cur.income = mergeList(cur.income, settingsObj.CustomIncomeHeads);
+      cur.expense = mergeList(cur.expense, settingsObj.CustomExpenseHeads);
+      cur.donation = mergeList(cur.donation, settingsObj.CustomDonationHeads);
+      this.saveLocal(cur);
+    },
+
+    async syncToCloud() {
+      const cur = this.loadLocal();
+      const payload = {
+        CustomIncomeHeads: JSON.stringify(cur.income),
+        CustomExpenseHeads: JSON.stringify(cur.expense),
+        CustomDonationHeads: JSON.stringify(cur.donation)
+      };
+      State.settings = Object.assign({}, State.settings, payload);
+      try {
+        await callBackend('apiSaveSettings', payload);
+      } catch {}
+    },
+
+    getHeads(type) {
+      const cur = this.loadLocal();
+      const defaults = type === 'income' ? this.DEFAULT_INCOME_HEADS
+                     : type === 'expense' ? this.DEFAULT_EXPENSE_HEADS
+                     : this.DEFAULT_DONATION_CATS;
+      const custom = cur[type] || [];
+      const seen = new Set();
+      const out = [];
+      [...defaults, ...custom].forEach(h => {
+        const clean = String(h || '').trim();
+        if (clean && !seen.has(clean.toLowerCase())) {
+          seen.add(clean.toLowerCase());
+          out.push(clean);
+        }
+      });
+      return out;
+    },
+
+    getCustomOnly(type) {
+      return this.loadLocal()[type] || [];
+    },
+
+    async addHead(type, rawInput, autoDual = true) {
+      let val = cleanDuplicateDual(rawInput);
+      if (!val) return { ok: false, error: 'Please enter a head name / হেডের নাম লিখুন।' };
+      if (autoDual && !isAlreadyDual(val)) {
+        const partner = CustomDict.lookup(val) || (isBengaliText(val) ? localBnToEn(val) : localEnToBn(val));
+        val = formatDualText(val, partner);
+      }
+      const existingAll = this.getHeads(type);
+      const exactHit = existingAll.find(x => x.toLowerCase() === val.toLowerCase());
+      if (exactHit) {
+        return { ok: true, value: exactHit, existed: true };
+      }
+      const cur = this.loadLocal();
+      cur[type] = cur[type] || [];
+      cur[type].push(val);
+      this.saveLocal(cur);
+      await this.syncToCloud();
+      return { ok: true, value: val, existed: false };
+    },
+
+    async removeHead(type, val) {
+      const cur = this.loadLocal();
+      cur[type] = (cur[type] || []).filter(x => x.toLowerCase() !== String(val || '').toLowerCase());
+      this.saveLocal(cur);
+      await this.syncToCloud();
+    },
+
+    getHeadTypeForField(mod, fieldName) {
+      if (fieldName !== 'Category') return null;
+      if (mod === 'OtherIncome') return 'income';
+      if (mod === 'Expenses') return 'expense';
+      if (mod === 'Donations') return 'donation';
+      return null;
+    },
+
+    openQuickAddDialog(type, onAdded) {
+      const titleMap = {
+        income: 'Add Custom Income Head / নতুন আয়ের খাত যোগ করুন',
+        expense: 'Add Custom Expense Head / নতুন ব্যয়ের খাত যোগ করুন',
+        donation: 'Add Custom Donation Category / নতুন অনুদানের বিভাগ যোগ করুন'
+      };
+      const wrap = document.createElement('div');
+      wrap.className = 'uc-confirm-backdrop';
+      wrap.style.zIndex = '99';
+      wrap.innerHTML = `
+        <div class="uc-confirm-box" style="max-width:480px;">
+          <div class="uc-confirm-title">${esc(titleMap[type] || 'Add Custom Head')}</div>
+          <div class="form-group" style="margin-bottom:12px;">
+            <label>Head Name (English বা বাংলা লিখুন — Auto EN+BN হবে) *</label>
+            <input type="text" id="quickHeadInput" class="form-control" data-bilingual="true" placeholder="e.g. Puja Subscription / পূজা চাঁদা" />
+          </div>
+          <div style="font-size:11.5px;color:#475569;margin-bottom:12px;">
+            সেভ করলে এটি স্থায়ীভাবে ড্রপডাউনে যুক্ত হয়ে যাবে এবং পরবর্তীতে সব এন্ট্রিতে ব্যবহার করতে পারবেন।
+          </div>
+          <div class="uc-confirm-actions">
+            <button type="button" id="quickHeadCancel" class="btn btn-outline btn-sm">Cancel / বাতিল</button>
+            <button type="button" id="quickHeadSave" class="btn btn-primary btn-sm">✓ Save &amp; Select</button>
+          </div>
+        </div>
+      `;
+      document.body.appendChild(wrap);
+      BilingualEngine.attachAll(wrap);
+      UniversalClear.enhance(wrap);
+      const inp = wrap.querySelector('#quickHeadInput');
+      setTimeout(() => inp && inp.focus(), 20);
+
+      const close = () => wrap.remove();
+      wrap.querySelector('#quickHeadCancel').addEventListener('click', close);
+      wrap.querySelector('#quickHeadSave').addEventListener('click', async () => {
+        const raw = inp.value.trim();
+        if (!raw) return toast('Enter head name first / নাম লিখুন।', 'error');
+        let finalStr = cleanDuplicateDual(raw);
+        if (!isAlreadyDual(finalStr)) {
+          const partner = inp.dataset.dualPartner || CustomDict.lookup(finalStr) || (isBengaliText(finalStr) ? localBnToEn(finalStr) : localEnToBn(finalStr));
+          finalStr = formatDualText(finalStr, partner);
+        }
+        const res = await this.addHead(type, finalStr, false);
+        if (!res.ok) return toast(res.error, 'error');
+        close();
+        toast(res.existed ? 'Already in list — selected!' : `Added "${res.value}"!`, 'success');
+        if (typeof onAdded === 'function') onAdded(res.value);
+      });
+    }
+  };
+
+  /* ==========================================================================
    * 6B. DATABASE FIELD SUGGESTION ENGINE (All Fields Including Remarks)
    * ========================================================================== */
   const DatabaseSuggestions = {
@@ -3708,7 +3914,8 @@
 
         const drop = document.createElement('div');
         drop.className = 'db-sug-box hidden';
-        group.appendChild(drop);
+        const anchorHost = el.closest('.uc-field-wrap') || group;
+        anchorHost.appendChild(drop);
 
         const isAddr = isAddressField(el);
         const isBi = el.dataset.bilingual === 'true';
@@ -3988,7 +4195,7 @@
       el.classList.toggle('hidden', State.user.Role !== 'Admin');
     });
     MemberLogBridge.load();
-    callBackend('apiGetSettings').then(r => { if (r && r.success && r.data) State.settings = r.data; });
+    callBackend('apiGetSettings').then(r => { if (r && r.success && r.data) { State.settings = r.data; CustomHeadsManager.syncFromSettings(r.data); } });
     loadModule('Dashboard');
   }
 
@@ -4666,8 +4873,14 @@
       }
 
       let inputHtml = '';
+      const headType = CustomHeadsManager.getHeadTypeForField(mod, f.name);
       if (f.type === 'select') {
-        inputHtml = `<select name="${f.name}" class="form-control" ${f.required ? 'required' : ''}>${f.options.map(o => `<option value="${esc(o)}" ${val === o ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select>`;
+        const optsList = headType ? CustomHeadsManager.getHeads(headType).slice() : f.options.slice();
+        if (val && !optsList.includes(val)) optsList.unshift(val);
+        const selTag = `<select name="${f.name}" class="form-control" ${headType ? `data-head-type="${headType}"` : ''} ${f.required ? 'required' : ''}>${optsList.map(o => `<option value="${esc(o)}" ${val === o ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select>`;
+        inputHtml = headType
+          ? `<div class="head-select-row">${selTag}<button type="button" class="head-quick-add-btn" data-add-head-type="${headType}" data-target-field="${f.name}" title="Add Custom ${headType === 'expense' ? 'Expense' : 'Income'} Head">+ Add</button></div>`
+          : selTag;
       } else if (f.type === 'textarea') {
         inputHtml = `<textarea name="${f.name}" class="form-control" ${biAttr} ${f.required ? 'required' : ''}>${esc(val)}</textarea>`;
       } else {
@@ -4733,6 +4946,23 @@
     `);
 
     $('#cancelFormBtn').addEventListener('click', closeModal);
+    $('#recordForm').querySelectorAll('[data-add-head-type]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const hType = btn.dataset.addHeadType;
+        const fieldName = btn.dataset.targetField;
+        CustomHeadsManager.openQuickAddDialog(hType, newVal => {
+          const sel = $('#recordForm').querySelector(`select[name="${fieldName}"]`);
+          if (!sel) return;
+          const allHeads = CustomHeadsManager.getHeads(hType);
+          const hasEmpty = Array.from(sel.options).some(o => o.value === '');
+          sel.innerHTML = (hasEmpty ? '<option value="">-- Select / নির্বাচন করুন --</option>' : '') +
+            allHeads.map(h => `<option value="${esc(h)}">${esc(h)}</option>`).join('');
+          sel.value = newVal;
+          sel.dispatchEvent(new Event('change', { bubbles: true }));
+          UniversalClear.syncButton(sel);
+        });
+      });
+    });
     DatabaseSuggestions.attachToForm($('#recordForm'), mod);
     if (!existing) {
       UniversalClear.attachStickyToForm($('#recordForm'), mod);
@@ -5282,7 +5512,87 @@
           ${State.user.Role === 'Admin' ? '<div style="margin-top:16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;"><button type="submit" class="btn btn-primary">Save Settings</button><button type="button" id="ucSettingsClearAllBtn" class="btn btn-clear-all btn-sm">✕ CLEAR ALL / সব মুছুন</button></div>' : ''}
         </form>
       </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Custom Income Heads &amp; Expense Heads / কাস্টম আয় ও ব্যয়ের খাত ব্যবস্থাপনা</span>
+        </div>
+        <div class="head-mgr-grid">
+          <div class="head-mgr-box">
+            <h4><span>➕ Income Heads (Other Income / আয়)</span></h4>
+            <div style="display:flex;gap:6px;">
+              <input type="text" id="newIncomeHeadInp" class="form-control" data-bilingual="true" placeholder="New Income Head (EN / বাংলা)..." />
+              <button type="button" id="addIncomeHeadBtn" class="btn btn-success btn-sm" style="white-space:nowrap;">+ Add</button>
+            </div>
+            <div id="incomeHeadList" class="head-chip-list"></div>
+          </div>
+
+          <div class="head-mgr-box">
+            <h4><span>➖ Expense Heads (Expenses / ব্যয়)</span></h4>
+            <div style="display:flex;gap:6px;">
+              <input type="text" id="newExpenseHeadInp" class="form-control" data-bilingual="true" placeholder="New Expense Head (EN / বাংলা)..." />
+              <button type="button" id="addExpenseHeadBtn" class="btn btn-danger btn-sm" style="white-space:nowrap;">+ Add</button>
+            </div>
+            <div id="expenseHeadList" class="head-chip-list"></div>
+          </div>
+
+          <div class="head-mgr-box">
+            <h4><span>❤ Donation Heads (Donations / অনুদান)</span></h4>
+            <div style="display:flex;gap:6px;">
+              <input type="text" id="newDonationHeadInp" class="form-control" data-bilingual="true" placeholder="New Donation Head (EN / বাংলা)..." />
+              <button type="button" id="addDonationHeadBtn" class="btn btn-primary btn-sm" style="white-space:nowrap;">+ Add</button>
+            </div>
+            <div id="donationHeadList" class="head-chip-list"></div>
+          </div>
+        </div>
+      </div>
     `;
+    CustomHeadsManager.syncFromSettings(s);
+    const renderHeadChips = (type, containerSel) => {
+      const box = $(containerSel);
+      if (!box) return;
+      const defaults = type === 'income' ? CustomHeadsManager.DEFAULT_INCOME_HEADS
+                     : type === 'expense' ? CustomHeadsManager.DEFAULT_EXPENSE_HEADS
+                     : CustomHeadsManager.DEFAULT_DONATION_CATS;
+      const custom = CustomHeadsManager.getCustomOnly(type);
+      box.innerHTML = [
+        ...defaults.map(d => `<span class="head-chip default-chip" title="Default System Head">${esc(d)}</span>`),
+        ...custom.map((c, i) => `<span class="head-chip">${esc(c)} <button type="button" class="head-chip-del" data-del-type="${type}" data-del-idx="${i}" title="Remove">×</button></span>`)
+      ].join('');
+      box.querySelectorAll('.head-chip-del').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const val = custom[Number(btn.dataset.delIdx)];
+          await CustomHeadsManager.removeHead(type, val);
+          renderHeadChips(type, containerSel);
+          toast('Removed custom head: ' + val, 'info');
+        });
+      });
+    };
+    const bindHeadAdder = (type, inpSel, btnSel, listSel) => {
+      renderHeadChips(type, listSel);
+      const btn = $(btnSel);
+      const inp = $(inpSel);
+      if (!btn || !inp) return;
+      btn.addEventListener('click', async () => {
+        const raw = inp.value.trim();
+        if (!raw) return toast('Enter head name first / নাম লিখুন।', 'error');
+        let finalStr = cleanDuplicateDual(raw);
+        if (!isAlreadyDual(finalStr)) {
+          const partner = inp.dataset.dualPartner || CustomDict.lookup(finalStr) || (isBengaliText(finalStr) ? localBnToEn(finalStr) : localEnToBn(finalStr));
+          finalStr = formatDualText(finalStr, partner);
+        }
+        const res = await CustomHeadsManager.addHead(type, finalStr, false);
+        if (!res.ok) return toast(res.error, 'error');
+        inp.value = '';
+        UniversalClear.clearFieldAuxUI(inp);
+        UniversalClear.syncButton(inp);
+        renderHeadChips(type, listSel);
+        toast(res.existed ? 'Head already exists!' : `Added: ${res.value}`, 'success');
+      });
+    };
+    bindHeadAdder('income', '#newIncomeHeadInp', '#addIncomeHeadBtn', '#incomeHeadList');
+    bindHeadAdder('expense', '#newExpenseHeadInp', '#addExpenseHeadBtn', '#expenseHeadList');
+    bindHeadAdder('donation', '#newDonationHeadInp', '#addDonationHeadBtn', '#donationHeadList');
     BilingualEngine.attachAll($('#mainContent'));
     UniversalClear.enhance($('#mainContent'));
     DatabaseSuggestions.attachToForm($('#settingsForm'), null);

@@ -438,7 +438,272 @@
       padding-top: 6px; border-top: 1px solid var(--border);
     }
 
+    /* ==========================================================================
+     * PART 16: UNIVERSAL CLEAR (×), STICKY LOCK & CONTINUOUS ENTRY SYSTEM
+     * ========================================================================== */
+    .uc-field-wrap {
+      position: relative;
+      width: 100%;
+      display: flex;
+      align-items: center;
+    }
+    .uc-field-wrap > .form-control,
+    .uc-field-wrap > .xl-popup-search {
+      width: 100%;
+    }
+    .uc-field-wrap.uc-is-input > .form-control,
+    .uc-field-wrap.uc-is-input > .xl-popup-search {
+      padding-right: 34px !important;
+    }
+    .uc-field-wrap.uc-is-textarea > textarea.form-control {
+      padding-right: 34px !important;
+    }
+    .uc-field-wrap.uc-is-select > select.form-control {
+      padding-right: 54px !important;
+    }
+    .uc-field-wrap.uc-is-date > input[type="date"].form-control {
+      padding-right: 54px !important;
+    }
+    .uc-clear-btn {
+      position: absolute;
+      right: 6px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 1px solid #cbd5e1;
+      background: #f1f5f9;
+      color: #475569;
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+      z-index: 4;
+      transition: background 0.15s, color 0.15s, border-color 0.15s, opacity 0.15s;
+    }
+    .uc-clear-btn:hover {
+      background: #fee2e2;
+      border-color: #fca5a5;
+      color: #dc2626;
+    }
+    .uc-clear-btn:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 1px;
+    }
+    .uc-field-wrap.uc-is-textarea .uc-clear-btn {
+      top: 8px;
+      right: 7px;
+      transform: none;
+    }
+    .uc-field-wrap.uc-is-select .uc-clear-btn {
+      right: 26px;
+    }
+    .uc-field-wrap.uc-is-date .uc-clear-btn {
+      right: 28px;
+    }
+    .uc-clear-btn.uc-hidden {
+      opacity: 0;
+      pointer-events: none;
+      visibility: hidden;
+    }
+    .uc-clear-btn.uc-locked {
+      background: #fef3c7;
+      border-color: #f59e0b;
+      color: #b45309;
+      opacity: 0.9;
+    }
+    .uc-clear-btn.uc-locked:hover {
+      background: #fde68a;
+      border-color: #d97706;
+      color: #92400e;
+    }
+    .form-control.uc-field-locked {
+      border-color: #f59e0b !important;
+      background-color: #fffbeb !important;
+    }
+    .uc-lock-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 1px 6px;
+      border-radius: 99px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #475569;
+      font-size: 10.5px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      margin-left: auto;
+      transition: all 0.15s;
+    }
+    .uc-lock-btn:hover {
+      background: #fef3c7;
+      border-color: #f59e0b;
+      color: #92400e;
+    }
+    .uc-lock-btn.locked {
+      background: #fef3c7;
+      border-color: #f59e0b;
+      color: #92400e;
+    }
+    .uc-sticky-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 12px;
+      margin-bottom: 14px;
+      background: linear-gradient(90deg, #fffbeb 0%, #f8fafc 100%);
+      border: 1px solid #fcd34d;
+      border-radius: 8px;
+      font-size: 12.5px;
+    }
+    .uc-sticky-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-weight: 700;
+      color: #92400e;
+      cursor: pointer;
+    }
+    .uc-sticky-toggle input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      cursor: pointer;
+      accent-color: #d97706;
+    }
+    .uc-sticky-meta {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      font-size: 11.5px;
+      color: #475569;
+    }
+    .uc-lock-badge {
+      padding: 2px 8px;
+      border-radius: 99px;
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #fcd34d;
+      font-weight: 700;
+      font-size: 11px;
+    }
+    .uc-footer-split {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 18px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+    .uc-footer-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn-clear-all {
+      background: #fff;
+      color: #b91c1c;
+      border-color: #fca5a5;
+    }
+    .btn-clear-all:hover {
+      background: #fef2f2;
+      border-color: #dc2626;
+    }
+    .btn-reset-sel {
+      background: #fffbeb;
+      color: #92400e;
+      border-color: #fcd34d;
+    }
+    .btn-reset-sel:hover {
+      background: #fef3c7;
+      border-color: #d97706;
+    }
+    .uc-confirm-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.62);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 98;
+    }
+    .uc-confirm-box {
+      background: #fff;
+      width: 100%;
+      max-width: 440px;
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 22px 50px rgba(0,0,0,0.32);
+      border: 1px solid var(--border);
+    }
+    .uc-confirm-title {
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 10px;
+    }
+    .uc-confirm-msg-en {
+      font-size: 13.5px;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+    .uc-confirm-msg-bn {
+      font-size: 13.5px;
+      color: #334155;
+      background: #f8fafc;
+      padding: 8px 10px;
+      border-radius: 6px;
+      border-left: 3px solid var(--warning);
+      margin-bottom: 14px;
+    }
+    .uc-confirm-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
     @media (max-width: 900px) {
+      .uc-clear-btn {
+        width: 30px;
+        height: 30px;
+        font-size: 16px;
+      }
+      .uc-field-wrap.uc-is-input > .form-control,
+      .uc-field-wrap.uc-is-textarea > textarea.form-control {
+        padding-right: 40px !important;
+      }
+      .uc-field-wrap.uc-is-select > select.form-control {
+        padding-right: 60px !important;
+      }
+      .uc-field-wrap.uc-is-select .uc-clear-btn {
+        right: 26px;
+      }
+      .uc-field-wrap.uc-is-date > input[type="date"].form-control {
+        padding-right: 60px !important;
+      }
+      .uc-field-wrap.uc-is-date .uc-clear-btn {
+        right: 28px;
+      }
+      .uc-footer-split {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .uc-footer-group {
+        justify-content: space-between;
+      }
       .sidebar { transform: translateX(-100%); }
       .sidebar.open { transform: translateX(0); }
       .main-area { margin-left: 0; }
@@ -559,6 +824,19 @@
           <button type="button" id="camCancelBtn" class="btn btn-outline btn-sm">Cancel</button>
           <button type="button" id="camSnapBtn" class="btn btn-primary">📸 Capture &amp; Crop</button>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- UNIVERSAL CLEAR BILINGUAL CONFIRMATION MODAL -->
+  <div id="ucConfirmBackdrop" class="uc-confirm-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="ucConfirmTitle">
+    <div class="uc-confirm-box">
+      <div id="ucConfirmTitle" class="uc-confirm-title">Confirmation / নিশ্চিতকরণ</div>
+      <div id="ucConfirmEn" class="uc-confirm-msg-en"></div>
+      <div id="ucConfirmBn" class="uc-confirm-msg-bn"></div>
+      <div class="uc-confirm-actions">
+        <button type="button" id="ucConfirmCancel" class="btn btn-outline btn-sm">Cancel / বাতিল</button>
+        <button type="button" id="ucConfirmOk" class="btn btn-danger btn-sm">Confirm / নিশ্চিত করুন</button>
       </div>
     </div>
   </div>
@@ -1168,8 +1446,550 @@
     $('#modalBody').innerHTML = html;
     $('#modalBackdrop').classList.remove('hidden');
     BilingualEngine.attachAll($('#modalBody'));
+    UniversalClear.enhance($('#modalBody'));
   }
   function closeModal() { $('#modalBackdrop').classList.add('hidden'); $('#modalBody').innerHTML = ''; }
+
+  /* ==========================================================================
+   * 2B. PART 16: GLOBAL REUSABLE UNIVERSAL CLEAR (×) & STICKY SELECTION ENGINE
+   * ========================================================================== */
+  const UniversalClear = {
+    STICKY_STORAGE_KEY: 'msc_sticky_selections_v1',
+    STICKY_ELIGIBLE_FIELDS: new Set([
+      'Date', 'DonationType', 'Category', 'MembershipType', 'PeriodCovered',
+      'PaymentMethod', 'TransactionType', 'BankName', 'FundName', 'Purpose',
+      'ApprovedBy', 'Venue', 'Coordinator', 'DocumentType', 'Condition', 'Status'
+    ]),
+    _dependencies: new WeakMap(),
+
+    // Reusable Bilingual In-Page Confirmation Dialog (Never uses native window.confirm)
+    confirmDialog(enMsg, bnMsg, title = 'Confirmation / নিশ্চিতকরণ') {
+      return new Promise(resolve => {
+        const backdrop = $('#ucConfirmBackdrop');
+        if (!backdrop) return resolve(true);
+        $('#ucConfirmTitle').textContent = title;
+        $('#ucConfirmEn').textContent = enMsg;
+        $('#ucConfirmBn').textContent = bnMsg;
+        backdrop.classList.remove('hidden');
+
+        const okBtn = $('#ucConfirmOk');
+        const cancelBtn = $('#ucConfirmCancel');
+        const cleanup = (ans) => {
+          backdrop.classList.add('hidden');
+          okBtn.removeEventListener('click', onOk);
+          cancelBtn.removeEventListener('click', onCancel);
+          document.removeEventListener('keydown', onKey);
+          resolve(ans);
+        };
+        const onOk = () => cleanup(true);
+        const onCancel = () => cleanup(false);
+        const onKey = e => { if (e.key === 'Escape') cleanup(false); };
+        okBtn.addEventListener('click', onOk);
+        cancelBtn.addEventListener('click', onCancel);
+        document.addEventListener('keydown', onKey);
+        setTimeout(() => okBtn.focus(), 10);
+      });
+    },
+
+    // Separate Sticky Selection & Continuous Entry State (Never mixed with backend or form data)
+    Sticky: {
+      _loadAll() {
+        try {
+          const raw = localStorage.getItem(UniversalClear.STICKY_STORAGE_KEY);
+          const parsed = raw ? JSON.parse(raw) : {};
+          return (parsed && typeof parsed === 'object') ? parsed : {};
+        } catch { return {}; }
+      },
+      _saveAll(data) {
+        try { localStorage.setItem(UniversalClear.STICKY_STORAGE_KEY, JSON.stringify(data)); } catch {}
+      },
+      getModuleState(mod) {
+        const all = this._loadAll();
+        const cur = all[mod];
+        if (!cur || typeof cur !== 'object') return { continuous: false, locked: {} };
+        return {
+          continuous: Boolean(cur.continuous),
+          locked: (cur.locked && typeof cur.locked === 'object') ? cur.locked : {}
+        };
+      },
+      setContinuous(mod, enabled) {
+        const all = this._loadAll();
+        const cur = this.getModuleState(mod);
+        cur.continuous = Boolean(enabled);
+        all[mod] = cur;
+        this._saveAll(all);
+      },
+      isFieldLocked(mod, fieldName) {
+        if (!mod || !fieldName) return false;
+        const cur = this.getModuleState(mod);
+        return Object.prototype.hasOwnProperty.call(cur.locked, fieldName);
+      },
+      lockField(mod, fieldName, value) {
+        const all = this._loadAll();
+        const cur = this.getModuleState(mod);
+        cur.locked[fieldName] = value;
+        all[mod] = cur;
+        this._saveAll(all);
+      },
+      unlockField(mod, fieldName) {
+        const all = this._loadAll();
+        const cur = this.getModuleState(mod);
+        delete cur.locked[fieldName];
+        all[mod] = cur;
+        this._saveAll(all);
+      },
+      updateLockedValue(mod, fieldName, value) {
+        if (!this.isFieldLocked(mod, fieldName)) return;
+        this.lockField(mod, fieldName, value);
+      },
+      resetModule(mod) {
+        const all = this._loadAll();
+        delete all[mod];
+        this._saveAll(all);
+      }
+    },
+
+    // Register Parent -> Child dependent dropdown relationship
+    registerDependency(parentEl, childEl, resetCallback) {
+      if (!parentEl || !childEl) return;
+      const list = this._dependencies.get(parentEl) || [];
+      if (!list.some(item => item.childEl === childEl)) {
+        list.push({ childEl, resetCallback });
+        this._dependencies.set(parentEl, list);
+      }
+    },
+
+    // Determine whether a field currently has a clearable value
+    hasValue(el) {
+      if (!el) return false;
+      const val = String(el.value ?? '');
+      if (el.tagName === 'SELECT') {
+        const emptyVal = el.dataset.ucEmptyVal !== undefined ? el.dataset.ucEmptyVal : '';
+        return val !== '' && val !== emptyVal;
+      }
+      return val.length > 0;
+    },
+
+    // Ensure a <select> has an empty placeholder option when cleared (if not using 'ALL')
+    ensureSelectPlaceholder(selectEl) {
+      if (!selectEl || selectEl.tagName !== 'SELECT') return;
+      if (selectEl.dataset.ucEmptyVal !== undefined) return;
+      const hasEmpty = Array.from(selectEl.options).some(opt => opt.value === '');
+      if (!hasEmpty) {
+        const curVal = selectEl.value;
+        const ph = document.createElement('option');
+        ph.value = '';
+        ph.textContent = '-- Select / নির্বাচন করুন --';
+        selectEl.insertBefore(ph, selectEl.firstChild);
+        selectEl.value = curVal;
+      }
+    },
+
+    // Sync × button visibility & locked appearance for a single element
+    syncButton(el) {
+      if (!el || !el._ucBtn) return;
+      const btn = el._ucBtn;
+      const locked = el.dataset.ucLocked === '1';
+      btn.classList.toggle('uc-locked', locked);
+      el.classList.toggle('uc-field-locked', locked);
+      if (locked) {
+        btn.classList.remove('uc-hidden');
+        btn.title = 'Field is locked (Sticky) — Click to unlock & clear / লক করা আছে — আনলক করে মুছতে ক্লিক করুন';
+        btn.setAttribute('aria-label', 'Field locked, unlock to clear');
+      } else {
+        const show = this.hasValue(el) && !el.disabled && !el.readOnly;
+        btn.classList.toggle('uc-hidden', !show);
+        btn.title = 'Clear this field / এই ঘরটি মুছুন';
+        btn.setAttribute('aria-label', 'Clear field');
+      }
+    },
+
+    // Clear Bilingual dual preview & validation hints attached to an element
+    clearFieldAuxUI(el) {
+      if (!el) return;
+      el.dataset.dualPartner = '';
+      el.dataset.dualLocked = '';
+      el.dataset.lockedSource = '';
+      if (typeof el._updateLiveDual === 'function') el._updateLiveDual();
+      const form = el.closest('form');
+      if (form && el.name) {
+        const hint = form.querySelector(`[data-hint-for="${el.name}"]`);
+        if (hint) {
+          if (el.dataset.validate === 'mobile') { hint.textContent = '10 digits numeric only'; hint.className = 'field-hint'; }
+          else if (el.dataset.validate === 'pan') { hint.textContent = 'Format: ABCDF1234G (5 letters + 4 digits + 1 letter)'; hint.className = 'field-hint'; }
+        }
+      }
+    },
+
+    // Reusable Clear Input / Number / Tel / Email / Textarea Handler
+    clearInput(el) {
+      if (!el) return;
+      el.value = '';
+      this.clearFieldAuxUI(el);
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+      el.dispatchEvent(new Event('change', { bubbles: true }));
+      this.syncButton(el);
+      el.focus();
+    },
+
+    // Reusable Clear Dropdown Handler (with Dependent Child Dropdown Reset)
+    clearDropdown(selectEl) {
+      if (!selectEl) return;
+      this.ensureSelectPlaceholder(selectEl);
+      const emptyVal = selectEl.dataset.ucEmptyVal !== undefined ? selectEl.dataset.ucEmptyVal : '';
+      selectEl.value = emptyVal;
+      selectEl.dispatchEvent(new Event('change', { bubbles: true }));
+      this.syncButton(selectEl);
+
+      // Reset any dependent child dropdowns (via registry OR data-uc-dependents attribute)
+      const resetChild = (childEl, cb) => {
+        if (!childEl) return;
+        if (childEl.tagName === 'SELECT') {
+          this.ensureSelectPlaceholder(childEl);
+          const childEmpty = childEl.dataset.ucEmptyVal !== undefined ? childEl.dataset.ucEmptyVal : '';
+          childEl.value = childEmpty;
+          // If child has dynamic options beyond placeholder and callback provided
+          if (typeof cb === 'function') cb(childEl);
+          childEl.dispatchEvent(new Event('change', { bubbles: true }));
+          this.syncButton(childEl);
+          // Recursively clear grandchildren if any
+          const grandChildren = this._dependencies.get(childEl) || [];
+          grandChildren.forEach(gc => resetChild(gc.childEl, gc.resetCallback));
+        } else {
+          this.clearInput(childEl);
+        }
+      };
+
+      const registered = this._dependencies.get(selectEl) || [];
+      registered.forEach(dep => resetChild(dep.childEl, dep.resetCallback));
+
+      if (selectEl.dataset.ucDependents) {
+        const root = selectEl.closest('form') || document;
+        selectEl.dataset.ucDependents.split(',').map(s => s.trim()).filter(Boolean).forEach(sel => {
+          const target = root.querySelector(sel) || document.querySelector(sel);
+          if (target) resetChild(target, null);
+        });
+      }
+      selectEl.focus();
+    },
+
+    // Reusable Clear Date Picker Handler (with Sticky Lock Confirmation)
+    async clearDate(dateEl, mod) {
+      if (!dateEl) return;
+      if (dateEl.dataset.ucLocked === '1') {
+        const ok = await this.confirmDialog(
+          'This date field is locked by Sticky Selection. Do you want to unlock and clear it?',
+          'এই তারিখের ঘরটি স্টিকি সিলেকশন দ্বারা লক করা আছে। আপনি কি আনলক করে মুছে ফেলতে চান?',
+          'Locked Field / লক করা ঘর'
+        );
+        if (!ok) return;
+        if (mod && dateEl.name) this.Sticky.unlockField(mod, dateEl.name);
+        dateEl.dataset.ucLocked = '0';
+        if (typeof dateEl._syncLockBtn === 'function') dateEl._syncLockBtn();
+      }
+      dateEl.value = '';
+      dateEl.dispatchEvent(new Event('input', { bubbles: true }));
+      dateEl.dispatchEvent(new Event('change', { bubbles: true }));
+      this.syncButton(dateEl);
+      dateEl.focus();
+    },
+
+    // Reusable Search Box Clear Handler
+    clearSearch(searchEl, onAfterClear) {
+      if (!searchEl) return;
+      searchEl.value = '';
+      this.clearFieldAuxUI(searchEl);
+      searchEl.dispatchEvent(new Event('input', { bubbles: true }));
+      searchEl.dispatchEvent(new Event('change', { bubbles: true }));
+      this.syncButton(searchEl);
+      if (typeof onAfterClear === 'function') onAfterClear();
+      else if (typeof searchEl._ucOnClear === 'function') searchEl._ucOnClear();
+      searchEl.focus();
+    },
+
+    // Attach × button to a single eligible control (Strictly idempotent — zero duplicates)
+    attachToElement(el, options = {}) {
+      if (!el || el.dataset.ucAttached === '1') return;
+      if (el.dataset.ucSkip === 'true') return;
+      const tag = el.tagName;
+      if (!['INPUT', 'SELECT', 'TEXTAREA'].includes(tag)) return;
+      if (tag === 'INPUT') {
+        const skipTypes = ['hidden', 'file', 'checkbox', 'radio', 'submit', 'button', 'reset', 'range', 'color'];
+        if (skipTypes.includes((el.type || 'text').toLowerCase())) return;
+      }
+
+      el.dataset.ucAttached = '1';
+      if (tag === 'SELECT') this.ensureSelectPlaceholder(el);
+
+      const wrap = document.createElement('div');
+      wrap.className = 'uc-field-wrap ' + (
+        tag === 'TEXTAREA' ? 'uc-is-textarea' :
+        tag === 'SELECT' ? 'uc-is-select' :
+        (el.type === 'date' ? 'uc-is-date' : 'uc-is-input')
+      );
+
+      // Preserve inline width styles (e.g., width:auto on compact FY dropdowns)
+      if (el.style.width === 'auto') {
+        wrap.style.width = 'auto';
+        wrap.style.display = 'inline-flex';
+      }
+
+      const parent = el.parentNode;
+      if (!parent) return;
+      parent.insertBefore(wrap, el);
+      wrap.appendChild(el);
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'uc-clear-btn uc-hidden';
+      btn.textContent = '×';
+      btn.setAttribute('aria-label', 'Clear field');
+      btn.title = 'Clear this field / এই ঘরটি মুছুন';
+      wrap.appendChild(btn);
+
+      el._ucBtn = btn;
+      if (options.onClear) el._ucOnClear = options.onClear;
+
+      btn.addEventListener('click', async ev => {
+        ev.preventDefault();
+        ev.stopPropagation();
+        const mod = el.dataset.ucModule || options.module || '';
+
+        // Locked field protection for non-date fields as well
+        if (el.dataset.ucLocked === '1' && el.type !== 'date') {
+          const ok = await this.confirmDialog(
+            'This field is locked by Sticky Selection. Do you want to unlock and clear it?',
+            'এই ঘরটি স্টিকি সিলেকশন দ্বারা লক করা আছে। আপনি কি আনলক করে মুছে ফেলতে চান?',
+            'Locked Field / লক করা ঘর'
+          );
+          if (!ok) return;
+          if (mod && el.name) this.Sticky.unlockField(mod, el.name);
+          el.dataset.ucLocked = '0';
+          if (typeof el._syncLockBtn === 'function') el._syncLockBtn();
+        }
+
+        if (el.dataset.ucSearch === 'true' || el.classList.contains('xl-popup-search')) {
+          this.clearSearch(el, el._ucOnClear);
+        } else if (tag === 'SELECT') {
+          this.clearDropdown(el);
+          if (typeof el._ucOnClear === 'function') el._ucOnClear();
+        } else if (el.type === 'date') {
+          await this.clearDate(el, mod);
+          if (typeof el._ucOnClear === 'function') el._ucOnClear();
+        } else {
+          this.clearInput(el);
+          if (typeof el._ucOnClear === 'function') el._ucOnClear();
+        }
+      });
+
+      const onMutate = () => {
+        this.syncButton(el);
+        const mod = el.dataset.ucModule || '';
+        if (mod && el.name && el.dataset.ucLocked === '1') {
+          this.Sticky.updateLockedValue(mod, el.name, el.value);
+        }
+      };
+      el.addEventListener('input', onMutate);
+      el.addEventListener('change', onMutate);
+      this.syncButton(el);
+    },
+
+    // Enhance all eligible fields inside a container
+    enhance(root = document, options = {}) {
+      if (!root) return;
+      root.querySelectorAll('input, select, textarea').forEach(el => {
+        if (el.closest('.bi-panel')) return; // Skip internal translation panel helper controls
+        this.attachToElement(el, options);
+      });
+    },
+
+    // Reusable Clear All Current Form Handler (Respects Locked Sticky Fields!)
+    async clearAllForm(formEl, mod = '', options = {}) {
+      if (!formEl) return;
+      const fields = Array.from(formEl.querySelectorAll('input, select, textarea')).filter(el => {
+        if (el.closest('.bi-panel') || el.closest('.uc-sticky-bar')) return false;
+        const t = (el.type || '').toLowerCase();
+        if (['hidden', 'file', 'checkbox', 'radio', 'submit', 'button'].includes(t)) return false;
+        if (el.disabled || el.readOnly) return false;
+        return el.dataset.ucLocked !== '1';
+      });
+
+      const hasAnyValue = fields.some(el => this.hasValue(el));
+      if (!hasAnyValue && !options.skipConfirm) {
+        toast('All unlocked fields are already empty. / সব আনলক ঘর আগেই খালি আছে।', 'info');
+        return false;
+      }
+
+      if (!options.skipConfirm) {
+        const ok = await this.confirmDialog(
+          'Are you sure you want to clear all editable fields in this form?',
+          'আপনি কি নিশ্চিত যে এই ফর্মের সব পরিবর্তনযোগ্য তথ্য মুছে ফেলতে চান?',
+          'Clear All Editable Fields / সব তথ্য মুছুন'
+        );
+        if (!ok) return false;
+      }
+
+      fields.forEach(el => {
+        if (el.tagName === 'SELECT') {
+          this.ensureSelectPlaceholder(el);
+          const emptyVal = el.dataset.ucEmptyVal !== undefined ? el.dataset.ucEmptyVal : '';
+          el.value = emptyVal;
+        } else {
+          el.value = '';
+        }
+        this.clearFieldAuxUI(el);
+        el.dispatchEvent(new Event('input', { bubbles: true }));
+        el.dispatchEvent(new Event('change', { bubbles: true }));
+        this.syncButton(el);
+      });
+
+      if (!options.silent) {
+        toast('Editable form fields cleared (locked selections preserved). / ফর্মের পরিবর্তনযোগ্য তথ্য মুছে ফেলা হয়েছে।', 'info');
+      }
+      return true;
+    },
+
+    // Reusable Reset All Selections Handler (Unlocks ALL sticky fields + resets to defaults)
+    async resetAllSelections(formEl, mod = '', options = {}) {
+      if (!formEl) return;
+      if (!options.skipConfirm) {
+        const ok = await this.confirmDialog(
+          'Are you sure you want to unlock all sticky selections and reset all fields to default?',
+          'আপনি কি নিশ্চিত যে সব লক করা নির্বাচন আনলক করে ফর্মটি ডিফল্ট অবস্থায় রিসেট করতে চান?',
+          'Reset All Selections / সব নির্বাচন রিসেট করুন'
+        );
+        if (!ok) return false;
+      }
+
+      if (mod) this.Sticky.resetModule(mod);
+
+      // Uncheck Continuous Entry checkbox if present
+      const contChk = formEl.querySelector('#ucContinuousModeChk');
+      if (contChk) contChk.checked = false;
+
+      const isFYLocked = FY_LOCKED_MODULES.includes(mod);
+      const fyBounds = isFYLocked ? getFYDateBounds('') : null;
+      const defDate = isFYLocked && fyBounds ? fyBounds.defaultDate : todayISO();
+
+      formEl.querySelectorAll('input, select, textarea').forEach(el => {
+        if (el.closest('.bi-panel') || el.closest('.uc-sticky-bar')) return;
+        const t = (el.type || '').toLowerCase();
+        if (['hidden', 'file', 'checkbox', 'radio', 'submit', 'button'].includes(t)) return;
+
+        el.dataset.ucLocked = '0';
+        if (typeof el._syncLockBtn === 'function') el._syncLockBtn();
+
+        if (el.type === 'date' && el.name === 'Date') {
+          el.value = defDate;
+        } else if (el.dataset.autoRef === '1' && mod && el.name) {
+          el.dataset.userEdited = '';
+          el.value = generateAutoRefNo(mod, el.name, defDate) || '';
+        } else if (el.tagName === 'SELECT') {
+          this.ensureSelectPlaceholder(el);
+          el.value = el.dataset.ucEmptyVal !== undefined ? el.dataset.ucEmptyVal : '';
+        } else {
+          el.value = '';
+        }
+        this.clearFieldAuxUI(el);
+        el.dispatchEvent(new Event('input', { bubbles: true }));
+        el.dispatchEvent(new Event('change', { bubbles: true }));
+        this.syncButton(el);
+      });
+
+      if (typeof formEl._updateStickyBadge === 'function') formEl._updateStickyBadge();
+      if (!options.silent) {
+        toast('All selections unlocked and reset to default. / সব নির্বাচন রিসেট করা হয়েছে।', 'success');
+      }
+      return true;
+    },
+
+    // Wire Sticky Locks & Continuous Entry Bar into an Add-Mode Entry Form
+    attachStickyToForm(formEl, mod) {
+      if (!formEl || !mod) return;
+      const st = this.Sticky.getModuleState(mod);
+
+      const updateBadge = () => {
+        const cur = this.Sticky.getModuleState(mod);
+        const count = Object.keys(cur.locked || {}).length;
+        const badge = formEl.querySelector('#ucLockedCountBadge');
+        if (badge) badge.textContent = `🔒 ${count} Locked`;
+      };
+      formEl._updateStickyBadge = updateBadge;
+
+      const contChk = formEl.querySelector('#ucContinuousModeChk');
+      if (contChk) {
+        contChk.checked = st.continuous;
+        contChk.addEventListener('change', () => {
+          this.Sticky.setContinuous(mod, contChk.checked);
+          toast(
+            contChk.checked
+              ? 'Continuous Entry Mode ON / ধারাবাহিক এন্ট্রি মোড চালু'
+              : 'Continuous Entry Mode OFF / ধারাবাহিক এন্ট্রি মোড বন্ধ',
+            'info'
+          );
+        });
+      }
+
+      formEl.querySelectorAll('input, select, textarea').forEach(el => {
+        if (!el.name || !this.STICKY_ELIGIBLE_FIELDS.has(el.name)) return;
+        if (el.closest('.bi-panel') || el.closest('.uc-sticky-bar')) return;
+        el.dataset.ucModule = mod;
+
+        const group = el.closest('.form-group');
+        const label = group ? group.querySelector('label') : null;
+        if (!label) return;
+
+        const lockBtn = document.createElement('button');
+        lockBtn.type = 'button';
+        lockBtn.className = 'uc-lock-btn';
+        lockBtn.setAttribute('aria-label', 'Toggle sticky lock');
+        const syncLockBtn = () => {
+          const isLocked = el.dataset.ucLocked === '1';
+          lockBtn.classList.toggle('locked', isLocked);
+          lockBtn.textContent = isLocked ? '🔒 Locked' : '🔓 Lock';
+          lockBtn.title = isLocked
+            ? 'Locked (Sticky) — Click to unlock / লক করা আছে — আনলক করতে ক্লিক করুন'
+            : 'Lock this selection for continuous entry / ধারাবাহিক এন্ট্রির জন্য লক করুন';
+          this.syncButton(el);
+          updateBadge();
+        };
+        el._syncLockBtn = syncLockBtn;
+
+        // Restore previously locked value for this module (if valid within FY bounds for Date)
+        if (this.Sticky.isFieldLocked(mod, el.name)) {
+          const savedVal = st.locked[el.name];
+          if (savedVal !== undefined && savedVal !== null) {
+            let canApply = true;
+            if (el.type === 'date' && el.min && el.max && (savedVal < el.min || savedVal > el.max)) {
+              canApply = false;
+            }
+            if (canApply) {
+              el.value = savedVal;
+              el.dataset.ucLocked = '1';
+              el.dispatchEvent(new Event('change', { bubbles: true }));
+            }
+          }
+        }
+
+        lockBtn.addEventListener('click', ev => {
+          ev.preventDefault();
+          if (el.dataset.ucLocked === '1') {
+            el.dataset.ucLocked = '0';
+            this.Sticky.unlockField(mod, el.name);
+          } else {
+            el.dataset.ucLocked = '1';
+            this.Sticky.lockField(mod, el.name, el.value);
+          }
+          syncLockBtn();
+        });
+
+        label.appendChild(lockBtn);
+        syncLockBtn();
+      });
+
+      updateBadge();
+    }
+  };
 
   function numberToEnglishWords(num) {
     const n = Math.floor(Math.abs(Number(num) || 0));
@@ -3096,6 +3916,8 @@
   /* ==========================================================================
    * 7. AUTHENTICATION & NAVIGATION
    * ========================================================================== */
+  UniversalClear.enhance($('#loginForm'));
+
   $('#loginForm').addEventListener('submit', async e => {
     e.preventDefault();
     const res = await callBackend('apiLogin', {
@@ -3195,10 +4017,11 @@
     $('#mainContent').innerHTML = `
       <div class="card no-print">
         <div class="filter-bar">
-          <div class="form-group"><label>Financial Year</label><select id="dashFY" class="form-control">${fyOptions}</select></div>
+          <div class="form-group"><label>Financial Year</label><select id="dashFY" class="form-control" data-uc-empty-val="ALL">${fyOptions}</select></div>
           <div class="form-group"><label>From Date</label><input id="dashStart" type="date" class="form-control" value="${esc(filters.startDate || '')}" /></div>
           <div class="form-group"><label>To Date</label><input id="dashEnd" type="date" class="form-control" value="${esc(filters.endDate || '')}" /></div>
-          <button id="dashFilterBtn" class="btn btn-primary">Apply Filter</button>
+          <button id="dashFilterBtn" class="btn btn-primary" type="button">Apply Filter</button>
+          <button id="dashResetFiltersBtn" class="btn btn-reset-sel" type="button" title="Reset all dashboard filters to default FY / সব ফিল্টার রিসেট করুন">↺ Reset All Filters</button>
         </div>
       </div>
 
@@ -3234,11 +4057,23 @@
       </div>
     `;
 
+    UniversalClear.enhance($('#mainContent'));
     $('#dashFilterBtn').addEventListener('click', () => renderDashboard({
       financialYear: $('#dashFY').value,
       startDate: $('#dashStart').value,
       endDate: $('#dashEnd').value
     }));
+    $('#dashResetFiltersBtn').addEventListener('click', () => {
+      const defFY = getActiveDefaultFY();
+      $('#dashFY').value = defFY;
+      $('#dashStart').value = '';
+      $('#dashEnd').value = '';
+      UniversalClear.syncButton($('#dashFY'));
+      UniversalClear.syncButton($('#dashStart'));
+      UniversalClear.syncButton($('#dashEnd'));
+      renderDashboard({ financialYear: defFY, startDate: '', endDate: '' });
+      toast('Dashboard filters reset to FY ' + defFY + ' / ড্যাশবোর্ড ফিল্টার রিসেট হয়েছে', 'info');
+    });
   }
 
   /* ==========================================================================
@@ -3493,6 +4328,7 @@
       });
 
       searchEl.addEventListener('input', renderList);
+      UniversalClear.attachToElement(searchEl);
       renderList();
       setTimeout(() => searchEl.focus(), 20);
 
@@ -3593,14 +4429,15 @@
           <button id="addNewBtn" class="btn btn-primary">+ Add New Record</button>
         </div>
         <div class="filter-bar">
-          <div class="form-group"><label>Financial Year</label><select id="modFY" class="form-control">${getFinancialYearOptions(filters.financialYear || 'ALL')}</select></div>
+          <div class="form-group"><label>Financial Year</label><select id="modFY" class="form-control" data-uc-empty-val="ALL">${getFinancialYearOptions(filters.financialYear || 'ALL')}</select></div>
           <div class="form-group" style="min-width:240px;">
             <label>Search (EN / বাংলা)</label>
-            <input id="modSearch" type="text" class="form-control" data-bilingual="true" value="${esc(filters.search || '')}" placeholder="Search name, ID, description..." />
+            <input id="modSearch" type="text" class="form-control" data-bilingual="true" data-uc-search="true" value="${esc(filters.search || '')}" placeholder="Search name, ID, description..." />
           </div>
           <div class="form-group"><label>From Date</label><input id="modStart" type="date" class="form-control" value="${esc(filters.startDate || '')}" /></div>
           <div class="form-group"><label>To Date</label><input id="modEnd" type="date" class="form-control" value="${esc(filters.endDate || '')}" /></div>
-          <button id="modFilterBtn" class="btn btn-outline">Filter</button>
+          <button id="modFilterBtn" class="btn btn-outline" type="button">Filter</button>
+          <button id="modResetFiltersBtn" class="btn btn-reset-sel" type="button" title="Reset all filters / সব ফিল্টার রিসেট করুন">↺ Reset Filters</button>
         </div>
         <div id="xlSummaryBar" class="xl-summary-bar"></div>
         <div class="table-wrap">
@@ -3763,6 +4600,23 @@
     renderExcelTable();
 
     BilingualEngine.attachAll($('#mainContent'));
+    UniversalClear.enhance($('#mainContent'));
+    if ($('#modSearch')) {
+      $('#modSearch')._ucOnClear = () => {
+        renderCrudModule(mod, {
+          financialYear: $('#modFY').value,
+          search: '',
+          startDate: $('#modStart').value,
+          endDate: $('#modEnd').value
+        });
+      };
+    }
+    if ($('#modResetFiltersBtn')) {
+      $('#modResetFiltersBtn').addEventListener('click', () => {
+        renderCrudModule(mod, { financialYear: 'ALL', search: '', startDate: '', endDate: '' });
+        toast('Filters reset / ফিল্টার রিসেট করা হয়েছে', 'info');
+      });
+    }
     if (mod === 'Compliance12AB80G') {
       const getCompFY = () => ($('#compFY') ? $('#compFY').value : 'ALL');
       $('#pdfForm10BD').addEventListener('click', () => VectorPDF.generateForm10BD(getCompFY()));
@@ -3847,20 +4701,48 @@
         <small id="uploadStatus" style="color:var(--muted);margin-top:4px;">${existing && (existing.AttachmentURL || existing.DocumentURL) ? 'Attached: <a href="' + esc(existing.AttachmentURL || existing.DocumentURL) + '" target="_blank">View Existing File</a>' : 'Select an image/PDF or capture via Camera — images open in Crop & Rotate before upload.'}</small>
       </div>` : '';
 
+    const stickyBarHtml = !existing ? `
+      <div class="uc-sticky-bar">
+        <label class="uc-sticky-toggle" title="Keep locked selections and stay on form after saving / সেভ করার পর লক করা ঘর রেখে নতুন এন্ট্রি করুন">
+          <input type="checkbox" id="ucContinuousModeChk" />
+          <span>Continuous Entry Mode / ধারাবাহিক এন্ট্রি মোড</span>
+        </label>
+        <div class="uc-sticky-meta">
+          <span id="ucLockedCountBadge" class="uc-lock-badge">🔒 0 Locked</span>
+          <span>Lock fields (🔓→🔒) to retain across entries</span>
+        </div>
+      </div>` : '';
+
     openModal((existing ? 'Edit ' : 'Add ') + def.title, `
       <form id="recordForm">
+        ${stickyBarHtml}
         ${pickerHtml}
         <div class="form-grid">${fieldsHtml}</div>
         ${uploadHtml}
-        <div class="modal-footer">
-          <button type="button" class="btn btn-outline" id="cancelFormBtn">Cancel</button>
-          <button type="submit" class="btn btn-primary">${existing ? 'Update Record (EN+BN)' : 'Save Record (EN+BN)'}</button>
+        <div class="uc-footer-split">
+          <div class="uc-footer-group">
+            <button type="button" class="btn btn-clear-all btn-sm" id="ucClearAllBtn" title="Clear all unlocked editable fields / সব পরিবর্তনযোগ্য তথ্য মুছুন">✕ CLEAR ALL / সব মুছুন</button>
+            ${!existing ? '<button type="button" class="btn btn-reset-sel btn-sm" id="ucResetAllBtn" title="Unlock and reset all selections / সব নির্বাচন রিসেট করুন">↺ RESET ALL SELECTIONS / রিসেট</button>' : ''}
+          </div>
+          <div class="uc-footer-group">
+            <button type="button" class="btn btn-outline" id="cancelFormBtn">Cancel</button>
+            <button type="submit" class="btn btn-primary" id="saveRecordSubmitBtn">${existing ? 'Update Record (EN+BN)' : 'Save Record (EN+BN)'}</button>
+          </div>
         </div>
       </form>
     `);
 
     $('#cancelFormBtn').addEventListener('click', closeModal);
     DatabaseSuggestions.attachToForm($('#recordForm'), mod);
+    if (!existing) {
+      UniversalClear.attachStickyToForm($('#recordForm'), mod);
+    }
+    if ($('#ucClearAllBtn')) {
+      $('#ucClearAllBtn').addEventListener('click', () => UniversalClear.clearAllForm($('#recordForm'), mod));
+    }
+    if ($('#ucResetAllBtn')) {
+      $('#ucResetAllBtn').addEventListener('click', () => UniversalClear.resetAllSelections($('#recordForm'), mod));
+    }
 
     if (!existing && AUTO_NUMBER_CONFIG[mod]) {
       const dateInput = $('#recordForm').querySelector('input[name="Date"]');
@@ -3997,8 +4879,10 @@
       }
     }
 
+    let isSubmittingRecord = false;
     $('#recordForm').addEventListener('submit', async e => {
       e.preventDefault();
+      if (isSubmittingRecord) return;
       if (isFYLocked && fyBounds) {
         const dateEl = $('#recordForm').querySelector('input[name="Date"]');
         if (dateEl && (dateEl.value < fyBounds.min || dateEl.value > fyBounds.max)) {
@@ -4039,16 +4923,57 @@
       }
       const fd = new FormData(e.target);
       const payload = Object.fromEntries(fd.entries());
-      const res = existing
-        ? await callBackend('apiUpdateRecord', mod, existing.TransactionID, payload)
-        : await callBackend('apiSaveRecord', mod, payload);
-      if (res.success) {
-        if (res.data) DatabaseSuggestions.mergeRecords(mod, [res.data]);
-        toast(res.message, 'success');
-        closeModal();
-        renderCrudModule(mod);
+      const submitBtn = $('#saveRecordSubmitBtn');
+      isSubmittingRecord = true;
+      if (submitBtn) submitBtn.disabled = true;
+      let res;
+      try {
+        res = existing
+          ? await callBackend('apiUpdateRecord', mod, existing.TransactionID, payload)
+          : await callBackend('apiSaveRecord', mod, payload);
+      } finally {
+        isSubmittingRecord = false;
+        if (submitBtn) submitBtn.disabled = false;
+      }
+
+      if (res && res.success) {
+        if (res.data) {
+          DatabaseSuggestions.mergeRecords(mod, [res.data]);
+          if (!existing) State.records.unshift(res.data);
+        }
+        const continuousOn = !existing && $('#ucContinuousModeChk') && $('#ucContinuousModeChk').checked;
+        if (continuousOn) {
+          toast((res.message || 'Saved!') + ' — Ready for next entry / পরবর্তী এন্ট্রির জন্য প্রস্তুত', 'success');
+          // Clear ONLY unlocked entry fields; preserve all Locked Sticky selections
+          await UniversalClear.clearAllForm($('#recordForm'), mod, { skipConfirm: true, silent: true });
+          // Regenerate next sequential auto-ref number for continuous entry
+          if (AUTO_NUMBER_CONFIG[mod]) {
+            const dtVal = ($('#recordForm').querySelector('input[name="Date"]') || {}).value || todayISO();
+            Object.keys(AUTO_NUMBER_CONFIG[mod]).forEach(fn => {
+              const el = $('#recordForm').querySelector(`[name="${fn}"]`);
+              if (el && el.dataset.ucLocked !== '1') {
+                el.dataset.userEdited = '';
+                const nextCode = generateAutoRefNo(mod, fn, dtVal);
+                if (nextCode) {
+                  el.value = nextCode;
+                  UniversalClear.syncButton(el);
+                  const h = $('#recordForm').querySelector(`[data-auto-hint="${fn}"]`);
+                  if (h) h.textContent = `✓ Auto-Generated (${nextCode})`;
+                }
+              }
+            });
+          }
+          // Focus first unlocked text/number field for rapid continuous entry
+          const firstUnlocked = $('#recordForm').querySelector('input[type="text"]:not([data-uc-locked="1"]):not([data-auto-ref="1"]), input[type="number"]:not([data-uc-locked="1"])');
+          if (firstUnlocked) firstUnlocked.focus();
+        } else {
+          toast(res.message || 'Record saved successfully.', 'success');
+          closeModal();
+          renderCrudModule(mod);
+        }
       } else {
-        toast(res.error, 'error');
+        // Backend Save Failure Safety: preserve ALL user-entered values intact!
+        toast((res && res.error) || 'Save failed — your entered data is preserved.', 'error');
       }
     });
   }
@@ -4138,6 +5063,10 @@
         </div>
       </div>
     `;
+    if ($('#sumFY')) {
+      $('#sumFY').dataset.ucEmptyVal = 'ALL';
+      UniversalClear.attachToElement($('#sumFY'));
+    }
     $('#sumFY').addEventListener('change', () => renderAnnualSummary($('#sumFY').value));
     $('#sumRecPayPdf').addEventListener('click', () => VectorPDF.generateStatutoryStatement('ReceiptsPayments', selectedFY));
     $('#sumIncExpPdf').addEventListener('click', () => VectorPDF.generateStatutoryStatement('IncomeExpenditure', selectedFY));
@@ -4162,10 +5091,11 @@
               <option value="CashBank">Cash &amp; Bank Report</option>
             </select>
           </div>
-          <div class="form-group"><label>Financial Year</label><select id="repFY" class="form-control">${getFinancialYearOptions('ALL')}</select></div>
+          <div class="form-group"><label>Financial Year</label><select id="repFY" class="form-control" data-uc-empty-val="ALL">${getFinancialYearOptions('ALL')}</select></div>
           <div class="form-group"><label>From Date</label><input id="repStart" type="date" class="form-control" /></div>
           <div class="form-group"><label>To Date</label><input id="repEnd" type="date" class="form-control" /></div>
-          <button id="genRepBtn" class="btn btn-primary">Generate Report</button>
+          <button id="genRepBtn" class="btn btn-primary" type="button">Generate Report</button>
+          <button id="repResetFiltersBtn" class="btn btn-reset-sel" type="button" title="Reset all report filters / সব রিপোর্ট ফিল্টার রিসেট করুন">↺ Reset Filters</button>
           <button id="vecPdfRepBtn" class="btn btn-purple">Vector OCR PDF</button>
           <button id="printRepBtn" class="btn btn-outline">Print</button>
           <button id="csvRepBtn" class="btn btn-success">Export CSV / Excel</button>
@@ -4173,6 +5103,19 @@
       </div>
       <div id="reportOutput" class="card"><p style="color:var(--muted);">Select a report type and click Generate Report.</p></div>
     `;
+
+    UniversalClear.enhance($('#mainContent'));
+    $('#repResetFiltersBtn').addEventListener('click', () => {
+      const defFY = getActiveDefaultFY();
+      $('#repType').value = 'DailyIncome';
+      $('#repFY').value = defFY;
+      $('#repStart').value = '';
+      $('#repEnd').value = '';
+      ['#repType', '#repFY', '#repStart', '#repEnd'].forEach(sel => UniversalClear.syncButton($(sel)));
+      State.reportData = null;
+      $('#reportOutput').innerHTML = '<p style="color:var(--muted);">Filters reset to FY ' + esc(defFY) + '. Select a report type and click Generate Report.</p>';
+      toast('Report filters reset / রিপোর্ট ফিল্টার রিসেট হয়েছে', 'info');
+    });
 
     $('#genRepBtn').addEventListener('click', async () => {
       const repType = $('#repType').value;
@@ -4283,10 +5226,20 @@
             <div class="form-group"><label>Role *</label><select name="Role" class="form-control"><option value="Treasurer">Treasurer</option><option value="Admin">Admin</option></select></div>
             <div class="form-group"><label>Password (min 6 chars) *</label><input name="Password" type="password" class="form-control" required minlength="6" /></div>
           </div>
-          <div class="modal-footer"><button type="submit" class="btn btn-primary">Save User</button></div>
+          <div class="uc-footer-split">
+            <div class="uc-footer-group">
+              <button type="button" class="btn btn-clear-all btn-sm" id="ucUserClearAllBtn">✕ CLEAR ALL / সব মুছুন</button>
+            </div>
+            <div class="uc-footer-group">
+              <button type="submit" class="btn btn-primary">Save User</button>
+            </div>
+          </div>
         </form>
       `);
       DatabaseSuggestions.attachToForm($('#userForm'), null);
+      if ($('#ucUserClearAllBtn')) {
+        $('#ucUserClearAllBtn').addEventListener('click', () => UniversalClear.clearAllForm($('#userForm'), ''));
+      }
       $('#userForm').addEventListener('submit', async e => {
         e.preventDefault();
         const r = await callBackend('apiSaveUser', Object.fromEntries(new FormData(e.target).entries()));
@@ -4326,12 +5279,16 @@
             </div>
           </div>
           ${s.DriveRootFolderUrl ? `<p style="margin-top:12px;font-size:13px;"><b>Google Drive Folder:</b> <a href="${esc(s.DriveRootFolderUrl)}" target="_blank">Open Database Folder</a> | <b>Google Sheet:</b> <a href="${esc(s.SpreadsheetUrl)}" target="_blank">Open Sheet</a></p>` : ''}
-          ${State.user.Role === 'Admin' ? '<div style="margin-top:16px;"><button type="submit" class="btn btn-primary">Save Settings</button></div>' : ''}
+          ${State.user.Role === 'Admin' ? '<div style="margin-top:16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;"><button type="submit" class="btn btn-primary">Save Settings</button><button type="button" id="ucSettingsClearAllBtn" class="btn btn-clear-all btn-sm">✕ CLEAR ALL / সব মুছুন</button></div>' : ''}
         </form>
       </div>
     `;
     BilingualEngine.attachAll($('#mainContent'));
+    UniversalClear.enhance($('#mainContent'));
     DatabaseSuggestions.attachToForm($('#settingsForm'), null);
+    if ($('#ucSettingsClearAllBtn')) {
+      $('#ucSettingsClearAllBtn').addEventListener('click', () => UniversalClear.clearAllForm($('#settingsForm'), ''));
+    }
     $('#settingsForm').addEventListener('submit', async e => {
       e.preventDefault();
       const payload = Object.fromEntries(new FormData(e.target).entries());
@@ -4340,6 +5297,9 @@
       else toast(r.error, 'error');
     });
   }
+
+  // Expose Global Reusable Clear Component (Part 16 Requirement 10)
+  window.UniversalClear = UniversalClear;
 
   /* ==========================================================================
    * 11. SESSION RESTORE ON PAGE LOAD

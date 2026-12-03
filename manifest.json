@@ -1,28 +1,20 @@
 {
-  "name": "MSC - মডার্ণ স্পোর্টিং ক্লাব",
-  "short_name": "MSC",
-  "description": "মডার্ণ স্পোর্টিং ক্লাব (MSC) - ইটিন্ডা রোড, ধলতিথা, বসিরহাট, উত্তর ২৪ পরগণা - ৭৪৩৪১২",
-  "start_url": "/app/index.html",
-  "scope": "/app/",
+  "name": "Modern Sporting Club",
+  "short_name": "MSC App",
+  "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
-  "orientation": "portrait",
   "background_color": "#022c22",
   "theme_color": "#064e3b",
   "icons": [
     {
-      "src": "msc_logo.png?v=3",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "msc_logo.png?v=3",
+      "src": "msc_logo.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "msc_logo.png?v=3",
+      "src": "msc_logo_maskable.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"

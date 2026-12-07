@@ -103,7 +103,7 @@
     <div id="toast" class="fixed bottom-4 right-4 px-6 py-3 rounded-lg shadow-xl transform transition-all duration-300 translate-y-20 opacity-0 z-[99999] font-bold text-sm"></div>
 
     <!-- PDF Buffering / Loading Overlay -->
-    <div id="pdf-buffering-overlay" class="hidden fixed inset-0 bg-slate-900/75 backdrop-blur-sm z-[100000] flex items-center justify-center p-4">
+    <div id="pdf-buffering-overlay" class="hidden fixed inset-0 bg-slate-900/75 z-[100000] flex items-center justify-center p-4">
         <div class="bg-white rounded-2xl p-6 w-full max-w-xs shadow-2xl text-center border-2 border-emerald-500">
             <div class="w-14 h-14 border-4 border-emerald-200 border-t-emerald-600 rounded-full animate-spin mx-auto mb-4"></div>
             <h3 class="text-lg font-extrabold text-gray-900">অপেক্ষা করুন Pdf Download হবে</h3>
@@ -112,7 +112,7 @@
     </div>
 
     <!-- Custom Confirm Modal -->
-    <div id="confirmModal" class="hidden fixed inset-0 bg-black/60 backdrop-blur-sm z-[99999] flex items-center justify-center p-4">
+    <div id="confirmModal" class="hidden fixed inset-0 bg-black/60 z-[99999] flex items-center justify-center p-4">
         <div class="bg-white rounded-xl p-6 w-full max-w-sm shadow-2xl text-center">
             <div id="confirm-icon" class="w-16 h-16 bg-red-100 text-red-600 rounded-full flex items-center justify-center mx-auto mb-4 text-3xl"><i class="ph ph-warning-circle"></i></div>
             <h3 class="text-xl font-bold text-gray-900 mb-2">Message</h3>
@@ -448,10 +448,11 @@
                     <div class="input-group md:col-span-2 lg:col-span-3 bg-emerald-50 p-4 rounded-xl border border-emerald-200 flex flex-wrap items-center justify-between gap-3">
                         <div>
                             <span class="text-emerald-900 font-bold text-sm flex items-center gap-1.5"><i class="ph-fill ph-door-open text-lg"></i> Entry Registration Status (টুর্নামেন্ট রেজিস্ট্রেশন চালু / বন্ধ)</span>
-                            <p class="text-xs text-emerald-700 mt-0.5">বন্ধ রাখলে অথবা কোনো ম্যাচ/টুর্নামেন্ট সক্রিয় না থাকলে Entry ট্যাবে <b>Entry Registration Closed • Coming Soon...</b> দেখাবে।</p>
+                            <p class="text-xs text-emerald-700 mt-0.5">বন্ধ রাখলে অথবা Team Limit পূর্ণ হলে Entry ট্যাবে <b>Entry Registration Closed • Coming Soon...</b> দেখাবে।</p>
+                            <div id="admin-reg-live-status" class="mt-2 text-xs font-extrabold"></div>
                         </div>
                         <label class="!mb-0 !flex-row items-center gap-2 cursor-pointer bg-white px-4 py-2 rounded-lg border border-emerald-300 shadow-sm">
-                            <input type="checkbox" id="set-registrationOpen" class="w-4 h-4 accent-emerald-600" checked>
+                            <input type="checkbox" id="set-registrationOpen" onchange="toggleRegistrationOpenQuick(this.checked)" class="w-4 h-4 accent-emerald-600" checked>
                             <span class="text-xs font-extrabold text-emerald-900">Registration Open (এন্ট্রি চালু রাখুন)</span>
                         </label>
                     </div>
@@ -528,9 +529,12 @@
 
         <section id="adm-tab-teams" class="adm-tab-content hidden">
             <div class="bg-white rounded-xl shadow p-6 border-t-4 border-gray-900 overflow-x-auto">
-                <div class="flex justify-between items-center mb-4">
+                <div class="flex flex-wrap justify-between items-center gap-2 mb-4">
                     <h2 class="text-xl font-bold text-gray-800">Registered Teams</h2>
-                    <span class="bg-emerald-100 text-emerald-800 px-3 py-1 rounded-full text-sm font-bold"><span id="team-count">0</span> Registered</span>
+                    <div class="flex items-center gap-2">
+                        <button type="button" onclick="reconcilePendingTeamsWithGas(true)" id="admin-sync-gas-btn" class="bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-1.5 rounded-lg text-xs font-bold shadow flex items-center gap-1.5 transition"><i class="ph ph-arrows-clockwise"></i> Sync GAS Payments</button>
+                        <span class="bg-emerald-100 text-emerald-800 px-3 py-1 rounded-full text-sm font-bold"><span id="team-count">0</span> Registered</span>
+                    </div>
                 </div>
                 <table class="w-full text-left border-collapse min-w-[850px]">
                     <thead><tr class="bg-gray-100 text-gray-600 text-sm"><th class="p-3 border-b">Team Name (Click for Details)</th><th class="p-3 border-b">Leader</th><th class="p-3 border-b">Phone</th><th class="p-3 border-b">Status &amp; Proof</th><th class="p-3 border-b text-center">Action</th></tr></thead>
@@ -749,7 +753,7 @@
     </main>
 
     <!-- Terms and Conditions Public Modal -->
-    <div id="rulesModal" class="hidden fixed inset-0 bg-black/70 backdrop-blur-sm z-[99999] flex items-center justify-center p-4">
+    <div id="rulesModal" class="hidden fixed inset-0 bg-black/70 z-[99999] flex items-center justify-center p-4">
         <div class="bg-white rounded-2xl w-full max-w-lg shadow-2xl relative flex flex-col max-h-[90vh]">
             <div class="p-6 border-b flex justify-between items-center bg-amber-50 rounded-t-2xl">
                 <h2 class="text-2xl font-bold text-amber-900 flex items-center gap-2"><i class="ph ph-gavel"></i> টুর্নামেন্টের নিয়মাবলি</h2>
@@ -766,7 +770,7 @@
     </div>
 
     <!-- ADMIN: VIEW TEAM DETAILS MODAL -->
-    <div id="adminTeamDetailsModal" class="hidden fixed inset-0 bg-black/60 backdrop-blur-sm z-[99999] flex items-center justify-center p-4">
+    <div id="adminTeamDetailsModal" class="hidden fixed inset-0 bg-black/60 z-[99999] flex items-center justify-center p-4">
         <div class="bg-white rounded-xl w-full max-w-lg shadow-2xl relative max-h-[90vh] flex flex-col">
             <div class="p-5 border-b flex justify-between items-center bg-gray-50 rounded-t-xl">
                 <h2 class="text-xl font-bold flex items-center gap-2 text-gray-800"><i class="ph-fill ph-users text-emerald-600"></i> Team Details</h2>
@@ -794,7 +798,7 @@
     </div>
 
     <!-- PUBLIC: TEAM DETAILS MODAL -->
-    <div id="publicTeamModal" class="hidden fixed inset-0 bg-black/60 backdrop-blur-sm z-[99999] flex items-center justify-center p-4">
+    <div id="publicTeamModal" class="hidden fixed inset-0 bg-black/60 z-[99999] flex items-center justify-center p-4">
         <div class="bg-white rounded-xl w-full max-w-sm shadow-2xl relative">
             <div class="p-5 border-b flex justify-between items-center bg-emerald-50 rounded-t-xl">
                 <h2 class="text-xl font-bold text-emerald-800" id="pub-modal-teamName">Team Name</h2>
@@ -815,7 +819,7 @@
     </div>
 
     <!-- ADMIN: Edit Team Modal -->
-    <div id="editTeamModal" class="hidden fixed inset-0 bg-black/60 backdrop-blur-sm z-[99999] flex items-center justify-center p-4">
+    <div id="editTeamModal" class="hidden fixed inset-0 bg-black/60 z-[99999] flex items-center justify-center p-4">
         <div class="bg-white rounded-xl w-full max-w-2xl shadow-2xl relative max-h-[90vh] flex flex-col text-gray-800">
             <div class="p-5 border-b flex justify-between items-center text-gray-900">
                 <h2 class="text-xl font-bold">Edit Team Details</h2>
@@ -847,7 +851,7 @@
     </div>
 
     <!-- Wicket Modal -->
-    <div id="wicketModal" class="hidden fixed inset-0 bg-black/60 backdrop-blur-sm z-[99999] flex items-center justify-center p-4">
+    <div id="wicketModal" class="hidden fixed inset-0 bg-black/60 z-[99999] flex items-center justify-center p-4">
         <div class="bg-white rounded-xl w-full max-w-sm shadow-2xl relative text-gray-800">
             <div class="p-4 border-b bg-red-50 rounded-t-xl text-red-800 font-bold flex justify-between items-center">
                 <span><i class="ph ph-skull mr-2"></i> Register Wicket</span>
@@ -887,7 +891,7 @@
     </div>
     
     <!-- Edit Match Modal -->
-    <div id="editMatchModal" class="hidden fixed inset-0 bg-black/60 backdrop-blur-sm z-[99999] flex items-center justify-center p-4">
+    <div id="editMatchModal" class="hidden fixed inset-0 bg-black/60 z-[99999] flex items-center justify-center p-4">
         <div class="bg-white rounded-xl w-full max-w-md shadow-2xl relative flex flex-col text-gray-800">
             <div class="p-5 border-b flex justify-between items-center bg-indigo-50 rounded-t-xl">
                 <h2 class="text-xl font-bold text-indigo-900"><i class="ph ph-calendar-check mr-2"></i>ম্যাচ এডিট করুন</h2>
@@ -914,7 +918,7 @@
     </div>
     
     <!-- Firebase Database URL Config Modal -->
-    <div id="firebaseConfigModal" class="hidden fixed inset-0 bg-black/60 backdrop-blur-sm z-[99999] flex items-center justify-center p-4">
+    <div id="firebaseConfigModal" class="hidden fixed inset-0 bg-black/60 z-[99999] flex items-center justify-center p-4">
         <div class="bg-white rounded-2xl p-6 w-full max-w-md shadow-2xl relative border-2 border-indigo-600 text-gray-800">
             <button onclick="document.getElementById('firebaseConfigModal').classList.add('hidden')" class="absolute top-4 right-4 text-gray-400 hover:text-red-600"><i class="ph-bold ph-x text-xl"></i></button>
             <h2 class="text-lg font-bold text-indigo-900 mb-1 flex items-center gap-2"><i class="ph-fill ph-database text-indigo-600"></i> Firebase Database সংযোগ সেটিংস</h2>
@@ -938,11 +942,11 @@
     </div>
 
     <!-- Login Modal -->
-    <div id="loginModal" class="hidden fixed inset-0 bg-black/60 backdrop-blur-sm z-[99999] flex items-center justify-center p-4">
+    <div id="loginModal" class="hidden fixed inset-0 bg-black/60 z-[99999] flex items-center justify-center p-4">
         <div class="bg-white rounded-2xl p-8 w-full max-w-sm shadow-2xl relative border-2 border-[#4B0082]">
             <button onclick="hideLoginModal()" class="absolute top-4 right-4 text-[#4B0082] hover:text-red-600 transition"><i class="ph-bold ph-x text-xl"></i></button>
             <h2 class="text-2xl font-bold mb-1 text-center text-[#4B0082]">Back Office Login</h2>
-            <p class="text-xs text-center text-gray-500 mb-5 font-semibold"> (Admin Login) </p>
+            <p class="text-xs text-center text-gray-500 mb-5 font-semibold">অ্যাডমিন প্যানেল লগইন (Admin Verification)</p>
             <div class="space-y-4">
                 <div class="input-group"><label class="text-[#4B0082]">Username</label><input type="text" id="login-user" class="input-field border-[#4B0082] text-[#4B0082] bg-white focus:ring-2 focus:ring-[#4B0082]" placeholder="ইউজার নেম"></div>
                 <div class="input-group"><label class="text-[#4B0082]">Password</label><input type="password" id="login-pass" onkeydown="if(event.key==='Enter') performLogin()" class="input-field border-[#4B0082] text-[#4B0082] bg-white focus:ring-2 focus:ring-[#4B0082]" placeholder="পাসওয়ার্ড"></div>
@@ -952,7 +956,7 @@
     </div>
 
     <!-- CHECK PAYMENT STATUS MODAL -->
-    <div id="checkStatusModal" class="hidden fixed inset-0 bg-black/70 backdrop-blur-sm z-[99999] flex items-center justify-center p-4">
+    <div id="checkStatusModal" class="hidden fixed inset-0 bg-black/70 z-[99999] flex items-center justify-center p-4">
         <div class="bg-white rounded-2xl w-full max-w-md shadow-2xl relative flex flex-col max-h-[90vh] text-gray-800">
             <div class="p-5 border-b flex justify-between items-center bg-emerald-50 rounded-t-2xl">
                 <h2 class="text-lg font-extrabold text-emerald-900 flex items-center gap-2"><i class="ph-fill ph-magnifying-glass"></i> Check Payment Status</h2>
@@ -960,7 +964,7 @@
             </div>
             <div class="p-5 overflow-y-auto space-y-4">
                 <div class="flex gap-2">
-                    <input type="tel" id="status-search-phone" inputmode="numeric" maxlength="10" oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,10)" onkeydown="if(event.key==='Enter') searchTeamPaymentStatus()" class="input-field font-mono font-bold" placeholder="১০ ডিজিটের মোবাইল নম্বর লিখুন...">
+                    <input type="tel" id="status-search-phone" inputmode="numeric" maxlength="10" oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(-10)" onkeydown="if(event.key==='Enter') searchTeamPaymentStatus()" class="input-field font-mono font-bold" placeholder="১০ ডিজিটের মোবাইল নম্বর লিখুন...">
                     <button type="button" onclick="searchTeamPaymentStatus()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-2.5 rounded-lg font-bold shadow shrink-0">Search</button>
                 </div>
                 <div id="status-search-results" class="space-y-3 text-sm">
@@ -971,7 +975,7 @@
     </div>
 
     <!-- SCREENSHOT SUBMITTED POPUP MODAL -->
-    <div id="screenshotSubmittedModal" class="hidden fixed inset-0 bg-black/70 backdrop-blur-sm z-[99999] flex items-center justify-center p-4">
+    <div id="screenshotSubmittedModal" class="hidden fixed inset-0 bg-black/70 z-[99999] flex items-center justify-center p-4">
         <div class="bg-white rounded-2xl p-6 w-full max-w-sm shadow-2xl text-center border-2 border-emerald-500">
             <div class="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto mb-3 text-3xl"><i class="ph-fill ph-check-circle"></i></div>
             <h3 class="text-xl font-extrabold text-gray-900 mb-2">পেমেন্ট স্ক্রিনশট জমা হয়েছে!</h3>
@@ -986,7 +990,7 @@
     </div>
 
     <!-- ADMIN: PAYMENT SCREENSHOT VIEWER MODAL -->
-    <div id="adminScreenshotModal" class="hidden fixed inset-0 bg-black/75 backdrop-blur-sm z-[99999] flex items-center justify-center p-4">
+    <div id="adminScreenshotModal" class="hidden fixed inset-0 bg-black/75 z-[99999] flex items-center justify-center p-4">
         <div class="bg-white rounded-2xl w-full max-w-md shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
             <div class="p-4 border-b bg-gray-50 flex justify-between items-center">
                 <h3 class="font-bold text-gray-900 flex items-center gap-2"><i class="ph-fill ph-image text-indigo-600"></i> পেমেন্ট স্ক্রিনশট যাচাই</h3>
@@ -1001,7 +1005,7 @@
     </div>
 
     <!-- MATCH DRAW / TIE DECISION POPUP MODAL -->
-    <div id="tieDecisionModal" class="hidden fixed inset-0 bg-black/75 backdrop-blur-sm z-[99999] flex items-center justify-center p-4">
+    <div id="tieDecisionModal" class="hidden fixed inset-0 bg-black/75 z-[99999] flex items-center justify-center p-4">
         <div class="bg-white rounded-2xl p-6 w-full max-w-md shadow-2xl text-center border-2 border-amber-500">
             <div class="w-16 h-16 bg-amber-100 text-amber-600 rounded-full flex items-center justify-center mx-auto mb-3 text-3xl"><i class="ph-fill ph-scales"></i></div>
             <h3 class="text-xl font-extrabold text-gray-900 mb-1">ম্যাচ ড্র / টাই (Match Draw) হয়েছে!</h3>
@@ -1018,7 +1022,7 @@
     </div>
 
     <!-- ABANDONED MATCH: TOSS DECISION MODAL -->
-    <div id="abandonedTossModal" class="hidden fixed inset-0 bg-black/75 backdrop-blur-sm z-[99999] flex items-center justify-center p-4">
+    <div id="abandonedTossModal" class="hidden fixed inset-0 bg-black/75 z-[99999] flex items-center justify-center p-4">
         <div class="bg-white rounded-2xl w-full max-w-md shadow-2xl overflow-hidden text-gray-800 border-2 border-amber-500">
             <div class="p-4 border-b bg-amber-50 flex justify-between items-center">
                 <h3 class="font-extrabold text-amber-950 flex items-center gap-2"><i class="ph-fill ph-coin text-amber-600 text-xl"></i> খেলা ভেস্তে যাওয়ায় টস ভাগ্য নির্ধারণ</h3>
@@ -1124,7 +1128,7 @@
     </div>
 
     <!-- BALL CORRECTION MODAL -->
-    <div id="ballCorrectionModal" class="hidden fixed inset-0 bg-black/70 backdrop-blur-sm z-[99999] flex items-center justify-center p-4">
+    <div id="ballCorrectionModal" class="hidden fixed inset-0 bg-black/70 z-[99999] flex items-center justify-center p-4">
         <div class="bg-white rounded-xl w-full max-w-2xl shadow-2xl relative flex flex-col max-h-[90vh] text-gray-800">
             <div class="p-4 border-b bg-amber-50 rounded-t-xl flex justify-between items-center">
                 <h2 class="text-lg font-bold text-amber-900 flex items-center gap-2"><i class="ph ph-pencil-line"></i> বল এন্ট্রি সংশোধন (Ball-by-Ball Edit)</h2>
@@ -1418,8 +1422,12 @@
 
         window.saveFirebaseQuickCache = function() {
             try {
+                const lightTeams = (State.teams || []).map(t => {
+                    const { paymentScreenshot, ...rest } = t;
+                    return rest;
+                });
                 window.safeSetStorage(FB_QUICK_CACHE_KEY, JSON.stringify({
-                    ts: Date.now(), settings: State.settings, teams: State.teams, matches: State.matches, liveMatch: State.liveMatch
+                    ts: Date.now(), settings: State.settings, teams: lightTeams, matches: State.matches, liveMatch: State.liveMatch
                 }));
             } catch (e) {}
         };
@@ -1869,21 +1877,24 @@
         // =====================================================================
         // ENTRY REGISTRATION AVAILABILITY (Coming Soon when No Match / Closed)
         // =====================================================================
+        window.toggleRegistrationOpenQuick = async function(isOpen) {
+            State.settings.registrationOpen = !!isOpen;
+            window.updateEntryRegistrationAvailability();
+            window.saveFirebaseQuickCache();
+            await safeFirebaseCall(set(ref(db, 'system/settings/registrationOpen'), !!isOpen));
+            showToast(isOpen ? "রেজিস্ট্রেশন চালু (Open) করা হয়েছে!" : "রেজিস্ট্রেশন বন্ধ (Closed) করা হয়েছে!");
+        };
+
         window.isEntryRegistrationAvailable = function() {
             const s = State.settings || {};
-            if (s.registrationOpen === false) return { open: false, reason: 'অ্যাডমিন প্যানেল থেকে বর্তমানে নতুন দল রেজিস্ট্রেশন বন্ধ রাখা হয়েছে। পরবর্তী টুর্নামেন্টের ঘোষণা শীঘ্রই আসছে।' };
+            const isExplicitlyClosed = s.registrationOpen === false || s.registrationOpen === 'false';
+            if (isExplicitlyClosed) return { open: false, reason: 'অ্যাডমিন প্যানেল থেকে বর্তমানে নতুন দল রেজিস্ট্রেশন বন্ধ রাখা হয়েছে। পরবর্তী টুর্নামেন্টের ঘোষণা শীঘ্রই আসছে।' };
             const teamLimit = parseInt(s.teamLimit);
-            const totalOvers = parseInt(s.totalOvers);
-            if ((!isNaN(teamLimit) && teamLimit <= 0) || (!isNaN(totalOvers) && totalOvers <= 0)) {
-                return { open: false, reason: 'বর্তমানে কোনো ম্যাচ বা টুর্নামেন্ট সেট করা নেই। শীঘ্রই নতুন টুর্নামেন্ট শুরু হবে।' };
+            if (!isNaN(teamLimit) && teamLimit <= 0) {
+                return { open: false, reason: 'টিম লিমিট ০ (শূন্য) থাকায় রেজিস্ট্রেশন বন্ধ রয়েছে। Settings-এ Team Limit ১ বা তার বেশি দিন।' };
             }
-            const hasScheduledOrLiveMatch = (State.matches || []).some(m => m.status === 'Scheduled' || m.status === 'Live') || !!State.liveMatch;
-            const hasUpcomingDate = Boolean((s.date || '').trim());
-            const hasActiveTeams = (State.teams || []).length > 0;
-            if (!hasScheduledOrLiveMatch && !hasUpcomingDate && !hasActiveTeams) {
-                return { open: false, reason: 'বর্তমানে কোনো ম্যাচ বা টুর্নামেন্ট নির্ধারিত নেই। পরবর্তী টুর্নামেন্টের জন্য অপেক্ষা করুন।' };
-            }
-            if (!isNaN(teamLimit) && teamLimit > 0 && (State.teams || []).length >= teamLimit) {
+            const activeTeamCount = (State.teams || []).filter(t => !['Rejected', 'Reject', 'Revoked', 'Disqualified'].includes(String(t.status || ''))).length;
+            if (!isNaN(teamLimit) && teamLimit > 0 && activeTeamCount >= teamLimit) {
                 return { open: false, reason: `নির্ধারিত ${toBengaliDigits(teamLimit)}টি দলের কোটা পূর্ণ হয়ে গেছে। পরবর্তী টুর্নামেন্ট শীঘ্রই আসছে।` };
             }
             return { open: true, reason: '' };
@@ -1893,9 +1904,20 @@
             const closedCard = document.getElementById('entry-closed-coming-soon');
             const formCard = document.getElementById('entry-active-form-card');
             const reasonEl = document.getElementById('entry-closed-reason');
-            if (!closedCard || !formCard) return;
-
             const status = window.isEntryRegistrationAvailable();
+
+            const adminLiveEl = document.getElementById('admin-reg-live-status');
+            if (adminLiveEl) {
+                const activeCnt = (State.teams || []).filter(t => !['Rejected', 'Reject', 'Revoked', 'Disqualified'].includes(String(t.status || ''))).length;
+                const lim = parseInt(State.settings.teamLimit) || 0;
+                if (status.open) {
+                    adminLiveEl.innerHTML = `<span class="inline-block bg-emerald-100 text-emerald-800 border border-emerald-300 px-2.5 py-1 rounded-lg">✅ Public Entry ফর্ম চালু আছে (Teams: ${activeCnt}${lim > 0 ? ' / ' + lim : ''})</span>`;
+                } else {
+                    adminLiveEl.innerHTML = `<span class="inline-block bg-red-100 text-red-800 border border-red-300 px-2.5 py-1 rounded-lg">⛔ Public Entry ফর্ম বন্ধ আছে: ${window.escapeHTML(status.reason)}</span>`;
+                }
+            }
+
+            if (!closedCard || !formCard) return;
             if (!status.open) {
                 closedCard.classList.remove('hidden');
                 formCard.classList.add('hidden');
@@ -1962,7 +1984,7 @@
             if(document.getElementById('set-backendUrl')) document.getElementById('set-backendUrl').value = State.settings.backendUrl || '';
             if(document.getElementById('set-enableUpiQr')) document.getElementById('set-enableUpiQr').checked = State.settings.enableUpiQr !== false;
             if(document.getElementById('set-enableRazorpay')) document.getElementById('set-enableRazorpay').checked = State.settings.enableRazorpay !== false;
-            if(document.getElementById('set-registrationOpen')) document.getElementById('set-registrationOpen').checked = State.settings.registrationOpen !== false;
+            if(document.getElementById('set-registrationOpen')) document.getElementById('set-registrationOpen').checked = (State.settings.registrationOpen !== false && State.settings.registrationOpen !== 'false');
 
             const reqCount = parseInt(State.settings.playersLimit) || 9;
             if (State.viewMode === 'public') {
@@ -2003,10 +2025,13 @@
             State.settings.enableRazorpay = document.getElementById('set-enableRazorpay') ? document.getElementById('set-enableRazorpay').checked : true;
             State.settings.registrationOpen = document.getElementById('set-registrationOpen') ? document.getElementById('set-registrationOpen').checked : true;
             
-            let btn = e ? e.target : null; 
+            window.updateEntryRegistrationAvailability();
+            window.saveFirebaseQuickCache();
+            let btn = (e && e.currentTarget) ? e.currentTarget : (e && e.target && e.target.closest ? e.target.closest('button') : null);
             if(btn) btn.innerHTML = '<i class="ph ph-spinner animate-spin text-xl"></i> Saving...';
             await safeFirebaseCall(set(ref(db, 'system/settings'), State.settings));
             window.updateEntryRegistrationAvailability();
+            window.saveFirebaseQuickCache();
             if(btn) btn.innerHTML = 'Save All Settings to Cloud <i class="ph ph-cloud-arrow-up text-xl"></i>';
             showToast("Settings and Rules Saved successfully");
         };
@@ -2297,7 +2322,15 @@
                         const data = await res.json();
                         const foundKey = (data.razorpayKeyId || data.key_id || data.RAZORPAY_KEY_ID || data.keyId || '').trim();
                         if (foundKey) { State.settings.razorpayKeyId = foundKey; window.safeSetStorage('msc_rzp_key_id', foundKey); }
-                        if (data.qr_image_url) { rzpQrUrl = window.sanitizeImageDataUrl(data.qr_image_url); activeQrId = data.qr_id || null; }
+                        if (data.qr_image_url) {
+                            rzpQrUrl = window.sanitizeImageDataUrl(data.qr_image_url);
+                            activeQrId = data.qr_id || null;
+                            if (activeQrId && team && (team.regNo || team.id)) {
+                                const tk = team.regNo || team.id;
+                                team.lastQrId = activeQrId;
+                                safeFirebaseCall(update(ref(db, `teams/${tk}`), { lastQrId: activeQrId }));
+                            }
+                        }
                         if (data.order_id || data.id) { activeOrderId = data.order_id || data.id; activeOrderRegNo = regNumber; activeOrderAmount = amount; }
                     }
                 } catch (e) {}
@@ -2505,22 +2538,92 @@
             }
         };
 
-        window.searchTeamPaymentStatus = function() {
-            const inp = document.getElementById('status-search-phone');
-            const resBox = document.getElementById('status-search-results');
-            if (!inp || !resBox) return;
-            const phone = inp.value.replace(/[^0-9]/g, '').trim();
-            if (phone.length < 10) {
-                return showToast("সঠিক ১০ ডিজিটের মোবাইল নম্বর লিখুন!", true);
-            }
+        window.formatPaymentDateTime = function(ts) {
+            if (!ts) return '-';
+            const d = new Date(ts);
+            if (isNaN(d.getTime())) return String(ts);
+            return d.toLocaleString('en-IN', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: true });
+        };
 
-            const matched = State.teams.filter(t => String(t.phone || '').replace(/[^0-9]/g, '').endsWith(phone));
-            if (matched.length === 0) {
-                resBox.innerHTML = `<div class="p-4 bg-red-50 border border-red-200 rounded-xl text-center text-red-700 font-bold text-xs">এই মোবাইল নম্বরে কোনো দলের রেজিস্ট্রেশন পাওয়া যায়নি।</div>`;
+        let _lastGasReconcileTs = 0;
+        window.syncTeamPaymentFromGasBridge = async function(team) {
+            if (!team) return false;
+            const backendUrl = window.getEffectiveBackendUrl();
+            if (!backendUrl) return false;
+            const teamKey = team.regNo || team.id;
+            if (!teamKey) return false;
+            try {
+                const ctrl = new AbortController();
+                const tId = setTimeout(() => ctrl.abort(), 6500);
+                const res = await fetch(backendUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({
+                        action: 'checkPaymentStatus',
+                        regNo: teamKey,
+                        order_id: team.lastOrderId || '',
+                        qr_id: team.lastQrId || '',
+                        phone: team.phone || ''
+                    }),
+                    signal: ctrl.signal
+                });
+                clearTimeout(tId);
+                if (!res.ok) return false;
+                const data = await res.json();
+                const stLow = String((data && data.status) || '').toLowerCase();
+                const isGasPaid = !!(data && (data.paid === true || data.verified === true || stLow.includes('paid') || stLow === 'approved'));
+                const gasTokenOrPid = (data && (data.payment_id || data.paymentId || data.razorpay_payment_id || data.token || data.transactionId || data.utr || '')).toString().trim();
+                if (isGasPaid && gasTokenOrPid) {
+                    const resolvedPaidAt = data.paidAt || data.date || data.timestamp || Date.now();
+                    const patch = {
+                        status: 'Paid / Approved',
+                        paymentId: gasTokenOrPid,
+                        transactionId: gasTokenOrPid,
+                        paymentToken: data.token || gasTokenOrPid,
+                        paymentMethod: data.method || data.paymentMethod || team.paymentMethod || 'Razorpay / Auto Verified',
+                        paidAt: resolvedPaidAt,
+                        syncedFromGas: true
+                    };
+                    const idx = State.teams.findIndex(x => x.id === teamKey || x.regNo === teamKey);
+                    if (idx >= 0) State.teams[idx] = { ...State.teams[idx], ...patch };
+                    await safeFirebaseCall(update(ref(db, `teams/${teamKey}`), patch));
+                    window.syncAllTeamDependents();
+                    window.saveFirebaseQuickCache();
+                    return true;
+                }
+            } catch (e) {}
+            return false;
+        };
+
+        window.reconcilePendingTeamsWithGas = async function(force = false) {
+            const now = Date.now();
+            if (!force && (now - _lastGasReconcileTs < 20000)) return;
+            _lastGasReconcileTs = now;
+            const pendingList = (State.teams || []).filter(t => {
+                const st = String(t.status || 'Pending');
+                return st !== 'Approved' && !st.includes('Paid') && st !== 'Eliminated' && st !== 'Revoked' && st !== 'Disqualified';
+            }).slice(0, 10);
+            if (pendingList.length === 0) {
+                if (force) showToast("সব দলের পেমেন্ট ইতিমধ্যেই আপডেট আছে!");
                 return;
             }
+            const btn = document.getElementById('admin-sync-gas-btn');
+            if (force && btn) { btn.innerHTML = '<i class="ph ph-spinner animate-spin"></i> Syncing...'; btn.disabled = true; }
+            const results = await Promise.allSettled(pendingList.map(t => window.syncTeamPaymentFromGasBridge(t)));
+            const syncedCount = results.filter(r => r.status === 'fulfilled' && r.value === true).length;
+            if (force && btn) { btn.innerHTML = '<i class="ph ph-arrows-clockwise"></i> Sync GAS Payments'; btn.disabled = false; }
+            if (syncedCount > 0) showToast(`${toBengaliDigits(syncedCount)}টি দলের পেমেন্ট GAS সার্ভার থেকে ভেরিফাই হয়ে Approved হয়েছে!`);
+            else if (force) showToast("GAS সার্ভারে নতুন কোনো পেন্ডিং পেমেন্ট পাওয়া যায়নি।");
+        };
 
-            resBox.innerHTML = matched.map(t => {
+        window.renderStatusSearchCards = function(matched, isSyncingGas = false) {
+            const resBox = document.getElementById('status-search-results');
+            if (!resBox) return;
+            const syncBanner = isSyncingGas
+                ? `<div class="p-2 bg-indigo-50 border border-indigo-200 rounded-lg text-[11px] font-bold text-indigo-700 flex items-center justify-center gap-1.5"><i class="ph ph-spinner animate-spin"></i> সার্ভার থেকে পেমেন্ট ও টোকেন যাচাই হচ্ছে...</div>`
+                : '';
+
+            resBox.innerHTML = syncBanner + matched.map(t => {
                 const rawSt = String(t.status || 'Pending');
                 const isApproved = rawSt === 'Approved' || rawSt.includes('Paid') || rawSt === 'Eliminated';
                 const isRejected = rawSt === 'Rejected' || rawSt === 'Reject' || rawSt === 'Revoked' || rawSt === 'Disqualified';
@@ -2536,7 +2639,18 @@
                 }
 
                 const teamKeyJs = window.escapeJsString(t.id || t.regNo || '');
+                const txnNo = window.resolveTeamTransactionNo(t);
+                const payDateStr = window.formatPaymentDateTime(t.paidAt || t.screenshotSubmittedAt || t.timestamp);
+                const hasScreenshot = !!window.sanitizeImageDataUrl(t.paymentScreenshot || '');
                 const payAgainBtn = `<button type="button" onclick="initiatePayAgain('${teamKeyJs}')" class="mt-2.5 w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2.5 px-4 rounded-xl shadow flex items-center justify-center gap-2 text-xs transition"><i class="ph-fill ph-arrow-clockwise text-base"></i> Pay Again (পুনরায় পেমেন্ট করুন)</button>`;
+
+                const proofHtml = (isApproved || (txnNo && txnNo !== 'PENDING')) ? `
+                    <div class="mt-1.5 p-2 bg-white border border-gray-200 rounded-lg text-[11px] space-y-0.5">
+                        <div class="font-bold text-gray-700">Payment ID / UTR: <span class="font-mono text-indigo-700">${window.escapeHTML(txnNo)}</span></div>
+                        <div class="font-semibold text-gray-600">তারিখ (Date): ${window.escapeHTML(payDateStr)}</div>
+                        ${t.paymentMethod ? `<div class="font-semibold text-gray-600">মাধ্যম: ${window.escapeHTML(t.paymentMethod)}</div>` : ''}
+                        ${hasScreenshot ? `<div class="font-bold text-emerald-700 flex items-center gap-1"><i class="ph-fill ph-image"></i> পেমেন্ট স্ক্রিনশট সংযুক্ত আছে</div>` : ''}
+                    </div>` : '';
 
                 const actionBtnHtml = isApproved
                     ? `<button type="button" onclick="downloadDirectReceipt('${teamKeyJs}')" class="mt-3 w-full bg-emerald-700 hover:bg-emerald-800 text-white font-bold py-2.5 px-4 rounded-xl shadow flex items-center justify-center gap-2 text-xs transition"><i class="ph-fill ph-file-pdf text-base"></i> Download Team Registration PDF</button>`
@@ -2552,9 +2666,41 @@
                     </div>
                     <div class="text-sm font-bold text-gray-900">Team Name: <span class="text-emerald-700 uppercase">${window.escapeHTML(t.name)}</span></div>
                     <div class="text-xs font-bold text-gray-700">Mobile No: <span class="font-mono">${window.escapeHTML(t.phone)}</span></div>
+                    ${proofHtml}
                     ${actionBtnHtml}
                 </div>`;
             }).join('');
+        };
+
+        window.searchTeamPaymentStatus = async function() {
+            const inp = document.getElementById('status-search-phone');
+            const resBox = document.getElementById('status-search-results');
+            if (!inp || !resBox) return;
+            const phone = inp.value.replace(/[^0-9]/g, '').trim();
+            if (phone.length < 10) {
+                return showToast("সঠিক ১০ ডিজিটের মোবাইল নম্বর লিখুন!", true);
+            }
+
+            const matched = State.teams.filter(t => String(t.phone || '').replace(/[^0-9]/g, '').endsWith(phone));
+            if (matched.length === 0) {
+                resBox.innerHTML = `<div class="p-4 bg-red-50 border border-red-200 rounded-xl text-center text-red-700 font-bold text-xs">এই মোবাইল নম্বরে কোনো দলের রেজিস্ট্রেশন পাওয়া যায়নি।</div>`;
+                return;
+            }
+
+            const pendingToVerify = matched.filter(t => {
+                const st = String(t.status || 'Pending');
+                return st !== 'Approved' && !st.includes('Paid') && st !== 'Eliminated';
+            });
+
+            window.renderStatusSearchCards(matched, pendingToVerify.length > 0);
+
+            if (pendingToVerify.length > 0) {
+                const results = await Promise.allSettled(pendingToVerify.map(t => window.syncTeamPaymentFromGasBridge(t)));
+                const anyUpdated = results.some(r => r.status === 'fulfilled' && r.value === true);
+                const refreshedMatched = State.teams.filter(t => String(t.phone || '').replace(/[^0-9]/g, '').endsWith(phone));
+                window.renderStatusSearchCards(refreshedMatched, false);
+                if (anyUpdated) showToast("সার্ভার থেকে পেমেন্ট যাচাই সফল! এখন PDF ডাউনলোড করতে পারবেন।");
+            }
         };
 
         window.initiatePayAgain = function(teamId) {
@@ -2612,6 +2758,11 @@
                         if (foundKey) { State.settings.razorpayKeyId = foundKey; window.safeSetStorage('msc_rzp_key_id', foundKey); }
                         if (oData.order_id || oData.id) {
                             activeOrderId = oData.order_id || oData.id; activeOrderRegNo = team.regNo; activeOrderAmount = amount;
+                            if (team && (team.regNo || team.id)) {
+                                const tk = team.regNo || team.id;
+                                team.lastOrderId = activeOrderId;
+                                safeFirebaseCall(update(ref(db, `teams/${tk}`), { lastOrderId: activeOrderId }));
+                            }
                             return activeOrderId;
                         }
                     }
@@ -3143,8 +3294,11 @@
                     <td class="p-3 font-bold text-blue-600 hover:text-blue-800 hover:underline cursor-pointer transition" onclick="showAdminTeamDetails('${safeIdJs}')">${window.escapeHTML(t.name)}</td>
                     <td class="p-3">${window.escapeHTML(t.head)}</td><td class="p-3 font-mono text-xs">${window.escapeHTML(t.phone)}</td>
                     <td class="p-3">
-                        <span class="px-2 py-1 rounded text-xs font-bold ${statusColor}">${window.escapeHTML(st)}</span>
-                        ${safeImg ? `<button type="button" onclick="openAdminScreenshotModal('${safeIdJs}')" class="ml-1.5 px-2 py-1 bg-indigo-100 hover:bg-indigo-200 text-indigo-800 rounded text-xs font-bold inline-flex items-center gap-1"><i class="ph-fill ph-image"></i> Screenshot</button>` : ''}
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <span class="px-2 py-1 rounded text-xs font-bold ${statusColor}">${window.escapeHTML(st)}</span>
+                            ${safeImg ? `<button type="button" onclick="openAdminScreenshotModal('${safeIdJs}')" class="px-2 py-1 bg-indigo-100 hover:bg-indigo-200 text-indigo-800 rounded text-xs font-bold inline-flex items-center gap-1"><i class="ph-fill ph-image"></i> Screenshot</button>` : ''}
+                        </div>
+                        ${(t.paymentId || t.transactionId || t.paidAt) ? `<div class="text-[10px] text-gray-600 mt-1 font-mono">${window.escapeHTML(window.resolveTeamTransactionNo(t))}${t.paidAt ? ' &bull; ' + window.escapeHTML(window.formatPaymentDateTime(t.paidAt)) : ''}</div>` : ''}
                     </td>
                     <td class="p-3 text-center space-x-1 whitespace-nowrap">
                         ${!isApprovedOrPaid ? `<button onclick="changeTeamStatus('${safeIdJs}', 'Approved')" class="px-2 py-1 bg-emerald-100 hover:bg-emerald-200 text-emerald-700 rounded text-xs font-bold"><i class="ph ph-check-circle"></i> Approve</button>` : ''}
@@ -3179,10 +3333,13 @@
             const patch = { status: st };
             if (idx >= 0) {
                 const existing = State.teams[idx];
-                if (st === 'Approved' && !existing.paymentId && !existing.transactionId) {
-                    const resolvedTxn = window.resolveTeamTransactionNo({ ...existing, status: st });
-                    patch.paymentId = resolvedTxn;
-                    patch.transactionId = resolvedTxn;
+                if (st === 'Approved') {
+                    if (!existing.paymentId && !existing.transactionId) {
+                        const resolvedTxn = window.resolveTeamTransactionNo({ ...existing, status: st });
+                        patch.paymentId = resolvedTxn;
+                        patch.transactionId = resolvedTxn;
+                    }
+                    if (!existing.paidAt) patch.paidAt = Date.now();
                 }
                 State.teams[idx] = { ...existing, ...patch };
                 window.syncAllTeamDependents();
@@ -3210,7 +3367,7 @@
             document.getElementById('v-team-head').innerText = team.head;
             document.getElementById('v-team-address').innerText = team.address;
             const txnEl = document.getElementById('v-team-txn');
-            if (txnEl) txnEl.innerText = window.resolveTeamTransactionNo(team);
+            if (txnEl) txnEl.innerText = window.resolveTeamTransactionNo(team) + (team.paidAt ? ' (' + window.formatPaymentDateTime(team.paidAt) + ')' : '');
             const plist = document.getElementById('v-team-players'); plist.innerHTML = '';
             team.players.forEach((p, i) => plist.innerHTML += `<div class="bg-white border p-1.5 rounded"><span class="text-gray-400 text-xs mr-1">${i+1}.</span> ${window.escapeHTML(getDisplayName(p, team))}</div>`);
             document.getElementById('adminTeamDetailsModal').classList.remove('hidden');
@@ -4509,6 +4666,7 @@
             contentPane.classList.remove('hidden'); contentPane.classList.add('block');
             
             if (mode === 'public' && tabId === 'entry') window.updateEntryRegistrationAvailability();
+            if (mode === 'admin' && tabId === 'teams') { window.reconcilePendingTeamsWithGas(false); }
             if (mode === 'admin' && tabId === 'score') {
                 if (State.liveMatch) {
                     document.getElementById('score-setup-panel').classList.add('hidden');
@@ -4541,7 +4699,7 @@
 
             let isVerified = false;
             try {
-                if (btn) { btn.innerHTML = '<i class="ph ph-spinner animate-spin"></i>যাচাই হচ্ছে...'; btn.disabled = true; }
+                if (btn) { btn.innerHTML = '<i class="ph ph-spinner animate-spin"></i> সার্ভার থেকে যাচাই হচ্ছে...'; btn.disabled = true; }
                 const res = await fetch(backendUrl, {
                     method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
                     body: JSON.stringify({ action: 'adminLogin', username: u, password: p })
@@ -4555,7 +4713,7 @@
                         const kInp = document.getElementById('set-razorpayKey');
                         if (kInp) kInp.value = data.razorpayKeyId;
                     }
-                } else return showToast(data.error || "(Admin_Login)-এর ইউজারনেম বা পাসওয়ার্ড মেলেনি!", true);
+                } else return showToast(data.error || "ইউজারনেম বা পাসওয়ার্ড মেলেনি!", true);
             } catch (err) {
                 if (btn) { btn.innerHTML = origHtml; btn.disabled = false; }
                 return showToast("Google Apps Script সার্ভারে সংযোগ করা যায়নি!", true);
